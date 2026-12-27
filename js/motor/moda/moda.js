@@ -1,4 +1,4 @@
-// La moda (doc. 1, 4): cada inversor mira a 8 (vecinos fijos y algún famoso) y se entusiasma o se desengaña con lo que ve.
+// La moda: cada inversor mira a 8 (vecinos fijos y algún famoso) y se entusiasma o se desengaña con lo que ve.
 //   e ← (1 − olvido)·e + F·2·f·[ 0,03·tanh(8·(R_vecinos − R_hábito)) + 0,03·(ē_vecinos − h) ]       una vez por semana, escalonado
 // f = gen `gregario`; R_vecinos = rentabilidad de la cartera de los observados en el último trimestre (sin gastos ni aportaciones,
 // la mide evolucion/cartera.js en m.evol.rTrim), recortada a ±40 %; R_hábito = media lenta (1 año) de lo que se suele ver; h = media lenta (1 año) del propio e: el HARTAZGO, que
@@ -10,7 +10,7 @@ import { tanh, acotar } from '../mates.js';
 import { nInversores } from '../mundo.js';
 
 export const PARAMETROS = [
-  { clave: 'moda.F', nombre: 'Fuerza de la moda', ayuda: 'Cuánto se contagian los inversores unos a otros (0 = nada; 1 = calibrado; 2 = exagerado)', defecto: 1, min: 0, max: 3, cambio: 'nada' },
+  { clave: 'moda.F', nombre: 'Fuerza de la moda', ayuda: 'Cuánto se contagian los inversores unos a otros (0 = nada; 1 = lo normal en este modelo; 2 = exagerado)', defecto: 1, min: 0, max: 3, cambio: 'nada' },
   { clave: 'moda.olvido', nombre: 'Olvido del entusiasmo', ayuda: 'Parte del entusiasmo que se pierde cada semana si nada lo alimenta', defecto: 0.03, min: 0.005, max: 0.2, cambio: 'nada', avanzado: true },
   { clave: 'moda.famosos', nombre: 'Peso de los famosos', ayuda: 'Parte de a quién mira cada uno que son los famosos: los de mayor rentabilidad del último año', defecto: 0.2, min: 0, max: 1, cambio: 'nada', avanzado: true },
   { clave: 'moda.hartazgo', nombre: 'Hartazgo', ayuda: 'Las modas se agotan: cuenta menos el entusiasmo ajeno si uno ya lleva tiempo entusiasmado', defecto: true, cambio: 'nada', avanzado: true },

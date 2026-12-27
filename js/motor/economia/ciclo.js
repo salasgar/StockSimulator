@@ -1,4 +1,4 @@
-// La economía de fondo: brecha de producción, inflación, precios y PIB (forma de Rudebusch y Svensson, 1999; doc. 1, 2.1).
+// La economía de fondo: brecha de producción, inflación, precios y PIB (forma de Rudebusch y Svensson, 1999).
 // Escribe m.macro.{y, pi, ipc, pib}. y y pi cambian una vez al trimestre; ipc y pib, cada día.
 import { FLUJO, DIAS_ANIO, DIAS_TRIM, IND, IND_N } from '../contratos.js';
 import { azar } from '../azar.js';

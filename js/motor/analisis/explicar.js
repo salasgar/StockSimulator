@@ -1,4 +1,4 @@
-// Primer análisis de un crash (doc. 3 §4.2): cuánto se lo merecía, quién vendió, cómo estaba la bolsa y qué pasó justo antes.
+// Primer análisis de un crash: cuánto se lo merecía, quién vendió, cómo estaba la bolsa y qué pasó justo antes.
 // Describe, NO demuestra causas: para eso está el contrafactual.
 import { cambioLn } from './crashes.js';
 import { seriesValor } from './burbujas.js';

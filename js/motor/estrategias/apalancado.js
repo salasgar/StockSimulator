@@ -10,10 +10,10 @@ export default {
   ],
   periodo: [1, 21], matizable: true, fijaExposicion: true, apalanca: true,
 
+  /** Su regla de reajuste, en vez de la tolerancia común (ver sesenta-cuarenta.js). */
+  tolerancia: (yo) => yo.g[1],
+
   decidir(ctx, yo, salida) {
-    let sueltas = yo.acciones[ctx.FONDO_EQUI] > 0;
-    for (let j = 0; j < ctx.M; j++) if (yo.acciones[j] > 0) sueltas = true;
-    if (!sueltas && Math.abs(yo.peso[ctx.FONDO_INDICE] - yo.g[0]) <= yo.g[1]) return;
     vaciar(ctx, salida);
     salida.peso[ctx.FONDO_INDICE] = yo.g[0];
   },

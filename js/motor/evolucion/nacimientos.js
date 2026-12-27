@@ -1,4 +1,4 @@
-// Nacimientos (doc. 3, 2.5) y entradas de fuera (2.8). La bipartición no crea riqueza ni vende nada: parte cada posición, el efectivo,
+// Nacimientos y entradas de fuera. La bipartición no crea riqueza ni vende nada: parte cada posición, el efectivo,
 // la deuda y el crédito por la mitad (los picos, a cara o cruz) y copia todo lo demás. La madre conserva sus genes; la hija muta.
 import { K, GEN, GEN_N, MEM_N, CONCEPTO, SUCESO, USO, FLUJO } from '../contratos.js';
 import { azar, azarInversor } from '../azar.js';

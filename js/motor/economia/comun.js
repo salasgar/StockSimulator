@@ -1,4 +1,4 @@
-// Lo que comparten los ficheros de esta carpeta: el azar de cada empresa y las reglas con las que crece (doc. 1, 2.2 y 2.3).
+// Lo que comparten los ficheros de esta carpeta: el azar de cada empresa y las reglas con las que crece.
 import { SECTORES, SECTOR, FUND, FUND_N, IND, IND_N } from '../contratos.js';
 import { Azar } from '../azar.js';
 import { acotar, exp, ln, pot } from '../mates.js';

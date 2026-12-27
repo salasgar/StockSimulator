@@ -5,6 +5,7 @@ import { marcada, marcar, olvidarMuertas } from './comprar-mantener.js';
  * Cartera de hasta n empresas a partes iguales con regla de compra y regla de venta (la usan otras estrategias).
  * regla = { puntua, compra, vende }, funciones (ctx, yo, j). Sigue con las que ya tiene (compradas por su regla, o que hoy
  * compraría) mientras no toque venderlas; los huecos, con las mejores que cumplen la de compra. Lo demás, fuera.
+ * Si no llegan a n, el dinero se reparte entre las que haya, como en carteraDeMejores: no se queda parado.
  */
 export function carteraConSalida(ctx, yo, salida, regla) {
   const { puntos, lista } = ctx, { mem } = yo, n = Math.min(yo.gc.n, ctx.vivas);
@@ -20,8 +21,9 @@ export function carteraConSalida(ctx, yo, salida, regla) {
       puntos[j] = x === x ? x : -1e300;               // sin dato para ordenar: al final, pero no por eso se vende
     }
     const hay = mejores(ctx);
-    for (let k = 0; k < hay && puestas < n; k++, puestas++) { salida.peso[lista[k]] = 1 / n; marcar(mem, lista[k]); }
+    for (let k = 0; k < hay && puestas < n; k++, puestas++) { salida.peso[lista[k]] = 1; marcar(mem, lista[k]); }
   }
+  for (let j = 0; j < ctx.M; j++) if (salida.peso[j] > 0) salida.peso[j] = 1 / puestas;
 }
 
 const per = (ctx, j) => ctx.dato(j, IND.PER);

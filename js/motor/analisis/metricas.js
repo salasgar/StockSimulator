@@ -1,4 +1,4 @@
-// Cómo le ha ido a cada estrategia (doc. 3 §3.1), con las series diarias del «fondo» formado por todos sus inversores.
+// Cómo le ha ido a cada estrategia, con las series diarias del «fondo» formado por todos sus inversores.
 // Son las cifras de UNA simulación: con una sola no se sabe qué estrategia es mejor (inferencia.js).
 import { ln, exp } from '../mates.js';
 import { momentos, recta, DIAS_ANIO } from './estadistica.js';
@@ -64,7 +64,7 @@ export function numeroEfectivo(pesos) {
   return q > 0 ? s * s / q : 0;
 }
 /**
- * Por qué cambió ln(cuota) entre los días a y b (doc. 3 §3.1): { total, ventaja (sobre la media de todos), fuga (gastos y sueldo), mutacion, ruina }; las cuatro
+ * Por qué cambió ln(cuota) entre los días a y b: { total, ventaja (sobre la media de todos), fuga (gastos y sueldo), mutacion, ruina }; las cuatro
  * partes suman el total (`resto` es lo que falta por redondeo de las series). ln(W_t/W_{t−1}) = ln(1+r) + ln(1 + F/(W_{t−1}(1+r))), y el segundo sumando se
  * reparte en proporción a cada parte del flujo. NaN si se queda sin dinero por el camino. Lo que se pierde en ruinas sale de los sucesos.
  */

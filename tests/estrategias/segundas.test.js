@@ -93,13 +93,12 @@ test('stop-loss: compra el máximo nuevo, vende lo heredado y corta en la caída
   assert.equal(c.decidir().peso[1], 0.5);
 });
 
-test('apalancado: pide L veces el índice y no toca nada dentro de su tolerancia', () => {
+test('apalancado: pide L veces el índice y dice cuánto puede desviarse', () => {
   const c = caso('apalancado', [2, 0.2]);
   c.yo.acciones[0] = 5;
   assert.deepEqual(de(c.decidir()), { [c.ctx.FONDO_INDICE]: 2 });
-  c.yo.acciones[0] = 0; c.yo.peso[c.ctx.FONDO_INDICE] = 1.85;
-  assert.ok(c.decidir().peso.every(Number.isNaN));
-  c.yo.peso[c.ctx.FONDO_INDICE] = 2.3;
+  assert.equal(ESTRATEGIAS.find((e) => e.id === 'apalancado').tolerancia(c.yo), 0.2);     // la aplica la ejecución
+  c.yo.acciones[0] = 0; c.yo.peso[c.ctx.FONDO_INDICE] = 2.3;
   assert.equal(c.decidir().peso[c.ctx.FONDO_INDICE], 2);
 });
 

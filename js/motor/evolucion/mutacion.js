@@ -1,4 +1,4 @@
-// Mutación (doc. 3, 2.6). Los genes se mueven en su escala llevada a [0, 1] (logarítmica en los «log»), con rebote en los bordes:
+// Mutación. Los genes se mueven en su escala llevada a [0, 1] (logarítmica en los «log»), con rebote en los bordes:
 // sin selección, cada gen acaba uniforme en su escala, así que lo que se aparte de eso es selección. El rango de un gen es también
 // el tope de la mutación (el `periodo` se siembra en el tramo de cada estrategia, pero muta en todo su rango).
 import { GEN_N, GEN_DEUDA, RASGO_DEUDA, COMUNES_N } from '../contratos.js';
@@ -11,7 +11,7 @@ export const PARAMETROS = [
 
 /**
  * Un gen de sí o no está siempre en el centro de su mitad, y con pasos pequeños no saldría nunca de ella. Cambia con probabilidad σ/2:
- * 0,05 con la mutación de fábrica (doc. 3). El sorteo sale de las cifras menudas de z, que son uniformes.
+ * 0,05 con la mutación de fábrica. El sorteo sale de las cifras menudas de z, que son uniformes.
  */
 const cambiaSiNo = (z, s) => (Math.abs(z) * 1e5) % 1 < s / 2;
 

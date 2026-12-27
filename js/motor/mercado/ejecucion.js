@@ -33,14 +33,23 @@ function nuevoCurso(cap) {
 }
 const CAMPOS = ['i', 'id', 'a', 'idEmp', 'dia', 'resto', 'limite', 'delta', 'motivo', 'orden'];
 
-/** Borradores de hoy: gastado[i], céntimos ya pedidos; tocado[i], 0 = no ha decidido, 1 = de nuevo todo, 2 + a = solo el activo a. */
+/**
+ * Borradores de hoy: gastado[i], céntimos ya pedidos; tocado[i], 0 = no ha decidido, 1 = de nuevo todo, 2 + a = solo el activo a. Y, por inversor y
+ * activo, con el día en que se apuntó (+ 1): lo que le queda por comprar (falta) y si su estrategia ha dicho hoy que no lo toca (sigue).
+ */
 export function abrirEjecucion(m) {
-  const t = m.tmp.ejecucion || (m.tmp.ejecucion = { gastado: new Float64Array(m.N), tocado: new Int32Array(m.N), listo: new Uint8Array(m.A), forzado: new Uint8Array(m.N) });
+  const t = m.tmp.ejecucion || (m.tmp.ejecucion = { gastado: new Float64Array(m.N), tocado: new Int32Array(m.N), listo: new Uint8Array(m.A), forzado: new Uint8Array(m.N),
+    falta: new Float64Array(m.N * m.A), diaFalta: new Int32Array(m.N * m.A), sigue: new Int32Array(m.N * m.A) });
   t.gastado.fill(0); t.tocado.fill(0); t.forzado.fill(0);
+  const c = m.mercado.curso;
+  for (let e = 0; e < c.n; e++) if (c.resto[e] > 0 && m.idInv[c.i[e]] === c.id[e]) { const x = c.i[e] * m.A + c.a[e]; t.falta[x] = c.resto[e]; t.diaFalta[x] = m.dia + 1; }
   const l = m.libro;                                // a estas horas solo hay órdenes forzosas del banco
   for (let o = 0; o < l.n; o++) if (l.t[o] >= K && l.t[o] < K + m.N) t.forzado[l.t[o] - K] = 1;
   return t;
 }
+
+/** Céntimos de a que el inversor i tenía aún por comprar al empezar el día. */
+export function porComprar(m, i, a) { const t = m.tmp.ejecucion, x = i * m.A + a; return t && t.diaFalta[x] === m.dia + 1 ? t.falta[x] : 0; }
 
 function encargar(m, i, a, resto, motivo, limite, delta = 0) {
   let c = m.mercado.curso;
@@ -61,15 +70,18 @@ function reservaDe(m, i) { return m.genes[i * GEN_N + GEN.colchon] * m.p['banco.
 
 /**
  * Convierte salida.peso en encargos, que sustituyen a los que tuviera. solo ≥ 0: solo mira ese activo (le ha llamado la atención)
- * y lo demás sigue como estaba.
+ * y lo demás sigue como estaba. «No lo toco» (NaN) no es «ya no lo quiero»: lo que estuviera a medio comprar, sigue.
+ * Lo que no llega a la tolerancia no se opera: la común (gen `banda`, en partes de una posición) o, si la estrategia tiene regla propia de
+ * reajuste, la suya: `tolerancia(yo)`, en partes del dinero invertible (0 = hace siempre lo que dice).
  */
 export function pesosAEncargos(m, i, yo, salida, solo = -1) {
-  const { A, M } = m, { gc } = yo, { peso, motivo } = salida, sinStops = m.p['contrafactual.anularStops'] === true, limitadas = m.p['ejecucion.limitadas'];
-  const reserva = reservaDe(m, i), enOpciones = m.deriv ? Math.max(0, m.deriv.valor[i]) : 0, invertible = Math.max(0, yo.patrimonio - reserva - enOpciones), minimo = gc.banda * tipica(m, yo, peso) * invertible;
-  m.tmp.ejecucion.tocado[i] = solo < 0 ? 1 : 2 + solo;
+  const { A, M } = m, { gc } = yo, { peso, motivo } = salida, est = estrategiaDe(m, m.estr[i]), t = m.tmp.ejecucion, sinStops = m.p['contrafactual.anularStops'] === true, limitadas = m.p['ejecucion.limitadas'];
+  const reserva = reservaDe(m, i), enOpciones = m.deriv ? Math.max(0, m.deriv.valor[i]) : 0, invertible = Math.max(0, yo.patrimonio - reserva - enOpciones), minimo = (est.tolerancia ? est.tolerancia(yo) : gc.banda * tipica(m, yo, peso)) * invertible;
+  t.tocado[i] = solo < 0 ? 1 : 2 + solo;
   let vende = 0;
   for (let a = solo < 0 ? 0 : solo, fin = solo < 0 ? A : solo + 1; a < fin; a++) {
     const w = peso[a];
+    if (w !== w && est.matizable) t.sigue[i * A + a] = m.dia + 1;   // las demás no revisan con prisas: rehacen su encargo entero en cada revisión
     if (w !== w || (a < M && !m.viva[a])) continue;
     const tiene = yo.acciones[a] * m.precio[a], dif = w * invertible - tiene;
     if (!(w > 0)) { if (tiene > 0 && !(sinStops && motivo[a] === MOTIVO.STOP)) { encargar(m, i, a, TODO, porQue(salida, a, -1, false), 0); vende += tiene; } continue; }
@@ -145,7 +157,7 @@ export function enviarEncargos(m) {
     const hoy = c.dia[e] === m.dia;
     if (sinFomo && estrategiaDe(m, m.estr[i]).id === 'fomo') continue;
     if (a < m.M && (!m.viva[a] || m.idEmp[a] !== c.idEmp[e])) continue;
-    if (!hoy && (toca === 1 || toca === 2 + a)) continue;
+    if (!hoy && (toca === 1 || toca === 2 + a) && !(c.resto[e] > 0 && t.sigue[i * m.A + a] === m.dia + 1)) continue;
     if (n !== e) for (const k of CAMPOS) c[k][n] = c[k][e];
     if (!hoy && m.precio[a] !== m.mercado.cierre[a]) c.limite[n] *= m.precio[a] / m.mercado.cierre[a];
     if (!hoy) c.limite[n] *= segunNoticia(m, i, a);

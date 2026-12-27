@@ -82,9 +82,9 @@ test('aportación periódica: cada mes una parte igual del plan, y lo nuevo abre
   quiere(decide('aportacion', mercado({}, { dia: 142 }), rico), [x, x, x, x, (50000 + 27000) / 108000, x]);
 });
 
-test('60/40: vuelve a su reparto solo si se desvía, y sube si el tipo está bajo', () => {
+test('60/40: pide siempre su reparto, dice cuánto puede desviarse, y sube si el tipo está bajo', () => {
   const genes = [0.6, 0.05, 0];
-  quiere(decide('sesenta-cuarenta', mercado(), inversor(genes, { 4: 62 })), [x, x, x, x, x, x]);
+  assert.equal(ESTRATEGIAS.find((e) => e.id === 'sesenta-cuarenta').tolerancia(inversor(genes)), 0.05);     // la aplica la ejecución: tests/mercado/ordenes.test.js
   quiere(decide('sesenta-cuarenta', mercado(), inversor(genes, { 4: 70 })), [0, 0, 0, 0, 0.6, 0]);
   // tipo 2 puntos bajo el neutral y busca 0,05 por punto: quiere 0,7
   const bajo = mercado({}, { macro: { i: 0.01, iNeutral: 0.03 } });
@@ -125,7 +125,7 @@ test('PER: compra las baratas, aguanta hasta el PER de venta', () => {
   yo.mem[0] = 0b1110;
   quiere(decide('per', ctx, yo), [0.5, 0, 0.5, 0, 0, 0]);
   // lo heredado que no compraría hoy, fuera
-  quiere(decide('per', ctx, inversor([10, 2], { 2: 10 })), [0.5, 0, 0, 0, 0, 0]);
+  quiere(decide('per', ctx, inversor([10, 2], { 2: 10 })), [1, 0, 0, 0, 0, 0]);     // solo una cumple: el dinero no se queda parado
 });
 
 test('esperar la caída: compra lo desplomado y vende al ganar su objetivo', () => {
@@ -161,5 +161,5 @@ test('dividendos: el mayor dividendo entre los que no lo recortan; vende si lo r
   const ctx = mercado({ DIV: [0.08, 0.05, 0.06, 0.07], DPA: [90, 50, 60, 70], BPA: [100, 100, 100, 100], ANOS_SIN_RECORTE: [9, 6, 2, 0] });
   const yo = inversor([5, 0.8], { 3: 10 });
   yo.mem[0] = 0b1000;
-  quiere(decide('dividendos', ctx, yo), [0, 0.5, 0, 0, 0, 0]);
+  quiere(decide('dividendos', ctx, yo), [0, 1, 0, 0, 0, 0]);
 });

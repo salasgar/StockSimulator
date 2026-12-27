@@ -51,14 +51,14 @@ const justo = (m, i, a) => (a < m.M ? falta(m, a) : 0) + lectura(m, i, a);
 
 /**
  * Al inversor i le ha llamado la atención la empresa a, que tiene y quiere seguir teniendo: si la ve mejor que la cotización de hoy, tiene más de lo que
- * pide su estrategia (hasta el doble); si la ve peor, menos. Es solo un cambio de tamaño, siempre sobre lo que pide la estrategia: no elige empresas ni se acumula.
+ * pide su estrategia (hasta el doble); si la ve peor, menos. comprando: céntimos de a que aún tiene encargados. Es solo un cambio de tamaño, siempre sobre lo que pide la estrategia: no elige empresas ni se acumula.
  */
-export function opinar(m, i, yo, salida, a) {
+export function opinar(m, i, yo, salida, a, comprando = 0) {
   if (!activas(m) || !(yo.acciones[a] > 0) || salida.peso[a] === 0) return;
   const discrepa = justo(m, i, a) - cotizacion(m, a), invertible = yo.patrimonio - yo.reserva;
   if (discrepa === 0 || !(invertible > 0)) return;
-  // si su estrategia dice «no lo toco», parte de lo que tiene, sin pasar del doble de una posición suya corriente
-  const tiene = yo.acciones[a] * m.precio[a] / invertible, dice = salida.peso[a] > 0, pide = dice ? salida.peso[a] : tiene;
+  // si su estrategia dice «no lo toco», parte de lo que tiene y de lo que le quede por comprar, sin pasar del doble de una posición suya corriente
+  const dice = salida.peso[a] > 0, tiene = (yo.acciones[a] * m.precio[a] + (dice ? 0 : comprando)) / invertible, pide = dice ? salida.peso[a] : tiene;
   const techo = dice ? 2 * pide : Math.max(tiene, 2 / Math.max(1, yo.gc.n)), quiere = Math.min(techo, pide * acotar(1 + 100 * m.p['atencion.discrepar'] * discrepa, 0, 2));
   // si ya se había ido más allá en ese sentido, se queda como está
   salida.peso[a] = discrepa > 0 ? Math.max(quiere, Math.min(tiene, techo)) : Math.min(quiere, tiene);

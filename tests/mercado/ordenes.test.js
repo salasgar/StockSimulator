@@ -16,7 +16,7 @@ const P = { 'mundo.inversores': 100, 'mundo.casillas': 150, 'mundo.empresas': 16
 const correr = (m, dias) => { for (let d = 0; d < dias; d++) { avanzarDia(m); assert.deepEqual(cuadre(m).errores, [], `día ${d}`); } return m; };
 /** Mundo con el libro y los encargos vacíos, y al inversor 0 con genes conocidos. */
 function preparar(extra) {
-  const m = crearMundo({ ...P, ...extra }, 1);
+  const m = crearMundo({ ...P, 'mundo.composicion': { momentum: 1 }, ...extra }, 1);     // con la tolerancia común
   vaciarLibro(m.libro); m.mercado.curso.n = 0;
   for (const [k, v] of Object.entries({ colchon: 6, banda: 0.1, n: 10, prisa: 0.012, nervio: 1, sensTipo: 1 })) m.genes[GEN[k]] = v;
   abrirEjecucion(m); contexto(m);

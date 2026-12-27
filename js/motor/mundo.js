@@ -14,7 +14,7 @@ export { P, Q, VIDA_PEDIDO, INDICE, RECHAZO, FASE, nInversores, mesa, camara, me
 export { apalancamientoDe, describirRasgo, riesgoTotal, sembrarDeuda, todosSeEndeudan } from './apalancamiento.js';
 
 export const PARAMETROS = [
-  { clave: 'mundo.inversores', nombre: 'Inversores', ayuda: 'Población de partida y de referencia (N*). Cada inversor representa a un grupo', defecto: 1000, min: 10, max: 4000, entero: true, cambio: 'reiniciar' },
+  { clave: 'mundo.inversores', nombre: 'Inversores', ayuda: 'Población de partida y de referencia. Cada inversor representa a un grupo', defecto: 1000, min: 10, max: 4000, entero: true, cambio: 'reiniciar' },
   { clave: 'mundo.casillas', nombre: 'Casillas de inversor', ayuda: 'Tope de inversores vivos a la vez', defecto: 3000, min: 10, max: 4096, entero: true, cambio: 'reiniciar', avanzado: true },
   { clave: 'mundo.empresas', nombre: 'Empresas', ayuda: 'Empresas cotizadas al empezar', defecto: 40, min: 8, max: 64, entero: true, cambio: 'reiniciar' },
   { clave: 'mundo.casillasEmpresas', nombre: 'Casillas de empresa', ayuda: 'Tope de empresas cotizadas a la vez', defecto: 60, min: 8, max: 64, entero: true, cambio: 'reiniciar', avanzado: true },

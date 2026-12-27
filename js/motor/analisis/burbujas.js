@@ -1,4 +1,4 @@
-// Burbujas (doc. 3 §5.1). El simulador sabe cuánto vale la bolsa; ningún inversor lo ve.
+// Burbujas. El simulador sabe cuánto vale la bolsa; ningún inversor lo ve.
 //   B = ln(P/V_r) − b0   lo que el precio pasa de lo que justifican incluso los tipos de hoy (la medida principal)
 //   T = ln(V_r/V_n)      lo que justifican los tipos, comparados con el neutral
 import { ln } from '../mates.js';

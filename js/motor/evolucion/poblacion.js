@@ -1,4 +1,4 @@
-// La población y la vara (doc. 3, 2.1-2.8). Cada día, después del cierre: ruina. A fin de mes: W̄ y L(t), biparticiones y entradas.
+// La población y la vara. Cada día, después del cierre: ruina. A fin de mes: W̄ y L(t), biparticiones y entradas.
 // W̄ = patrimonio neto de todos / N* (N*, no N: así la población se regula sola). L = media exponencial de W̄ con constante de 2 años.
 // Rodaje: los primeros años hay gastos y sueldo pero no nace ni muere nadie (no se miden).
 import { CTA, K, DIAS_ANIO, DIAS_MES, CONCEPTO, SUCESO, USO } from '../contratos.js';
@@ -12,10 +12,10 @@ import { crearCartera, pasoCartera } from './cartera.js';
 export const PARAMETROS = [
   { clave: 'evolucion.ruina', nombre: 'Ruina', ayuda: 'Desaparece quien se queda sin patrimonio o con menos de un mes de gastos', defecto: true, cambio: 'nada' },
   { clave: 'evolucion.biparticion', nombre: 'Bipartición', ayuda: 'Quien pasa de u veces el patrimonio medio tres cierres de mes seguidos se parte en dos (apagada: se puede estudiar la desigualdad)', defecto: true, cambio: 'nada' },
-  { clave: 'evolucion.u', nombre: 'Umbral de reproducción', ayuda: 'Patrimonio para partirse, en veces el patrimonio medio por inversor de referencia (W̄). Con 2, cada mitad nace con el patrimonio medio y la población ronda la de referencia; en general, 2/u de ella', defecto: 2, min: 1.5, max: 10, cambio: 'nada' },
+  { clave: 'evolucion.u', nombre: 'Umbral de reproducción', ayuda: 'Patrimonio para partirse, en veces el patrimonio medio por inversor de referencia. Con 2, cada mitad nace con el patrimonio medio y la población ronda la de referencia; en general, 2/u de ella', defecto: 2, min: 1.5, max: 10, cambio: 'nada' },
   { clave: 'evolucion.cierres', nombre: 'Cierres seguidos', ayuda: 'Cierres de mes seguidos por encima del umbral que hacen falta para partirse', defecto: 3, min: 1, max: 12, entero: true, cambio: 'nada', avanzado: true },
   { clave: 'evolucion.rodaje', nombre: 'Rodaje', ayuda: 'Años del principio sin nacimientos ni muertes, que no se miden', defecto: 5, min: 0, max: 20, unidad: 'años', cambio: 'nada' },
-  { clave: 'evolucion.horizonteL', nombre: 'Memoria del nivel de vida', ayuda: 'Años de la media lenta del patrimonio medio (L) con que se miden gastos, sueldo y ruina', defecto: 2, min: 0.25, max: 10, unidad: 'años', cambio: 'nada', avanzado: true },
+  { clave: 'evolucion.horizonteL', nombre: 'Memoria del nivel de vida', ayuda: 'Años de la media lenta del patrimonio medio con que se miden gastos, sueldo y ruina', defecto: 2, min: 0.25, max: 10, unidad: 'años', cambio: 'nada', avanzado: true },
   { clave: 'evolucion.rescate', nombre: 'Rescate de la población', ayuda: 'Si quedan menos inversores que el umbral, entran nuevos al azar (para que la app no se quede vacía)', defecto: false, cambio: 'nada' },
   { clave: 'evolucion.rescateUmbral', nombre: 'Umbral del rescate', ayuda: 'En partes de la población de referencia', defecto: 0.3, min: 0.05, max: 1, cambio: 'nada', avanzado: true },
   { clave: 'evolucion.goteo', nombre: 'Goteo de inversores', ayuda: 'Inversores nuevos al año, en partes de la población de referencia, con estrategias por igual. Traen dinero nuevo', defecto: 0, min: 0, max: 0.2, cambio: 'nada' },
@@ -66,7 +66,7 @@ export function vara(m) {
 /** Gasto de un mes de un inversor, en céntimos: por debajo de eso, ruina. */
 export function gastoMes(m) { return (m.p['banco.gasto'] ?? 0.08) * m.macro.L / 12; }
 
-/** Ruina (doc. 3, 2.3): patrimonio neto ≤ 0 al cierre (también el embargado al que no le queda nada) o menor que un mes de gasto. */
+/** Ruina: patrimonio neto ≤ 0 al cierre (también el embargado al que no le queda nada) o menor que un mes de gasto. */
 function ruinas(m) {
   const minimo = gastoMes(m);
   for (let i = 0; i < m.N; i++) {
@@ -115,7 +115,7 @@ export function arruinar(m, i, causa) {
 }
 
 /**
- * Ejecuciones de control (doc. 3, 1.3). Liga de monos: tantas etiquetas del mono como estrategias se sembraban, con la misma gente.
+ * Ejecuciones de control. Liga de monos: tantas etiquetas del mono como estrategias se sembraban, con la misma gente.
  * Etiqueta gemela: la estrategia `evolucion.gemela` se parte en dos etiquetas iguales, con la mitad de inversores cada una.
  */
 function controlar(m) {

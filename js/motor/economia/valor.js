@@ -1,4 +1,4 @@
-// Valores de referencia de cada empresa, en céntimos por la empresa entera, para medir burbujas (doc. 3, 5.1):
+// Valores de referencia de cada empresa, en céntimos por la empresa entera, para medir burbujas:
 //  · V_r: dividendos y recompras futuros esperados, descontados con los tipos de HOY;  · V_n: los mismos, con el tipo neutral.
 // SOLO PARA MEDIR: ninguna estrategia ni ctx los ve. Se calculan con las mismas reglas que mueven los beneficios, sin los sorteos.
 import { SECTORES, FUND, FUND_N } from '../contratos.js';

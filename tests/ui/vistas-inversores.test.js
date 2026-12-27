@@ -32,7 +32,7 @@ test('con una simulación de verdad salen la tabla, los momentos, los puntos y l
   assert.ok(r.columnas.length >= 1 && r.filas.every((f) => f.valores.length === r.columnas.length));
   assert.ok(cuotaYRentabilidad(e).every((p) => p.cuota > 0 && p.cuota < 1 && Number.isFinite(p.ventaja)));
   const v = nacimientosYMuertes(g, 3 * 252);
-  assert.equal(v.x.length, 3); assert.equal(v.mueren.length, g.causas.length);
+  assert.ok(v.x.length === 3 || v.x.length === 2, 'el primer año, de rodaje, se quita si no pasó nada'); assert.equal(v.mueren.length, g.causas.length);
   assert.ok(dinastias(g, 'mono').every((d) => d.suyos <= d.vivos && d.vivos <= d.total));
   assert.ok(Object.values(vidaDeArruinados(g)).every((a) => a >= 0));
 });

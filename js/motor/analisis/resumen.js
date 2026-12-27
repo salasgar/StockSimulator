@@ -16,7 +16,7 @@ const redondear = (o, c = 4) => Object.fromEntries(Object.entries(o).map(([k, v]
 
 /**
  * e: la entrada del análisis (LEEME.md), ya sin el rodaje. op.b0: la carestía normal, común a todas las celdas del experimento (burbujas.js).
- * op.estrategias = false: sin NADA que diga cómo le va a cada estrategia (lo que tiene que usar el calibrador: DISENO §7).
+ * op.estrategias = false: sin NADA que diga cómo le va a cada estrategia (lo que tiene que usar el calibrador).
  */
 export function resumenSimulacion(e, op = {}) {
   const conEstrategias = op.estrategias !== false && !!e.estrategias, desde = e.desde || 0, n = e.global.length;

@@ -2,7 +2,7 @@
 // Solo se AÑADE al final de cada lista; no se cambia el orden ni el significado de lo que ya está.
 
 /** Sube solo cuando cambia el comportamiento del modelo (lo vigila la prueba de huellas). */
-export const VERSION_MODELO = 4;
+export const VERSION_MODELO = 5;
 
 // ---------------------------------------------------------------- calendario
 export const DIAS_ANIO = 252;

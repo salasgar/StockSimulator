@@ -1,4 +1,4 @@
-// Las empresas: noticias diarias, resultados cada trimestre, dividendo, inversión, deuda y recompras (doc. 1, 2.2 y 2.3).
+// Las empresas: noticias diarias, resultados cada trimestre, dividendo, inversión, deuda y recompras.
 // El dinero es de verdad: los beneficios entran de la economía real, y lo que se invierte, se paga o se debe sale o entra allí.
 import { SECTORES, SECTOR, FUND, FUND_N, FLUJO, CONCEPTO, CTA, DIAS_TRIM, SUCESO } from '../contratos.js';
 import { azar } from '../azar.js';

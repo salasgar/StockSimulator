@@ -47,7 +47,8 @@ test('lo que ganan unos lo pierden otros: clientes, mesa y cámara suman cero, s
   let antes = foto(), dias = 0;
   correr(m, 500, () => {
     const hoy = foto(), s = m.saldo[t], r = (s > 0 ? m.macro.i : m.macro.i + 0.0025) / 252;
-    if (hoy.devuelto === antes.devuelto) { dias++; const interes = s * r / (1 + r); assert.ok(Math.abs(hoy.todo - antes.todo - interes) < 2, `día ${m.dia - 1}: ${hoy.todo - antes.todo} frente a ${interes}`); }
+    // si hoy se ha arruinado un cliente, sus contratos se cierran después de cobrar los intereses: el saldo de ahora ya no es el que los dio
+    if (hoy.devuelto === antes.devuelto && !m.sucesos.some((x) => x.tipo === SUCESO.RUINA)) { dias++; const interes = s * r / (1 + r); assert.ok(Math.abs(hoy.todo - antes.todo - interes) < 2, `día ${m.dia - 1}: ${hoy.todo - antes.todo} frente a ${interes}`); }
     antes = hoy;
   });
   assert.ok(dias > 100, `solo ${dias} días`);

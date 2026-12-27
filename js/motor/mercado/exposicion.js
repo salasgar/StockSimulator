@@ -1,5 +1,5 @@
 // Cuánto tener en bolsa. Las estrategias dicen QUÉ comprar; esta capa, común a todas las que llevan matizable: true, cambia el
-// tamaño del conjunto según el nervio, la comparación con el tipo de interés y el entusiasmo de cada uno (doc. 1, 3.4 y 4).
+// tamaño del conjunto según el nervio, la comparación con el tipo de interés y el entusiasmo de cada uno.
 import { IND, IND_N } from '../contratos.js';
 import { acotar, exp } from '../mates.js';
 import { estrategiaDe } from '../mundo.js';

@@ -5,7 +5,7 @@ import { ln, exp, acotar } from '../mates.js';
 import { estrategiaDe, recogerPedidos } from '../mundo.js';
 import { prepararEstrategias, cargarYo, crearSalida, limpiarSalida } from '../contexto.js';
 import { prepararExposicion, ajustarExposicion } from './exposicion.js';
-import { crearEjecucion, abrirEjecucion, pesosAEncargos, enviarEncargos } from './ejecucion.js';
+import { crearEjecucion, abrirEjecucion, porComprar, pesosAEncargos, enviarEncargos } from './ejecucion.js';
 import { crearOpiniones, recordarNoticia, opinar } from './opinion.js';
 
 export const PARAMETROS = [
@@ -61,7 +61,7 @@ export function pasoDecisiones(m) {
     est.decidir(ctx, yo, salida);
     if (m.deriv && est.derivados) recogerPedidos(m, i, salida);
     if (est.matizable) ajustarExposicion(m, i, yo, salida);
-    if (solo >= 0) opinar(m, i, yo, salida, solo);
+    if (solo >= 0) opinar(m, i, yo, salida, solo, porComprar(m, i, solo));
     pesosAEncargos(m, i, yo, salida, solo);
   }
   enviarEncargos(m);

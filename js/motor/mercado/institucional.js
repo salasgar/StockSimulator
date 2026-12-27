@@ -44,6 +44,9 @@ export function crearInstitucional(m) {
 
 export function pasoInstitucional(m) {
   const { econ, precio } = m, T = K + m.N;
+  // antes que las de los fondos, que hoy mismo invierten lo que les entra
+  const qe = Math.floor(m.banca.qeCompra / precio[m.M]);
+  if (qe > 0) anadirOrden(m, CTA.CENTRAL, m.M, qe, precio[m.M], DELTA, MOTIVO.CENTRAL);
   let cap = 0, vivas = 0;
   for (let j = 0; j < m.M; j++) if (m.viva[j]) { cap += precio[j] * flotante(m, j); vivas++; }
   for (let f = 0; f < F; f++) ordenesFondo(m, f, cap, vivas);
@@ -56,8 +59,14 @@ export function pasoInstitucional(m) {
     colocar(m, T + j, j, econ.ampliacionQ[j], econ.ampliacionLim[j], MOTIVO.AMPLIACION);
     colocar(m, CTA.REAL, j, Math.min(econ.opvQ[j], m.pos[CTA.REAL * m.A + j]), econ.opvLim[j], MOTIVO.OPV);
   }
-  const qe = Math.floor(m.banca.qeCompra / precio[m.M]);
-  if (qe > 0) anadirOrden(m, CTA.CENTRAL, m.M, qe, precio[m.M], DELTA, MOTIVO.CENTRAL);
+}
+
+/** Céntimos que hoy entran (> 0) o salen del fondo f si se cumplen todas las órdenes que tiene puestas. */
+function entradas(m, f) {
+  const { libro: l, A, pos } = m, a = m.M + f;
+  let x = 0;
+  for (let o = l.cabeza[a]; o >= 0; o = l.sig[o]) x += l.cant[o] > 0 ? l.cant[o] : -Math.min(-l.cant[o], pos[l.t[o] * A + a]);
+  return x * m.precio[a];
 }
 
 /** Lo que la noticia de hoy ha movido la cotización del creador. */
@@ -77,7 +86,8 @@ function colocar(m, cuenta, j, quedan, limite, motivo) {
 }
 
 /**
- * Un fondo invierte (o desinvierte) lo que entra y sale en proporción a su cartera teórica, y solo corrige las posiciones que
+ * Un fondo invierte (o desinvierte) lo que entra y sale en proporción a su cartera teórica, hoy mismo: las órdenes de sus partícipes
+ * llegan antes de la subasta, y él compra y vende en ella al mismo precio con el que se calcula su valor liquidativo. Solo corrige las posiciones que
  * se han desviado más de su tolerancia. Una vez al mes paga su gasto al banco.
  */
 function ordenesFondo(m, f, cap, vivas) {
@@ -88,17 +98,17 @@ function ordenesFondo(m, f, cap, vivas) {
     const gasto = Math.floor((saldo[t] + V) * m.p[f === 0 ? 'fondos.gastoIndice' : 'fondos.gastoEqui'] / 12);
     mover(m, t, CTA.BANCO, Math.min(gasto, Math.max(0, saldo[t])), CONCEPTO.GASTO_FONDO);
   }
-  const pendiente = m.fondos.pendiente[f], invertido = Math.max(0, (1 - EN_CAJA) * (saldo[t] + V) - pendiente);
+  const hoy = entradas(m, f), pendiente = Math.max(0, m.fondos.pendiente[f] - Math.max(0, -hoy)), invertido = Math.max(0, (1 - EN_CAJA) * (saldo[t] + V + hoy) - pendiente);
   let flujo = invertido - V;
   if (pendiente === 0 && Math.abs(flujo) < EN_CAJA / 2 * invertido) flujo = 0;
-  let libre = Math.max(0, saldo[t] - pendiente);
+  let libre = Math.max(0, saldo[t] + hoy - pendiente);
   for (const signo of [-1, 1]) {
     for (let j = 0; j < M; j++) {
       if (!m.viva[j]) continue;
       const w = f === 0 ? precio[j] * flotante(m, j) / cap : flotante(m, j) / m.emitidas[j] / vivas, desvio = m.pos[b + j] * precio[j] - V * w;
       const dif = flujo * w - (Math.abs(desvio) > TOLERANCIA[f] * V * w ? desvio : 0);
       if (dif * signo <= 0) continue;
-      const lim = precio[j] * cotiza(m, j) * (1 + signo * DELTA);     // no opina: acepta la cotización de hoy
+      const lim = precio[j] * cotiza(m, j) * (1 + signo * 2 * DELTA);     // no opina: la orden va entera hasta un 2 % más allá de la cotización de hoy
       let q = Math.min(Math.floor(Math.abs(dif) / precio[j]), tope(m, j, PARTE_FONDO[f]));
       if (signo < 0) q = Math.min(q, m.pos[b + j]);
       else { q = Math.min(q, Math.floor(libre / (lim * 1.01))); libre -= Math.max(0, q) * lim * 1.01; }

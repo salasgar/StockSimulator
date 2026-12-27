@@ -1,4 +1,4 @@
-// Una subasta al día por empresa: el precio único que iguala compras y ventas (doc. 1, 1.4). Con x = ln(precio), cada orden es
+// Una subasta al día por empresa: el precio único que iguala compras y ventas. Con x = ln(precio), cada orden es
 // una rampa: entera hasta un δ de su límite y nada a partir de él. El creador de mercado añade su curva.
 import { CTA, K, FLUJO } from '../contratos.js';
 import { azar } from '../azar.js';

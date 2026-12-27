@@ -31,6 +31,9 @@ export default {
   ],
   periodo: [21, 21], matizable: false, apalanca: false,
 
+  /** Compra lo que toca este mes, aunque sea poco para lo que ya tiene. */
+  tolerancia: () => 0,
+
   decidir(ctx, yo, salida) {
     const { mem } = yo, fondo = ctx.FONDO_INDICE;
     const plazos = mem[ULTIMO] > 0 ? Math.floor((ctx.dia - (mem[ULTIMO] - 1)) / MES) : 1;

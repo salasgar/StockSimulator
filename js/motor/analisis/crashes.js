@@ -1,4 +1,4 @@
-// Detector de caídas sobre una serie de cierres (sin dividendos). Definiciones: DISENO §1 y doc. 3 §4.1.
+// Detector de caídas sobre una serie de cierres (sin dividendos). Cada definición, al lado de su constante.
 // Los días son posiciones en la serie; quien tenga un primer día distinto de 0 suma `desde`.
 import { ln } from '../mates.js';
 

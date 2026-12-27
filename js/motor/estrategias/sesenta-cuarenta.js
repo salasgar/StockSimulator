@@ -1,4 +1,4 @@
-import { porCien } from './comunes.js';
+import { vaciar, porCien } from './comunes.js';
 
 /** La parte que quiere en bolsa hoy: la suya, y algo más si el tipo de interés está por debajo del neutral. */
 function objetivo(ctx, yo) {
@@ -17,15 +17,12 @@ export default {
   ],
   periodo: [21, 126], matizable: true, fijaExposicion: true, apalanca: false,
 
+  /** Su regla de reajuste, en vez de la tolerancia común: la aplica la ejecución, después de que el nervio y los tipos hayan movido el objetivo. */
+  tolerancia: (yo) => yo.g[1],
+
   decidir(ctx, yo, salida) {
-    const fondo = ctx.FONDO_INDICE, invertible = yo.patrimonio - yo.reserva;
-    if (!(invertible > 0)) return;
-    let otras = false;
-    for (let a = 0; a < ctx.A; a++) if (a !== fondo && yo.acciones[a] > 0) otras = true;
-    const quiere = objetivo(ctx, yo), tiene = yo.acciones[fondo] * ctx.precio[fondo] / invertible;
-    if (!otras && Math.abs(tiene - quiere) <= yo.g[1]) return;
-    salida.peso.fill(0);
-    salida.peso[fondo] = quiere;
+    vaciar(ctx, salida);
+    salida.peso[ctx.FONDO_INDICE] = objetivo(ctx, yo);
   },
 
   explicar(ctx, yo, a) {

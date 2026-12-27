@@ -1,5 +1,5 @@
 // El creador de mercado: filial del banco con caja e inventario FINITOS. Cada día publica, para cada empresa, una curva que dice
-// cuánto compra o vende a cada precio (doc. 1, 1.3). Todo el estado va en unidades que un split no cambia: la referencia,
+// cuánto compra o vende a cada precio. Todo el estado va en unidades que un split no cambia: la referencia,
 // como distancia al último cierre, y el volumen medio, como parte de las acciones.
 import { CTA, CONCEPTO, DIAS_MES, SUCESO } from '../contratos.js';
 import { exp, ln, tan, acotar } from '../mates.js';

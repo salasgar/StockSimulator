@@ -1,4 +1,4 @@
-// Los 17 hechos estilizados (doc. 1 §6): lo que se mide, el rango en que se da por bueno y el de la bolsa real.
+// Los 17 hechos estilizados: lo que se mide, el rango en que se da por bueno y el de la bolsa real.
 // Los rangos reales y sus fuentes están en datos/referencia-real.json; una prueba comprueba que coinciden con los de aquí.
 import { exp } from '../mates.js';
 import { momentos, media, mediana, cuantilDe, ordenar, rentabilidades, absolutos, correlacion, autocorrelacion, hill, correlacionMedia, anualizada, DIAS_ANIO } from './estadistica.js';

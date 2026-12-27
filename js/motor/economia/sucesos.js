@@ -1,4 +1,4 @@
-// Lo que cambia la lista de empresas o el número de acciones: quiebras, salidas a bolsa, ampliaciones de capital y splits (doc. 1, 2.3).
+// Lo que cambia la lista de empresas o el número de acciones: quiebras, salidas a bolsa, ampliaciones de capital y splits.
 import { SECTORES, FUND, FUND_N, FLUJO, CONCEPTO, CTA, K as INST, DIAS_ANIO, DIAS_MES, SUCESO } from '../contratos.js';
 import { azar } from '../azar.js';
 import { mover, cuentaEmpresa, anotarSuceso } from '../libro.js';
