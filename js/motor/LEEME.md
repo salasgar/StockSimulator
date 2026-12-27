@@ -1,0 +1,65 @@
+# El motor: guía de una página
+
+`motor.js` es la única puerta para lo de fuera. Un mundo `m` es un objeto con arrays: nada de clases ni de estado en los módulos.
+
+```js
+import { crearMundo, avanzarDia, cuadre, serializar, restaurar } from './js/motor/motor.js';
+const m = crearMundo({ 'mundo.inversores': 500 }, 7);          // solo lo que cambie, y la semilla
+for (let d = 0; d < 252; d++) avanzarDia(m, reg);              // reg opcional: { dia(m) {} }, solo lee
+cuadre(m)                                                      // { ok, dinero, errores }
+```
+
+## Reglas
+
+- Los módulos de una carpeta solo importan de la suya y de `contratos.js`, `mates.js`, `azar.js`, `libro.js` y `mundo.js` (que
+  reexporta lo útil de `historia.js` y `plantel.js`). `mercado/` y `evolucion/` pueden además `contexto.js`. Lo demás se lee en `m`.
+- El dinero se mueve con `mover(m, de, a, centimos, CONCEPTO.X)`, siempre entero (`Math.floor`/`round` antes). Dinero «nuevo» = `CTA.REAL`, que puede ser negativa: `dotar(m, cuenta, centimos, concepto)`.
+- Caja de una empresa: **`cuentaEmpresa(m, j)`**, nunca `K+N+j` a pelo (la del banco es `CTA.BANCO`).
+- Azar: `const r = azar(m, FLUJO.ECONOMIA)` → `r.uniforme()`, `r.normal()`, `r.student(4)`, `r.entero(n)`. Por inversor, `azarInversor(m, m.idInv[i], USO.X)`.
+- `m.tmp` es para cachés (no se guarda: hay que poder rehacerlas). Todo lo demás que se cuelgue de `m.econ`, `m.banca`… se guarda solo (números, textos, objetos planos, arrays tipados).
+- Un fichero nuevo con `export const PARAMETROS = [...]`, o una estrategia nueva: `npm run indices`. En el motor, `m.p['modulo.clave']`. Lo que aún no exista vale `undefined`.
+- `contratos.js`, `mundo.js`, `libro.js`, `historia.js`, `contexto.js`, `indicadores.js` y `dia.js` son de todos: solo se añade, con cambios mínimos.
+
+## Quién escribe qué (los demás solo leen)
+
+| Qué | Lo escribe | Lo lee |
+|---|---|---|
+| `m.macro.{y, pi, ipc, pib}`, `m.econ.{Vr, Vn}` (céntimos por la empresa entera; solo para medir) | `economia/ciclo`, `economia/valor` | todos; `Vr`/`Vn`, solo el registro |
+| `m.macro.{i, iL, iNeutral, iDeposito, ultimoMov, diaUltimoMov, diaUltimaSubida, diaUltimaBajada}` | `banca/central` | todos |
+| `m.macro.{L, Wmedio}` (céntimos por inversor) | `evolucion/poblacion`, a fin de mes | banca, ejecución |
+| `m.fund`, `m.emitidas`, `m.viva`…, `m.econ.divHoy` | `economia/*` | indicadores, cierre, registro |
+| `m.econ.{recompraQ, ampliacionQ, ampliacionLim, opvQ, opvLim}` | `economia/*` (el banco, su ampliación) los pone | `mercado/institucional` los convierte en órdenes; `liquidacion` descuenta lo ejecutado |
+| `m.banca.beneficio` | `banca/banco` suma cada día | `economia/empresas`: al publicar el banco, lo usa como beneficio y lo pone a 0 |
+| `m.banca.perdidas` | quien deje una deuda sin pagar (`+=`) | banca, registro |
+| `m.banca.qeCompra` (céntimos de hoy) | `banca/central` | `mercado/institucional` |
+| `m.lineaMargen`, `m.diasRojo`, `m.embargado` | `banca/*` | `mercado/*` (un embargado no decide) |
+| `m.proxima` | `mercado/decisiones`; al nacer, `evolucion` | |
+| `m.entus`, `m.habito`, `m.moda.calor[a]` | `moda/moda` | `mercado/exposicion` |
+| `m.precio[a < M]`, `m.mercado.volumen` | `mercado/subasta` | todos |
+| `m.precio[a ≥ M]`, `m.patr`, `m.maxCompra`, `m.mercado.{indGlobal, indTotal, indEqui, indSector, capitalizacion}` | `mercado/cierre` | todos |
+| `m.mercado.previo` (cierre anterior) | `mercado/cierre` al acabar; los splits lo ajustan | |
+| `m.ind`, `m.hist`, `m.ricos` | `indicadores`, `historia` | todos |
+| `m.flujo[concepto]`, `m.flujoEstr[e·CONCEPTO_N + concepto]` (con signo), `m.sucesos` | `mover`, `anotarSuceso`; **solo lo de hoy** | registro |
+
+## Recetas
+
+- **Órdenes.** `anadirOrden(m, t, a, cant, pLim, delta, motivo)`; `cant > 0` compra. Las de un activo: `for (let o = l.cabeza[a]; o >= 0; o = l.sig[o])`. `l.ejec[o]` lleva
+  el signo de `cant`. Si `t = K+N+j`, la empresa opera con sus acciones: vender es **emitir** y comprar, **amortizar** (cambia `emitidas`, no `pos`). En los fondos (`a ≥ M`) es una suscripción o un reembolso, al liquidativo del cierre.
+- **OPV.** `j = altaEmpresa(m, sector, nombre, simbolo)` → precio, `emitidas`, `fund`; todas las acciones a `pos[CTA.REAL*A + j]`; `opvQ[j]` = las que se venden; `iniciarHistoria(m, j)`.
+- **Resultados.** `anotarResultados(m, j, beneficio, ventas, dividendo)` con totales del trimestre, **después** de pagar; `repartirPorAcciones(m, cuentaEmpresa(m, j), j, total, CONCEPTO.DIVIDENDO)` paga sin perder un céntimo.
+- **Split.** Cambiar `pos` y `emitidas` (pagando los picos) y `ajustarPorSplit(m, j, factor)`. **Quiebra:** caja a cero y `bajaEmpresa(m, j)`.
+- **Nace un inversor.** `i = altaInversor(m, estr, casillaPadre)`; copiar o partir saldo, posiciones, `coste`, `maxCompra`, genes y memoria. Si cambia de estrategia: `sembrarGenes(m, i, azar, false)` y `nacerInversor(m, i)` (de `contexto.js`). **Muere:** saldo y posiciones a cero y `bajaInversor(m, i)`.
+- **Genes.** El gen `k` está en `m.genes[i*GEN_N + k]`; `genesDe(m, e)[k]` lo describe; `unidadGen`/`valorGen` pasan a [0, 1] y vuelven. `m.estr[i]` es un índice en `m.plantel` (etiquetas: `mono`, `mono#2`…), no en `INDICE.js`.
+- **Parámetro.** `{ clave: 'banco.x', nombre, ayuda, defecto, min, max, cambio: 'nada' }` (`'reiniciar'` si solo se lee al crear el mundo). Interruptor: `defecto: true`.
+
+## Una estrategia
+
+`estrategias/<id>.js`, con `export default {…}`; modelos: `mono.js`, `indexado.js` (fondo), `momentum.js` (elige empresas). Después, `npm run indices`: la prueba de contrato la comprueba sola.
+
+- `yo.g[0]` es su primer gen propio; los comunes, `yo.gc.n`, `yo.gc.colchon`… `yo.acciones[a]`, `yo.peso[a]` (parte del patrimonio), `yo.coste[a]`, `yo.maxCompra[a]`; `yo.mem[0..23]` se guarda y se hereda; `yo.edad` en sesiones.
+- `salida.peso[a]` es la parte del dinero invertible (patrimonio menos colchón) que quiere en `a`; **empieza en NaN = no lo toco**; 0 = véndelo. `vaciar(ctx, salida)` lo pone todo a 0. Opcionales: `salida.motivo[a]` y `salida.limite[a]` (precio máximo de compra, en céntimos).
+- Datos: `ctx.dato(a, IND.PER)`, `ctx.ranking(IND.X)` (de mayor a menor, sin fondos ni empresas sin dato; para el menor, desde el final), `ctx.z(IND.X)[a]` (sin dato = 0), `ctx.rentabilidad(a, h, saltando)`,
+  `ctx.media(a, h)`, `ctx.maximo(a, h)`, `ctx.volatilidad(a, h)`, `ctx.ventana(a, h)`, `ctx.carterasRicos(cabeza)[a]`. **El índice global es el activo `ctx.FONDO_INDICE`**: su PER, su caída o su media son los del mercado.
+- `NaN` = no hay dato; `PER = Infinity` si no hay beneficios. Las caídas son positivas (0,3 = 30 % por debajo) y las volatilidades, diarias.
+- Para ordenar por algo propio: rellenar `ctx.puntos[j]` y llamar a `carteraDeMejores(ctx, yo, salida, n, aguanta)` o a `mejores(ctx)`.
+- `prepararDia(ctx)` deja lo que calcule en `ctx.comun` y lo rehace **entero cada día** (no se guarda). `porDefecto: false` = no se siembra si no se pide.
