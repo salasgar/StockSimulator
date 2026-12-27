@@ -1,0 +1,74 @@
+// Cuentas puras de la vista de crashes (probadas en tests/ui/vistas-crashes.test.js).
+import { MOTIVOS } from '../../../motor/analisis/explicar.js';
+
+export const TIPOS = { crash: 'Crash', bajista: 'Mercado bajista', correccion: 'Corrección', sector: 'Un sector' };
+export const MECANISMOS = [
+  { clave: 'contrafactual.congelarTipo', nombre: 'el banco central no toca los tipos', pregunta: '¿Y si el tipo de interés se hubiera quedado quieto?' },
+  { clave: 'contrafactual.congelarCredito', nombre: 'no se presta dinero para comprar acciones', pregunta: '¿Y si nadie hubiera podido pedir prestado para comprar acciones?' },
+  { clave: 'contrafactual.anularStops', nombre: 'nadie usa órdenes de stop', pregunta: '¿Y si nadie vendiera automáticamente al caer un precio (órdenes de stop)?' },
+  { clave: 'contrafactual.pararFomo', nombre: 'los inversores FOMO no actúan', pregunta: '¿Y si los inversores que compran por miedo a perdérselo (FOMO) se quedaran quietos?' },
+  { clave: 'contrafactual.sinQuiebras', nombre: 'ninguna empresa quiebra', pregunta: '¿Y si ninguna empresa hubiera quebrado?' },
+];
+
+/** Todas las caídas de `detectarCaidas`, con días absolutos y ordenadas por fecha. `tipos`: los que se quieren. */
+export function listaCaidas(caidas, desde, tipos = ['crash', 'bajista', 'sector']) {
+  const l = [];
+  const poner = (tipo, lista) => { if (tipos.includes(tipo)) for (const c of lista) l.push({ ...c, tipo, picoAbs: desde + c.pico, suelo: desde + c.suelo, sueloPos: c.suelo, picoPos: c.pico, id: `${tipo}-${desde + c.pico}` }); };
+  poner('crash', caidas.crashes); poner('bajista', caidas.bajistas); poner('correccion', caidas.correcciones);
+  for (const s of caidas.sectoriales) if (tipos.includes('sector')) l.push({ ...s, tipo: 'sector', picoAbs: desde + s.pico, suelo: desde + s.suelo, sueloPos: s.suelo, picoPos: s.pico, id: `sector-${s.sector}-${desde + s.pico}` });
+  return l.sort((a, b) => a.picoAbs - b.picoAbs || (a.tipo < b.tipo ? -1 : 1));
+}
+
+/** Variación de cada empresa (y de cada sector) entre el primer y el último día de `e.empresas[].cierre`. → { mejores, peores, sectores }. */
+export function ganadoresPerdedores(empresas, n = 5) {
+  const filas = [];
+  for (const f of empresas || []) {
+    const c = f.cierre;
+    if (!c || !c.length || !(c[0] > 0) || !(c[c.length - 1] > 0)) continue;
+    filas.push({ id: f.id, simbolo: f.simbolo, nombre: f.nombre, sector: f.sector, cambio: c[c.length - 1] / c[0] - 1 });
+  }
+  filas.sort((a, b) => b.cambio - a.cambio);
+  const porSector = new Map();
+  for (const f of filas) { const s = porSector.get(f.sector) || { sector: f.sector, suma: 0, n: 0 }; s.suma += f.cambio; s.n++; porSector.set(f.sector, s); }
+  const sectores = [...porSector.values()].map((s) => ({ sector: s.sector, cambio: s.suma / s.n, n: s.n })).sort((a, b) => b.cambio - a.cambio);
+  return { total: filas.length, mejores: filas.slice(0, n), peores: filas.slice(-n).reverse(), sectores };
+}
+
+/** La cascada de la caída: { nombre, valor } en puntos logarítmicos (suman EXACTAMENTE el total). */
+export function cascada(d) {
+  return [
+    { clave: 'beneficios', nombre: 'Lo que ganan las empresas', valor: 100 * d.beneficios, ayuda: 'Lo que valían las empresas, con el tipo de interés normal.' },
+    { clave: 'tipos', nombre: 'El tipo de interés', valor: 100 * d.tipos, ayuda: 'Con el dinero más caro, lo mismo vale menos hoy.' },
+    { clave: 'animo', nombre: 'El ánimo de los inversores', valor: 100 * d.animo, ayuda: 'Lo que se paga de más o de menos sobre lo que vale.' },
+  ];
+}
+
+/** Ventas del análisis (explicar.js → vendedores) como filas para barras. `familias`: id → nombre. */
+export function ventasEnFilas(lista, tipo, familias = {}) {
+  return lista.slice(0, 6).map((x) => ({ nombre: tipo === 'motivo' ? MOTIVOS[x.clave] || x.clave : familias[x.clave]?.nombre ?? familias[x.clave] ?? x.clave, parte: x.parte }));
+}
+
+/** Lo que se cuenta del estado previo: { clave, nombre, formato }. */
+export const ESTADO_PREVIO = [
+  { clave: 'burbuja', nombre: 'Lo cara que estaba la bolsa', formato: 'exceso', ayuda: 'Sobre su precio normal en esta simulación' },
+  { clave: 'per', nombre: 'PER del mercado', formato: 'veces', ayuda: 'Años de beneficios que se pagaban' },
+  { clave: 'credito', nombre: 'Dinero prestado para comprar acciones', formato: 'porcentaje', ayuda: 'Sobre lo que valía la bolsa' },
+  { clave: 'fomo', nombre: 'Dinero en manos de inversores FOMO', formato: 'porcentaje', ayuda: 'Compran porque otros compran' },
+  { clave: 'tipo', nombre: 'Tipo de interés oficial', formato: 'porcentaje', ayuda: '' },
+  { clave: 'subidaTipos12m', nombre: 'Subida del tipo en el último año', formato: 'puntos', ayuda: '' },
+  { clave: 'subida12m', nombre: 'Lo que había subido la bolsa en el último año', formato: 'variacion', ayuda: '' },
+  { clave: 'volatilidad', nombre: 'Cuánto se movía el índice', formato: 'porcentaje', ayuda: 'Volatilidad anual' },
+  { clave: 'amplitud', nombre: 'Empresas que subían ese día', formato: 'porcentaje', ayuda: 'Media del último mes' },
+  { clave: 'concentracion', nombre: 'Peso de las mayores empresas', formato: 'porcentaje', ayuda: '' },
+];
+
+/** Qué mecanismos se pueden probar según los parámetros que conoce la simulación. */
+export function mecanismosPosibles(parametros) {
+  return MECANISMOS.filter((m) => parametros && m.clave in parametros);
+}
+
+/** Días entre los que lanzar el contrafactual de un crash: 126 sesiones antes del pico y hasta 20 después del suelo, sin pasar de hoy. null si no cabe. */
+export function ventanaContrafactual(c, hoy) {
+  const desdeDia = Math.max(1, c.picoAbs - 126), hastaDia = Math.min(hoy - 1, c.suelo + 21);
+  return hastaDia > desdeDia + 20 ? { desdeDia, hastaDia } : null;
+}
