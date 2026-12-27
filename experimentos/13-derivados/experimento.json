@@ -1,0 +1,124 @@
+{
+ "id": "13-derivados",
+ "titulo": "E13. ¿Los derivados dan estabilidad o provocan crashes?",
+ "pregunta": "Si en la bolsa simulada se abre un mercado de opciones y futuros, ¿hay más crashes o menos? Quien vende los contratos (la mesa) se cubre comprando y vendiendo acciones en la misma bolsa que los demás: ¿eso la frena o la empuja?",
+ "hipotesis": "Escrita antes de lanzar. No se notará, o casi: con los topes de fábrica las compras y ventas de cobertura son un 4 % de lo que se negocia, y en las pruebas de ajuste la mesa estaba cuatro de cada cinco días en la posición que frena los movimientos (los clientes venden más opciones de las que compran). Si se nota algo, será con los topes al triple. En los peores días la cobertura no hará casi nada, porque sus órdenes llevan un precio límite cercano; por eso hay dos brazos en los que no lo llevan.",
+ "control": "C: los mismos contratos, la misma gente y el mismo dinero, pero la mesa se cubre fuera de la bolsa. La única diferencia con D es que en D la bolsa nota las compras y ventas de la mesa. Comparar «con» y «sin» derivados mezclaría eso con la gente y el dinero nuevos.",
+ "criterio": [
+  "Medida principal: crashes por década (caída de un 20 % o más en 42 sesiones o menos), en D menos C, semilla a semilla; 40 semillas, 25 años medidos desde el año 6, que es cuando abre el mercado.",
+  "ESTABILIZAN si el intervalo del 95 % de D − C está entero por debajo de 0. DESESTABILIZAN si está entero por encima. NO SE NOTA si contiene el 0 y es más estrecho que ±20 % de los crashes de C. Si es más ancho, NO SE PUEDE RESPONDER con estas semillas. No se añaden semillas después de mirar.",
+  "Lo mismo, aparte, con la prima exterior apagada (brazos «sp.»). También se dan profundidad de los crashes, volatilidad diaria y mensual.",
+  "Segunda lectura: ¿se mueve más la bolsa al día siguiente de que la cobertura de la mesa empuje (gamma negativa) que cuando frena? Se compara con la misma cuenta en C, donde la cobertura no toca la bolsa.",
+  "Los topes de la mesa limitan por construcción cuánto pueden mover los derivados: E3 los triplica. M y M3 (carpeta mercado/) quitan además el precio límite de las órdenes con que se cubre.",
+  "Quién gana: resultado con los contratos, en % anual del patrimonio de cada estrategia. ¿Cambia el orden de las 25 de siempre?: las semillas se parten en dos mitades 1000 veces; CAMBIA si la correlación de rangos entre C (una mitad) y D (la otra) es menor que entre C y C en el 95 % de las particiones.",
+  "Los 5 peores días de cada simulación: qué parte de las ventas es de la cobertura. Solo descriptivo."
+ ],
+ "version": 1,
+ "nuevas": [
+  "arbitraje",
+  "asegurado",
+  "aseguradora",
+  "bajista",
+  "calls-cubiertas",
+  "loteria",
+  "seguro-dinamico",
+  "tendencia-futuros",
+  "valor-cubierto"
+ ],
+ "brazos": [
+  {
+   "id": "C",
+   "nombre": "Contratos, pero la mesa se cubre fuera de la bolsa",
+   "cambios": {
+    "derivados.activo": true,
+    "derivados.cobertura": "fuera"
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  },
+  {
+   "id": "D",
+   "nombre": "Con derivados",
+   "cambios": {
+    "derivados.activo": true
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  },
+  {
+   "id": "sp.C",
+   "nombre": "Sin prima exterior: cobertura fuera de la bolsa",
+   "cambios": {
+    "derivados.activo": true,
+    "economia.prima": 0,
+    "derivados.cobertura": "fuera"
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  },
+  {
+   "id": "sp.D",
+   "nombre": "Sin prima exterior: con derivados",
+   "cambios": {
+    "derivados.activo": true,
+    "economia.prima": 0
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  },
+  {
+   "id": "A",
+   "nombre": "Sin derivados y con la gente de siempre",
+   "cambios": {},
+   "semillas": "1301-1312"
+  },
+  {
+   "id": "B",
+   "nombre": "Sin derivados, con la gente de D",
+   "cambios": {},
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1},
+   "semillas": "1301-1312"
+  },
+  {
+   "id": "E1",
+   "nombre": "Con derivados, sin los que especulan",
+   "cambios": {
+    "derivados.activo": true
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"calls-cubiertas":1,"seguro-dinamico":1,"valor-cubierto":1},
+   "semillas": "1301-1312"
+  },
+  {
+   "id": "E2",
+   "nombre": "Con derivados, sin seguros",
+   "cambios": {
+    "derivados.activo": true
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"tendencia-futuros":1,"valor-cubierto":1},
+   "semillas": "1301-1312"
+  },
+  {
+   "id": "E3",
+   "nombre": "Con derivados y los topes al triple",
+   "cambios": {
+    "derivados.activo": true,
+    "derivados.topeDelta": 0.03,
+    "derivados.topeGamma": 0.15
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1},
+   "semillas": "1301-1312"
+  },
+  {
+   "id": "sp.A",
+   "nombre": "Sin prima exterior ni derivados",
+   "cambios": {
+    "economia.prima": 0
+   },
+   "semillas": "1301-1312"
+  }
+ ],
+ "semillas": "1301-1340",
+ "anios": 25,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}

@@ -1,0 +1,29 @@
+{
+ "id": "13-derivados-mercado",
+ "titulo": "E13. La mesa sin precio límite",
+ "pregunta": "Lo mismo que D y E3, si las órdenes con que se cubre la mesa se hacen a cualquier precio.",
+ "version": 1,
+ "brazos": [
+  {
+   "id": "M",
+   "nombre": "Con derivados; la mesa opera a cualquier precio",
+   "cambios": {
+    "derivados.activo": true
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  },
+  {
+   "id": "M3",
+   "nombre": "Topes al triple y la mesa a cualquier precio",
+   "cambios": {
+    "derivados.activo": true,
+    "derivados.topeDelta": 0.03,
+    "derivados.topeGamma": 0.15
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  }
+ ],
+ "semillas": "1301-1312",
+ "anios": 25,
+ "calentamiento": 5
+}

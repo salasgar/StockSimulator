@@ -33,5 +33,12 @@
   "titulo": "E8. Burbujas: ¿la moda y el FOMO, o el banco central?",
   "pregunta": "¿Qué hincha más las burbujas de la bolsa: que la gente se contagie el entusiasmo y compre por miedo a quedarse fuera, o que el banco central ponga el dinero barato y salga al rescate cuando la bolsa cae?",
   "resultados": true
+ },
+ {
+  "carpeta": "13-derivados",
+  "id": "13-derivados",
+  "titulo": "E13. ¿Los derivados dan estabilidad o provocan crashes?",
+  "pregunta": "Si en la bolsa simulada se abre un mercado de opciones y futuros, ¿hay más crashes o menos? Quien vende los contratos (la mesa) se cubre comprando y vendiendo acciones en la misma bolsa que los demás: ¿eso la frena o la empuja?",
+  "resultados": false
  }
 ]
