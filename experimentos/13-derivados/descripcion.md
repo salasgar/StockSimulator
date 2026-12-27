@@ -4,7 +4,7 @@
 
 - **Con todo como de fábrica, no se nota:** 24 crashes por siglo si la mesa se cubre fuera de la bolsa y 25 si se cubre dentro. La diferencia es de +0,9, y podría ir de −0,7 a +2,4.
 - **Sin las noticias exteriores que cambian lo que se le pide a la bolsa, sí se nota, y desestabilizan un poco:** de 11 a 13 por siglo (+2,0; de 0,7 a 3,4). No son más hondos.
-- **Lo que los frena es sobre todo que la mesa pone un precio límite a sus órdenes.** Cuando la bolsa se hunde, esas órdenes no se hacen: en los peores días, la mesa hace una de cada 2000 ventas. En una copia del modelo en que vende y compra a cualquier precio hay 5,7 crashes más por siglo (de 1,3 a 10,3).
+- **Lo que los frena parece ser, sobre todo, que la mesa pone un precio límite a sus órdenes.** Cuando la bolsa se hunde, esas órdenes no se hacen: en los peores días, la mesa hace una de cada 2000 ventas. En una copia del modelo en que vende y compra a cualquier precio hay 5,7 crashes más por siglo (de 1,3 a 10,3).
   Triplicar los topes, sin quitar el límite, da +3,3, pero ahí no se puede descartar que sea azar (de −0,3 a 7,3).
 
 La «mesa» es quien vende los contratos a todos los demás. Para no jugarse su dinero, compra y vende acciones: es lo único por lo que un derivado puede mover esta bolsa.
