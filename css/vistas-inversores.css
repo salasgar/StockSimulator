@@ -1,0 +1,35 @@
+/* Vistas de estrategias, evolución e inversor. */
+.vi-titulo { font-size: 1rem; margin: 0 0 8px; }
+.vi-aviso { border: 1px solid var(--borde); border-left: 4px solid var(--serio); border-radius: var(--radio); background: var(--superficie); padding: 10px 14px; }
+.vi-aviso p { margin: 0 0 6px; max-width: 80ch; }
+.vi-aviso .boton { white-space: normal; }
+.vi-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--tinta-2); min-width: 0; }
+.vi-campo .campo { min-width: 0; }
+.vi-lista { padding-left: 0; list-style: none; font-size: 13px; }
+.vi-clasificacion { max-height: 70vh; margin-bottom: 8px; }
+.vi-clasificacion th[scope="row"] { position: sticky; left: 0; background: var(--superficie); text-align: left; white-space: normal; min-width: 130px; z-index: 1; }
+.vi-clasificacion thead th:first-child { left: 0; z-index: 3; }
+.vi-clasificacion tr.vi-mono > * { background: var(--superficie-2); }
+.vi-orden { background: none; border: 0; padding: 4px 0; cursor: pointer; color: inherit; font: inherit; font-weight: 650; }
+.vi-quien { display: flex; align-items: center; }
+.vi-quien .punto { flex: none; }
+.vi-fin { display: block; font-weight: 400; color: var(--tinta-2); }
+.vi-nombre { font-size: 13px; text-align: left; font-weight: 500; }
+.vi-doble { display: inline-flex; flex-direction: column; }
+.vi-doble small { color: var(--tinta-2); }
+.vi-ficha { background: var(--superficie-2); border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
+.vi-ficha p { margin: 0 0 4px; }
+.vi-glosario { font-size: 13px; }
+.vi-glosario dt { font-weight: 650; }
+.vi-glosario dd { margin: 0 0 6px; color: var(--tinta-2); }
+.vi-ayuda { font-size: 11px; font-weight: 400; color: var(--tinta-2); }
+.cifras dd.vi-ayuda { font-weight: 400; }
+.vi-inversor { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.vi-alta { max-height: 420px; }
+.vi-alta .vi-ajusta { display: inline-block; white-space: normal; min-width: 220px; text-align: left; }
+.vi-alta .tabla th:last-child, .vi-alta .tabla td:last-child { text-align: left; }
+.vi-cartera { list-style: none; padding: 0; margin: 0; }
+.vi-cartera li { border-bottom: 1px solid var(--borde); padding: 6px 0; }
+.vi-cartera p { margin: 2px 0 0; }
+.vi-linea { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+@media (max-width: 700px) { .vi-orden, .vi-nombre { min-height: 36px; } .vi-clasificacion th[scope="row"] { min-width: 112px; max-width: 130px; } }
