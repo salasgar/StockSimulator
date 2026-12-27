@@ -61,6 +61,23 @@ test('comprar: se paga al cierre, con horquilla y tasa, no se cobra lo que se mo
   cuadra(n);
 });
 
+test('lo que se queda a medias sigue: el pedido insiste, revisar sin nombrarlo no lo borra, y la mesa vuelve cada día por lo que le falta', () => {
+  const m = mundoAbierto(), d = m.deriv, [a] = manos(m), c = opcion(m, DER.COMPRA), otro = opcion(m, DER.VENTA);
+  ponerSaldo(m, K + a, 1e11);
+  for (const [i, v] of Object.entries(d.neto)) if (v !== 0) assert.fail(`contrato ${i} con posiciones`);
+  const paso = () => { vaciarLibro(m.libro); m.sucesos.length = 0; abrirDerivados(m); };
+  const cierra = () => { negociarDerivados(m); const ordenes = Array.from({ length: m.libro.n }, (_, o) => [m.libro.a[o], m.libro.cant[o]]); noche(m); m.dia++; return ordenes; };
+  paso(); pedir(m, a, c, 200); const o1 = cierra(), n1 = posicionDe(d, a, c);
+  assert.ok(n1 > 0 && n1 < 200, `${n1} de 200`); assert.equal(d.pedidos[a], 1); assert.ok(o1.length > 0);
+  // hoy revisa y habla de otro contrato: el primero sigue en pie; y como la mesa no consiguió ni una acción ayer, vuelve a pedirlas
+  m.p['derivados.topePendiente'] = 2; m.p['derivados.topeGamma'] = 1; m.p['derivados.topeDelta'] = 0.1;
+  paso(); pedir(m, a, otro, 1); assert.equal(d.pedidos[a], 2);
+  const o2 = cierra(), n2 = posicionDe(d, a, c);
+  assert.ok(n2 > n1); assert.equal(posicionDe(d, a, otro), 1);
+  for (const [j, q] of o1) assert.ok(o2.some(([k, r]) => k === j && Math.sign(r) === Math.sign(q)), `la mesa ha olvidado la empresa ${j}`);
+  cuadra(m);
+});
+
 test('el último día no se opera: ni se puede ganar seguro, ni se paga la horquilla por cerrar', () => {
   const m = mundoAbierto(), d = m.deriv, [a, b] = manos(m), c = opcion(m, DER.VENTA);
   ponerSaldo(m, K + a, 1e9); ponerSaldo(m, K + b, 1e9); dar(m, b, c, 1);
