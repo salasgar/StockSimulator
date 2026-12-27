@@ -132,6 +132,7 @@ test('línea de margen: solo quien la usa, hasta 2 veces el patrimonio y sin pas
 
 test('llamada de margen: salta por debajo del 30 % y vende hasta volver al 45 %', () => conCreditoEn(4, (m, i) => {
   const V = cartera(m, i);
+  m.p['banco.topeCreditoCapital'] = 10;            // que no sea el tope del banco lo que le quite el crédito
   ponerSaldo(m, i, -Math.floor(0.69 * V)); m.lineaMargen[i] = 0.69 * V;
   banca(m);
   assert.equal(m.embargado[i], 0, 'con un 31 % de garantía no pasa nada'); assert.equal(ordenes(m, i).length, 0);

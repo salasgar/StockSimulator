@@ -1,5 +1,17 @@
-// TOCÓN (tarea 05): economía constante. Fija los campos de m.econ que leen otros módulos.
-export const PARAMETROS = [];
+// La economía de fondo: brecha de producción, inflación, precios y PIB (forma de Rudebusch y Svensson, 1999; doc. 1, 2.1).
+// Escribe m.macro.{y, pi, ipc, pib}. y y pi cambian una vez al trimestre; ipc y pib, cada día.
+import { FLUJO, DIAS_ANIO, DIAS_TRIM, IND, IND_N } from '../contratos.js';
+import { azar } from '../azar.js';
+import { acotar, ln } from '../mates.js';
+
+export const PARAMETROS = [
+  { clave: 'economia.crecimiento', nombre: 'Crecimiento real', ayuda: 'Lo que crece la economía al año, sin contar la inflación', defecto: 0.02, min: -0.01, max: 0.05, cambio: 'nada' },
+  { clave: 'economia.choques', nombre: 'Agitación de la economía', ayuda: 'Tamaño de los imprevistos trimestrales de producción e inflación (1 = normal, 0 = ninguno)', defecto: 1, min: 0, max: 3, cambio: 'nada' },
+  { clave: 'economia.recesiones', nombre: 'Golpes', ayuda: 'Probabilidad de que un trimestre traiga un golpe de hasta 3 puntos a la producción', defecto: 0.02, min: 0, max: 0.2, cambio: 'nada' },
+  { clave: 'economia.efectoTipo', nombre: 'Efecto del tipo de interés', ayuda: 'Cuánto frena la economía cada punto que el tipo largo real pasa del neutral (0 = nada)', defecto: 0.1, min: 0, max: 0.5, cambio: 'nada', avanzado: true },
+  { clave: 'economia.riqueza', nombre: 'Efecto riqueza', ayuda: 'Cuánto anima la economía que la bolsa suba: 0,03 = tres céntimos por euro ganado en el año (0 = apagado)', defecto: 0, min: 0, max: 0.1, cambio: 'nada' },
+];
+const Y_MIN = -0.12, Y_MAX = 0.08;
 
 export function crearEconomia(m) {
   const v = () => new Float64Array(m.M);
@@ -7,12 +19,28 @@ export function crearEconomia(m) {
     // órdenes de las empresas: las pone la economía, las envía mercado/institucional.js y liquidacion.js descuenta lo ejecutado
     recompraQ: v(),                       // acciones que la empresa quiere recomprar HOY (se rehace cada día)
     ampliacionQ: v(), ampliacionLim: v(), // acciones por emitir y precio mínimo en céntimos (0 = a mercado)
-    opvQ: v(), opvLim: v(),               // acciones de CTA.REAL por colocar y precio mínimo
+    opvQ: v(), opvLim: v(), opvSuelo: v(), // acciones de CTA.REAL por colocar, precio mínimo y hasta dónde puede bajar
     divHoy: v(),                          // dividendo total pagado hoy, céntimos
     // valor total en céntimos, SOLO PARA MEDIR: ninguna estrategia lo ve
     Vr: v(), Vn: v(),
+    yAntes: 0,                            // brecha del trimestre anterior
   });
 }
 
-/** Escribe m.macro.{y, pi, ipc, pib}. */
-export function pasoEconomia(m) { }
+export function pasoEconomia(m) {
+  const { macro: c, p } = m;
+  c.ipc *= 1 + c.pi / DIAS_ANIO;
+  c.pib *= 1 + (p['economia.crecimiento'] + c.pi) / DIAS_ANIO;
+  if (m.dia % DIAS_TRIM !== DIAS_TRIM - 1) return;
+  const r = azar(m, FLUJO.ECONOMIA), z = p['economia.choques'];
+  const e1 = r.normal(), hay = r.uniforme(), cuanto = r.uniforme(), e2 = r.normal();     // siempre cuatro sorteos
+  const real = c.iL - p['central.prima'] - c.pi - p['central.neutralReal'];
+  let y = 1.16 * c.y - 0.25 * m.econ.yAntes - p['economia.efectoTipo'] * real + 0.007 * z * e1;
+  if (hay < p['economia.recesiones']) y -= 0.03 * cuanto;
+  if (p['economia.riqueza'] > 0) y += p['economia.riqueza'] / 4 * ln(1 + (m.ind[m.M * IND_N + IND.R252] || 0));
+  y = acotar(y, Y_MIN, Y_MAX);
+  c.pi = 0.25 * p['central.objetivo'] + 0.75 * c.pi + 0.10 * c.y + 0.0035 * z * e2;
+  c.pib *= (1 + y) / (1 + c.y);
+  m.econ.yAntes = c.y;
+  c.y = y;
+}

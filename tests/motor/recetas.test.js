@@ -7,7 +7,8 @@ import { nacerInversor } from '../../js/motor/contexto.js';
 import { mover, cuentaEmpresa } from '../../js/motor/libro.js';
 import { K, CTA, CONCEPTO, FUND_N, GEN_N, IND, IND_N } from '../../js/motor/contratos.js';
 
-const P = { 'mundo.inversores': 100, 'mundo.casillas': 150, 'mundo.empresas': 16, 'mundo.casillasEmpresas': 18 };
+const P = { 'mundo.inversores': 100, 'mundo.casillas': 150, 'mundo.empresas': 16, 'mundo.casillasEmpresas': 18,
+  'empresas.recompras': false, 'empresas.ampliaciones': false, 'empresas.opv': false, 'empresas.quiebras': false, 'empresas.splits': false };   // aquí se hacen a mano
 const correr = (m, dias) => { for (let d = 0; d < dias; d++) { avanzarDia(m); assert.deepEqual(cuadre(m).errores, [], `día ${d}`); } };
 
 // Las del banco cotizado las pone cada día js/motor/banca/banco.js: se prueban en tests/banca/.

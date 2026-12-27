@@ -9,7 +9,8 @@ const P = { 'mundo.inversores': 100, 'mundo.casillas': 120, 'mundo.empresas': 16
 const casi = (a, b, que, tol = 1e-6) => assert.ok(a === b || Math.abs(a - b) <= tol * (1 + Math.abs(b)), `${que}: ${a} frente a ${b}`);
 
 test('los indicadores de precio coinciden con el cálculo directo sobre los cierres anotados aparte', () => {
-  const m = crearMundo(P, 3), cierres = [], volumen = [];
+  // sin splits ni cambios en la lista de empresas: los cierres se anotan aparte y nadie los ajusta
+  const m = crearMundo({ ...P, 'empresas.splits': false, 'empresas.quiebras': false, 'empresas.opv': false }, 3), cierres = [], volumen = [];
   const previos = Array.from({ length: m.A }, (_, a) => (a < m.M && !m.viva[a] ? [] : [...ventana(m, a, 1300)]));
   for (let d = 0; d < 1400; d++) { cierres.push(m.precio.slice()); avanzarDia(m); volumen.push(m.mercado.volumen.slice()); }
   // los indicadores de m.ind son los del último día simulado: cierres hasta el de la víspera, incluido
