@@ -72,6 +72,18 @@ export function area(ctx, s, v, aY, tv, tema, baseY) {
 export function apilada(ctx, s, v, aY, tv, tema) {
   const [i0, i1] = tramoVisible(s.x, v.desde, v.hasta);
   if (i1 < i0) return;
+  if (s.barras) {   // la misma pila, en columnas (datos por años, no una serie continua)
+    const sep = v.anchoPunto(s), ancho = Math.min(24, Math.max(1, sep - Math.max(1, Math.min(2, sep * 0.2))));
+    ctx.save();
+    ctx.fillStyle = s.color;
+    for (let i = i0; i <= i1; i++) {
+      const a = aY(s.y1[i]), b = aY(s.y0[i]);
+      if (!(a === a) || !(b === b) || b - a < 0.5) continue;
+      ctx.fillRect(v.aX(s.x[i]) - ancho / 2, a, ancho, b - a - (b - a > 3 ? 1 : 0));
+    }
+    ctx.restore();
+    return;
+  }
   const paso = Math.max(1, Math.floor((i1 - i0 + 1) / Math.max(1, v.area.w)));
   const pts = [];
   for (let i = i0; i <= i1; i += paso) pts.push(i);

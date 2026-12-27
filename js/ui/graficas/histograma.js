@@ -22,7 +22,8 @@ export function crearHistograma(contenedor, op = {}) {
       let hi = Math.max(...cuentas);
       if (op.curva !== false && desv > 0) hi = Math.max(hi, normal(media));
       const objY = Math.max(2, Math.floor(h / 50));
-      const escY = op.logY ? escalaLog(0.5, hi, objY) : escalaLineal(0, hi, objY, { cero: true });
+      const escY0 = op.logY ? escalaLog(0.5, hi, objY) : escalaLineal(0, hi, objY, { cero: true });
+      const escY = op.logY ? escY0 : { ...escY0, marcas: escY0.marcas.filter(Number.isInteger) };   // son recuentos: solo enteros
       const e0 = escalaLineal(bordes[0], bordes[bordes.length - 1], Math.max(2, Math.floor(w / 90)));
       // El eje se ciñe a los cubos: sin aire a los lados, que aquí sería espacio vacío.
       const escX = { ...e0, min: bordes[0], max: bordes[bordes.length - 1],
@@ -31,7 +32,7 @@ export function crearHistograma(contenedor, op = {}) {
       const izq = 14 + (nombreY ? 18 : 0) + anchoEtiquetas(ctx, escY, 'numero');
       const area = { x: izq, y: 10, w: w - izq - 14, h: h - 10 - 26 - (op.nombreX ? 18 : 0) };
       const { aX, aY } = dibujarEjes(ctx, tema, area, escX, escY,
-        { formatoX: op.formato, formatoY: 'numero', nombreX: op.nombreX, nombreY });
+        { formatoX: op.formato, formatoY: op.logY ? 'numero' : (v) => formatear(v, 'numero', 1), nombreX: op.nombreX, nombreY });
       const color = tema.resolver(op.color ?? '--serie-1');
       const base = area.y + area.h;
       ctx.fillStyle = color;

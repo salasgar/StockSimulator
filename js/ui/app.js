@@ -6,6 +6,8 @@ import { leer, anotar, ponerTema, TEMAS, estrecha } from './estado.js';
 import { leerRuta, escribirRuta, firmaSimulacion, mensajeCrear, soloConfig, DE_LA_APP } from './rutas.js';
 import { h, boton, avisar, textoParada, crearCabecera, crearNavegacion, bienvenida } from './controles.js';
 import { abrirPanel } from './panel.js';
+import { fichaExperimento } from './experimento.js';
+import { rodar, avisoRodaje, alOcultarPausar } from './rodaje.js';
 import { abrirArchivos, descargar, guardarAqui, leerGuardada } from './archivos.js';
 
 const ANIOS_INICIALES = 40, SEMILLA = 7;
@@ -17,24 +19,26 @@ vistas.sort((a, b) => a.orden - b.orden);
 
 const cliente = crearCliente();
 let velocidad = leer('velocidad', 21);
-let config, experimento = null, vista = null, ambito = null, params = {}, objetivo = null, hayCambios = false, firma = '';
+let config, experimento = null, vista = null, ambito = null, params = {}, objetivo = null, hayCambios = false, firma = '', rodando = false, generacion = 0;
 
 const acciones = {
-  alternar() { if (cliente.estado?.enMarcha) cliente.pausa(); else { cliente.ritmo(velocidad); cliente.marcha(); } },
-  paso(dias) { objetivo = { desde: cliente.estado?.dia ?? 0, hasta: (cliente.estado?.dia ?? 0) + dias }; return cliente.paso(dias); },
+  alternar() { if (rodando) return; if (cliente.estado?.enMarcha) cliente.pausa(); else { cliente.ritmo(velocidad); cliente.marcha(); } },
+  paso(dias) { if (rodando) return; objetivo = { desde: cliente.estado?.dia ?? 0, hasta: (cliente.estado?.dia ?? 0) + dias }; return cliente.paso(dias); },
   velocidad(v) { velocidad = v; anotar('velocidad', v); cliente.ritmo(v); },
   semilla(n) { if (Number.isFinite(n) && n >= 0) simular({ ...conReglasActuales(), semilla: Math.floor(n) }); },
   reiniciar: () => simular(conReglasActuales()),
   restaurar: () => simular({ exp: config.exp, brazo: config.brazo, semilla: config.semilla, propios: estrecha() && !config.exp ? { 'mundo.inversores': 500 } : {} }),
   parar(tipo, anio) {
+    if (rodando) return;
     const dia = tipo === 'dia' && anio > 0 ? anio * SESIONES_ANIO : 0;
     cliente.paradas({ dia, crash: tipo === 'crash', quiebraBanco: tipo === 'quiebraBanco', extincion: tipo === 'extincion' });
     if (dia > (cliente.estado?.dia ?? 0)) { objetivo = { desde: cliente.estado.dia, hasta: dia }; cliente.ritmo(velocidad); cliente.marcha(); }
     else if (dia) avisar('Ese año ya ha pasado.');
   },
-  panel: () => abrirPanel({ valores: cliente.info.parametros, composicion: config.composicion, defectos: experimento ? {} : DE_LA_APP, alCambiar: cambiarEnCaliente, alReiniciar: (cambios, compo) => {
+  panel: () => abrirPanel({ valores: cliente.info.parametros, composicion: config.composicion, defectos: experimento ? {} : DE_LA_APP, verRodaje: config.verRodaje, alCambiar: cambiarEnCaliente, alReiniciar: (cambios, compo, verRodaje) => {
     const c = conReglasActuales();
-    simular({ ...c, propios: { ...c.propios, ...cambios }, composicion: compo === undefined ? c.composicion : compo });
+    anotar('verRodaje', !!verRodaje);
+    simular({ ...c, propios: { ...c.propios, ...cambios }, composicion: compo === undefined ? c.composicion : compo, verRodaje });
   } }),
   archivos: () => abrirArchivos({
     async exportar(que, formato) { const x = await cliente.exportar(que, formato); descargar(x.nombre, x.texto, x.tipo + ';charset=utf-8'); },
@@ -71,26 +75,27 @@ async function cambiarEnCaliente(clave, valor) {
   history.replaceState(null, '', direccion());
 }
 
-async function fichaExperimento(id) {
-  const pedir = async (ruta) => { const r = await fetch(new URL(ruta, RAIZ)); if (!r.ok) throw new Error(`no está ${ruta}`); return r.json(); };
-  const e = (await pedir('experimentos/indice.json')).find((x) => x.id === id || x.carpeta === id || x.carpeta.startsWith(id + '-'));
-  if (!e) throw new Error(`no existe el experimento «${id}»`);
-  return pedir(`experimentos/${e.carpeta}/experimento.json`);
-}
-
 /** Simulación nueva desde el día 0. nueva: { exp, brazo, semilla, propios, composicion, intervenciones }. */
-async function simular(nueva, { hastaDia = 0, seguir = false } = {}) {
+async function simular(nueva, { hastaDia = 0, masAnios = 0, seguir = false } = {}) {
+  const mia = ++generacion;
   try {
-    const c = soloConfig({ semilla: config?.semilla ?? SEMILLA, ...nueva });
-    const ficha = c.exp ? await fichaExperimento(c.exp) : null;
+    const c = soloConfig({ semilla: config?.semilla ?? SEMILLA, verRodaje: config?.verRodaje, ...nueva });
+    const ficha = c.exp ? await fichaExperimento(RAIZ, c.exp) : null;
+    if (mia !== generacion) return;
     desmontar();
     objetivo = null;
+    document.getElementById('banda-rodaje')?.remove();
     const r = await cliente.crear(mensajeCrear(c, ficha));
+    if (mia !== generacion) return;
     config = { ...c, brazo: r.brazo };
     experimento = ficha;
+    rodando = !!r.ocultoHasta;
+    try { await rodar(cliente, principal, r.ocultoHasta ?? 0, (o) => { objetivo = o; }); } finally { rodando = false; }
+    if (mia !== generacion) return;
     listo(r);
-    if (hastaDia > 0) acciones.paso(hastaDia); else if (seguir) acciones.alternar();
-  } catch (e) { avisar(`No se ha podido crear la simulación: ${e.message}`, 12000); console.error(e); if (cliente.info && !vista) montar(); }
+    const meta = hastaDia > 0 ? hastaDia : masAnios > 0 ? (r.ocultoHasta ?? 0) + masAnios * SESIONES_ANIO : 0;
+    if (meta - (cliente.estado?.dia ?? 0) > 0) acciones.paso(meta - (cliente.estado?.dia ?? 0)); else if (seguir) acciones.alternar();
+  } catch (e) { rodando = false; avisar(`No se ha podido crear la simulación: ${e.message}`, 12000); console.error(e); if (cliente.info && !vista) montar(); }
 }
 /** Tras crear o cargar. */
 function listo(r) {
@@ -99,6 +104,7 @@ function listo(r) {
   for (const a of r.avisos) avisar(a);
   if (r.version !== VERSION) principal.before(h('div', { class: 'banda banda-aviso', role: 'alert' }, 'Hay una versión nueva de la aplicación. ', boton('Recargar', () => location.reload())));
   cabecera.semilla(r.semilla);
+  avisoRodaje(principal, r.ocultoHasta ?? 0, () => { anotar('verRodaje', true); simular({ ...conReglasActuales(), verRodaje: true }); });
   cabecera.sinParadas();
   cliente.paradas({});
   pintarTitulo();
@@ -106,10 +112,11 @@ function listo(r) {
   history.replaceState(null, '', direccion());
 }
 async function cargar(buffer) {
+  generacion++;
   desmontar();
   try {
     const r = await cliente.cargar(buffer);
-    config = soloConfig({ semilla: r.semilla });
+    config = soloConfig({ semilla: r.semilla, verRodaje: !r.ocultoHasta });
     experimento = objetivo = null;
     listo(r);
   } catch (e) { montar(); throw e; }
@@ -155,7 +162,6 @@ function seguirDireccion() {
   params = r.params;
   if (firmaSimulacion(nueva) !== firma) simular(nueva, { hastaDia: r.dia ?? 0 }); else montar();
 }
-
 cliente.al('estado', (e) => {
   cabecera.estado(e, objetivo);
   if (e.enMarcha) { if (objetivo) objetivo.visto = true; } else {
@@ -170,21 +176,16 @@ document.addEventListener('keydown', (e) => {
   if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, select, textarea, button, a, summary, dialog, .gr-zona, [tabindex]')) return;
   e.preventDefault(); acciones.alternar();
 });
-let pausadaAlOcultar = false;
-document.addEventListener('visibilitychange', () => {
-  if (!estrecha() || !cliente.info) return;
-  if (document.hidden) {
-    pausadaAlOcultar = !!cliente.estado?.enMarcha;
-    const hasta = objetivo?.hasta;
-    cliente.pausa().then(() => { objetivo = hasta ? { desde: cliente.estado.dia, hasta } : null; if (cliente.estado.dia > 0 && !document.getElementById('bienvenida')?.dataset.guardada) return guardarAqui(cliente, config); }).catch(() => {});
-  } else if (pausadaAlOcultar) { pausadaAlOcultar = false; if (objetivo) acciones.paso(objetivo.hasta - cliente.estado.dia); else acciones.alternar(); }
+alOcultarPausar(cliente, {
+  rodando: () => rodando, objetivo: () => objetivo, ponerObjetivo: (o) => { objetivo = o; }, reanudar: (hasta) => (hasta ? acciones.paso(hasta - cliente.estado.dia) : acciones.alternar()),
+  guardar: () => (document.getElementById('bienvenida')?.dataset.guardada ? null : guardarAqui(cliente, config)),
 });
 window.addEventListener('popstate', seguirDireccion);
 
 const ruta = leerRuta(location.hash);
 vista = vistas.find((v) => v.id === ruta.vista) || vistas[0];
 params = ruta.params;
-const propios = { ...ruta.propios };
+const propios = { ...ruta.propios }, verRodaje = ruta.verRodaje || (location.hash.length < 2 && leer('verRodaje', false));
 if (estrecha() && !ruta.exp && ruta.dia === null && !('mundo.inversores' in propios)) propios['mundo.inversores'] = 500;
 cliente.ritmo(velocidad);
 if (ruta.auto) {
@@ -195,5 +196,5 @@ if (ruta.auto) {
       tiene('estrategias') && ['¿Quién va ganando?', () => ir('estrategias')], ['Cambiar las reglas', acciones.panel]].filter(Boolean),
   }));
 }
-await simular({ ...ruta, semilla: ruta.semilla ?? SEMILLA, propios }, { hastaDia: ruta.auto ? (ruta.dia ?? ANIOS_INICIALES * SESIONES_ANIO) : 0 });
+await simular({ ...ruta, semilla: ruta.semilla ?? SEMILLA, propios, verRodaje }, ruta.auto ? (ruta.dia ? { hastaDia: ruta.dia } : { masAnios: ANIOS_INICIALES }) : {});
 document.documentElement.dataset.listo = '1';

@@ -42,7 +42,7 @@ de la simulación. Al desmontar se anulan solas las suscripciones, los `al(…)`
 | `seguir(id)`, `exportar(que, formato)`, `marcha()`, `pausa()`, `paso(dias)`, `parametros(cambios)` | como en el worker. Para cambios de reglas del usuario, mejor `abrirPanel()`: los que se hagan con `parametros` no quedan en el enlace |
 | `contrafactual(op, alProgreso)` | `{ promesa, cancelar() }`; la promesa da `null` si se cancela |
 | `params` | los parámetros de la dirección que son tuyos (`{ e: '3', rango: '20-25' }`), en texto |
-| `fijar({ e: 7 })` | anota el estado de la vista en la dirección (para compartir), sin remontar. No uses las claves `exp, brazo, semilla, p, comp, int, dia, auto, vista` |
+| `fijar({ e: 7 })` | anota el estado de la vista en la dirección (para compartir), sin remontar. No uses las claves `exp, brazo, semilla, p, comp, int, dia, auto, rodaje, vista` |
 | `ir('empresa', { e: 7 })` | cambia de vista (queda en el historial). `vistas` = `[{ id, nombre }]` de las que existen: no enlaces a una que no esté |
 | `simular({ exp, brazo, semilla, propios, composicion }, { seguir, hastaDia })` | simulación nueva desde el día 0 (la vista se desmonta y se vuelve a montar). `exp` es el `id` o la carpeta de `experimentos/indice.json`; la app lee su `experimento.json` (`base`, `poblacion`, `brazos[].cambios`, `intervenciones`; las claves son las de `PARAMETROS`) |
 | `abrirPanel()`, `avisar(texto)`, `alSalir(fn)` | el panel de reglas, un aviso flotante, algo que hacer al desmontar |
@@ -65,3 +65,7 @@ Móvil desde 360 px: nada de desplazamiento horizontal de la página (las tablas
 `node tests/navegador/humo.mjs [--salida carpeta] [--url dirección]` recorre **todas las vistas del índice** en 1280 y 390 px,
 claro y oscuro, falla con cualquier error de consola o desplazamiento horizontal y deja una captura de cada una. No hay que tocarlo.
 Para una prueba, `#auto=0` evita que arranque sola y `document.documentElement.dataset.listo` dice que ha arrancado.
+
+## El rodaje
+
+Los primeros `evolucion.rodaje` años (5) se simulan al crear la bolsa sin enseñarlos: una tarjeta con barra («Preparando la bolsa») y después un aviso con «Enseñarlos». Las vistas, el ranking y los crashes empiezan en el año 6. La numeración de días y la fecha de la cabecera siguen siendo las de siempre (el año 6 es el año 6). La clave de enlace `rodaje=1` y la casilla «Enseñar también los años de rodaje» del panel lo muestran todo; la preferencia se recuerda en el navegador salvo que el enlace diga otra cosa. `auto&dia=N` cuenta días desde el principio, rodaje incluido, así que el mismo enlace da la misma bolsa con o sin rodaje visible. Al ocultar la pestaña la simulación se pausa; en el móvil además se guarda en el navegador.

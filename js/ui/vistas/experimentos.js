@@ -51,7 +51,7 @@ export default {
         caja.append(tablaSimple(['Brazo', 'Semillas', 'Media', 'Mediana', 'Intervalo del 95 % de la media'], filas.map((f) => [f.nombre, f.n ?? '—', cifra(f.media), cifra(f.mediana), `${cifra(f.bajo)} a ${cifra(f.alto)}`])));
         if (sem) {
           const g = crearGrafica(h('div'), { titulo: 'Cada semilla, cada brazo', descripcion: 'Un punto por semilla; en cada brazo, las mismas semillas. Si las líneas van juntas, el cambio no importa tanto como el azar de cada mundo.',
-            ejeX: 'numero', formatoX: (v) => `semilla ${v}`, alto: 220, paneles: [{ id: 'm', formato: 'numero', titulo: k }], series: sem.filas.map((f) => ({ id: f.id, panel: 'm', tipo: 'linea', nombre: f.nombre })) });
+            ejeX: 'numero', formatoX: (v) => (Number.isInteger(v) ? `semilla ${v}` : ''), alto: 220, paneles: [{ id: 'm', formato: 'numero', titulo: k }], series: sem.filas.map((f) => ({ id: f.id, panel: 'm', tipo: 'linea', nombre: f.nombre })) });
           s.grafs.push(g); g.poner({ x: sem.x, series: Object.fromEntries(sem.filas.map((f) => [f.id, f.valores])) });
           const c = h('div'); c.append(g.raiz); caja.append(c);
         }

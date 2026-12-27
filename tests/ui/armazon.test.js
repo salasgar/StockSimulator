@@ -20,7 +20,7 @@ test('la dirección se escribe y se vuelve a leer igual', () => {
   const vacia = leerRuta('');
   assert.equal(vacia.semilla, null); assert.equal(vacia.auto, true); assert.deepEqual(vacia.intervenciones, []);
   assert.equal(leerRuta('#auto=0&semilla=x&p=sinvalor&int=a:b').semilla, null);
-  assert.deepEqual(Object.keys(soloConfig(v)).sort(), ['brazo', 'composicion', 'exp', 'intervenciones', 'propios', 'semilla']);
+  assert.deepEqual(Object.keys(soloConfig(v)).sort(), ['brazo', 'composicion', 'exp', 'intervenciones', 'propios', 'semilla', 'verRodaje']);
 });
 
 test('un experimento y su brazo se convierten en lo que pide el motor; sin experimento, la app enciende el rescate', () => {

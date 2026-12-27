@@ -1,7 +1,7 @@
 /* Vistas de estrategias, evolución e inversor. */
 .vi-titulo { font-size: 1rem; margin: 0 0 8px; }
 .vi-aviso { border: 1px solid var(--borde); border-left: 4px solid var(--serio); border-radius: var(--radio); background: var(--superficie); padding: 10px 14px; }
-.vi-aviso p { margin: 0 0 6px; max-width: 80ch; }
+.vi-aviso p { margin: 0 0 6px; max-width: 110ch; }
 .vi-aviso .boton { white-space: normal; }
 .vi-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--tinta-2); min-width: 0; }
 .vi-campo .campo { min-width: 0; }

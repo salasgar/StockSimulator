@@ -44,15 +44,16 @@ export function deDeslizador(q, u) {
  * valores: parámetros en vigor. composicion: la elegida o null. alCambiar(clave, valor) para lo que vale en caliente;
  * alReiniciar(cambios, composicion) para lo demás.
  */
-export function abrirPanel({ valores, composicion, defectos = {}, alCambiar, alReiniciar }) {
+export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = false, alCambiar, alReiniciar }) {
   const vivos = { ...valores }, pendientes = {};
+  let rodajeNuevo = verRodaje;
   let compo = composicion ? { ...composicion } : null, compoTocada = false, avanzados = false, texto = '';
 
   const pie = h('div', { class: 'panel-pie' });
   const pintarPie = () => {
-    const n = Object.keys(pendientes).length + (compoTocada ? 1 : 0);
+    const n = Object.keys(pendientes).length + (compoTocada ? 1 : 0) + (rodajeNuevo !== verRodaje ? 1 : 0);
     pie.replaceChildren(h('span', {}, n ? `${n} ${n === 1 ? 'cambio espera' : 'cambios esperan'} a reiniciar` : 'Los cambios sin marca se aplican al momento.'),
-      n ? boton('Reiniciar con estos cambios', () => { d.close(); alReiniciar({ ...pendientes }, compoTocada ? compo : undefined); }, { class: 'boton boton-primario', id: 'panel-reiniciar' }) : '');
+      n ? boton('Reiniciar con estos cambios', () => { d.close(); alReiniciar({ ...pendientes }, compoTocada ? compo : undefined, rodajeNuevo); }, { class: 'boton boton-primario', id: 'panel-reiniciar' }) : '');
   };
 
   function poner(q, v) {
@@ -132,6 +133,9 @@ export function abrirPanel({ valores, composicion, defectos = {}, alCambiar, alR
     h('div', { class: 'panel-arriba' },
       h('input', { class: 'campo', type: 'search', placeholder: 'Buscar una regla…', 'aria-label': 'Buscar una regla', id: 'panel-buscar', oninput: (e) => { texto = e.target.value; refrescar(); } }),
       segmentado('Qué reglas se enseñan', [{ valor: false, nombre: 'Básicas' }, { valor: true, nombre: 'Todas' }], false, (v) => { avanzados = v; refrescar(); })),
+    h('label', { class: 'panel-campo panel-rodaje' }, h('div', { class: 'panel-rotulo' }, h('span', {}, 'Enseñar también los años de rodaje'), h('span', { class: 'etiqueta' }, 'al reiniciar')),
+      h('p', { class: 'panel-ayuda' }, 'Los primeros años de una bolsa inventada son una agitación de arranque. Por defecto se simulan sin enseñarlos y no cuentan en las gráficas, la clasificación ni los crashes.'),
+      h('input', { type: 'checkbox', id: 'panel-rodaje', checked: verRodaje, onchange: (e) => { rodajeNuevo = e.target.checked; pintarPie(); } })),
     lista, pie);
   refrescar();
   pintarPie();

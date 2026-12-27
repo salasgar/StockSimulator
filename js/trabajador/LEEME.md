@@ -17,7 +17,7 @@ w.onmessage = ({ data }) => { /* { tipo: 'creado', id: 1, … } */ };
 
 | tipo | datos | respuesta |
 |---|---|---|
-| `crear` | `parametros, semilla`, y si acaso `experimento, brazo` (se devuelven tal cual), `intervenciones: [{ anio \| dia, cambios }]` | `creado` |
+| `crear` | `parametros, semilla`, y si acaso `experimento, brazo` (se devuelven tal cual), `intervenciones: [{ anio \| dia, cambios }]`, `esconderRodaje` (el trabajador recorta lo que se pide con `desde` y los sucesos para que no se vea nada anterior al rodaje) | `creado` |
 | `marcha`, `pausa` | | `estado` |
 | `ritmo` | `diasPorSegundo` (0 = lo más deprisa que pueda). Se puede mandar antes de `crear` | — |
 | `paso` | `dias`: avanza a toda velocidad, sin mirar el ritmo | `estado`, **al llegar** (o al pararse antes) |
@@ -34,7 +34,7 @@ w.onmessage = ({ data }) => { /* { tipo: 'creado', id: 1, … } */ };
 | `exportar` | `que`: `indices, banca, precios, estrategias, clasificacion, empresas, sucesos` (`formato`: `'csv'` o `'json'`) o `parametros` | `exportado { nombre, tipo, texto }` |
 | `comprobar` | | `comprobado { huella, ok, errores, memoria, instantaneas }` |
 
-`creado` trae `version` (compárala con la de `js/version.js`: si no coincide, hay módulos viejos en la caché), `dia, semilla, parametros` (todos), `avisos, cambios, empresas,
+`creado` trae `ocultoHasta` (día hasta el que se esconde, 0 si nada; se guarda en el `.bolsa`), `version` (compárala con la de `js/version.js`: si no coincide, hay módulos viejos en la caché), `dia, semilla, parametros` (todos), `avisos, cambios, empresas,
 sectores, estrategias: [{ etiqueta, id, nombre, familia, descripcion, representa }], familias, motivos, canales` (las series que hay, con nombre y unidad). `crear` y `cargar` anulan las suscripciones.
 
 Sin que nadie los pida llegan `estado` (4 por segundo: `dia, enMarcha, diasPorSegundo` medidos, `vivos, empresas, indice, variacion, variacionAnual, tipoInteres, inflacion,

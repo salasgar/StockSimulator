@@ -132,15 +132,17 @@ function contrafactual(c, cliente, s) {
   if (!mecs.length || !v) { salida.append(explica(!mecs.length ? 'Esta versión de la simulación no permite quitar mecanismos.' : 'Este crash es demasiado reciente (o está muy al principio) para repetir lo que pasó antes. Avanza unos meses más.')); return caja; }
   let mec = mecs[0], tarea = null;
   const estado = h('p', { class: 'explica' }), grafica = h('div');
+  const cancelar = boton('Cancelar', () => tarea?.cancelar(), { hidden: true, class: 'boton boton-suave' });
   const lanzar = boton('Comprobarlo (10 historias con y 10 sin)', async () => {
-    tarea?.cancelar(); lanzar.disabled = true; estado.textContent = 'Preparando…'; grafica.replaceChildren();
+    tarea?.cancelar(); lanzar.disabled = true; cancelar.hidden = false; estado.textContent = 'Preparando… (tarda entre 10 y 30 segundos; la simulación sigue donde está)'; grafica.replaceChildren();
     tarea = cliente.contrafactual({ desdeDia: v.desdeDia, hastaDia: v.hastaDia, cambios: { [mec.clave]: true }, replicas: 10 }, (n, t) => { estado.textContent = `Simulando… ${n} de ${t} parejas de historias`; });
     try { const r = await tarea.promesa; if (r && s.vivo) mostrar(r); else if (!r) estado.textContent = 'Cancelado.'; } catch (e) { estado.textContent = `No se ha podido: ${e.message}`; }
-    lanzar.disabled = false;
+    lanzar.disabled = false; cancelar.hidden = true;
   }, { class: 'boton boton-primario' });
   function mostrar(r) {
     estado.textContent = '';
-    rotulo.replaceChildren(h('strong', {}, `Con el mecanismo: crash en el ${porcentaje(r.p1)} de las historias; ${mec.nombre}: en el ${porcentaje(r.p0)}. `),
+    const conCrash = r.crashCon.filter(Boolean).length, pocas = conCrash < 3;
+    rotulo.replaceChildren(h('strong', {}, `Tal como era: crash en el ${porcentaje(r.p1)} de las historias. ${mec.nombre[0].toUpperCase() + mec.nombre.slice(1)}: en el ${porcentaje(r.p0)}. `),
       `Intervalos del 95 %: ${intervalo(r.intervalo1)} y ${intervalo(r.intervalo0)}. Con 10 historias es una orientación, no una prueba.`);
     const g = crearGrafica(h('div'), { titulo: 'Las dos futuras posibles, desde el mismo punto', descripcion: 'Cada franja es el rango de las 10 historias; la línea, su mediana. Base 1.000 al empezar.',
       paneles: [{ id: 'i', formato: 'numero', titulo: 'Índice' }], alto: 240,
@@ -148,11 +150,11 @@ function contrafactual(c, cliente, s) {
     s.grafs.push(g); grafica.replaceChildren(g.raiz);
     g.poner({ x: r.x, series: { con: bandaDe(r.con), sin: bandaDe(r.sin), real: r.real } });
     salida.append(h('dl', { class: 'cifras' }, cifra('Crash tal como era', porcentaje(r.p1), `${intervalo(r.intervalo1)}`), cifra(`Crash sin eso`, porcentaje(r.p0), `${intervalo(r.intervalo0)}`),
-      cifra('Parte de los crashes que evita', Number.isFinite(r.atribuible) ? porcentaje(r.atribuible) : 'sin datos', Number.isFinite(r.atribuible) ? intervalo(r.intervaloAtribuible) : 'no hubo crash en ninguna historia'),
+      cifra('Parte de los crashes que evita', Number.isFinite(r.atribuible) && !pocas ? porcentaje(r.atribuible) : 'no se puede saber', Number.isFinite(r.atribuible) && !pocas ? intervalo(r.intervaloAtribuible) : `solo hubo crash en ${conCrash} de ${r.crashCon.length} historias`),
       cifra('Historias sin crash en ninguna', `${r.crashCon.filter((q) => !q).length} de ${r.crashCon.length}`, 'Si hubo pocos crashes, no se puede concluir')));
     if (r.malaSuerte) salida.append(explica('En este punto casi ninguna historia tiene crash, ni con ni sin el mecanismo: prueba con otro crash o con más réplicas desde el laboratorio.'));
   }
-  salida.append(h('div', { class: 'fila-botones' }, seleccion('Qué mecanismo quitar', mecs.map((m) => ({ valor: m.clave, nombre: m.pregunta })), mec.clave, (k) => { mec = mecs.find((m) => m.clave === k); }), lanzar), estado, grafica);
+  salida.append(h('div', { class: 'fila-botones' }, seleccion('Qué mecanismo quitar', mecs.map((m) => ({ valor: m.clave, nombre: m.pregunta })), mec.clave, (k) => { mec = mecs.find((m) => m.clave === k); }), lanzar, cancelar), estado, grafica);
   return caja;
 }
 const intervalo = (i) => (Array.isArray(i) ? `${porcentaje(i[0])} a ${porcentaje(i[1])}` : 'sin intervalo');

@@ -79,7 +79,7 @@ export default {
       if (pide !== `${cual}|${gen}|${otro}`) return;
       histo?.destruir(); nube?.destruir(); zonaHisto.replaceChildren(); zonaNube.replaceChildren();
       if (!d.id.length) { zonaHisto.append(explica('No queda ningún inversor vivo con esta estrategia: se ha extinguido.')); histo = nube = null; return; }
-      histo = crearHistograma(zonaHisto, { titulo: `Hoy: cuántos inversores tienen cada valor`, descripcion: `${numero(d.id.length, 0)} inversores vivos. Eje horizontal: ${def.nombre}; vertical: número de inversores.`, alto: 260, nombreX: def.nombre, curva: false });
+      histo = crearHistograma(zonaHisto, { titulo: `Hoy: cuántos inversores tienen cada valor`, descripcion: `${numero(d.id.length, 0)} inversores vivos. Eje horizontal: ${def.nombre}; vertical: número de inversores.`, alto: 260, nombreX: def.nombre, nombreY: 'Inversores', curva: false });
       histo.poner({ valores: d.valores[gen] });
       nube = crearDispersion(zonaNube, {
         titulo: 'Hoy: dos genes a la vez', descripcion: 'Cada punto es un inversor; cuanto más destaca del fondo, más dinero tiene. Al pasar por encima (o tocarlo) se ve su patrimonio.', alto: 260,
@@ -124,15 +124,26 @@ export default {
         gVidas = crearGrafica(zonaVidas, {
           titulo: 'Nacimientos y muertes cada año', alto: 320,
           paneles: [{ id: 'nacen', titulo: 'Nacimientos (inversores)', cero: true }, { id: 'mueren', titulo: 'Muertes (inversores), por causa', cero: true }],
-          series: [{ id: 'nacen', panel: 'nacen', tipo: 'barras', nombre: 'Nacen', color: '--serie-3', leyenda: false },
-            ...causas.map(({ c, k }, i) => ({ id: `c${k}`, panel: 'mueren', tipo: 'apilada', nombre: CAUSA[c] ?? c, color: `--serie-${[8, 4, 7, 2, 1, 5][i] ?? 1}` }))],
+          series: [{ id: 'nacen', panel: 'nacen', tipo: 'apilada', barras: true, nombre: 'Nacen', color: '--serie-3', leyenda: false },
+            ...causas.map(({ c, k }, i) => ({ id: `c${k}`, panel: 'mueren', tipo: 'apilada', barras: true, nombre: CAUSA[c] ?? c, color: `--serie-${[8, 4, 7, 2, 1, 5][i] ?? 1}` }))],
         });
         gVidas.n = causas.length;
       }
       gVidas.poner({ x: v.x, series: { nacen: v.nacen, ...Object.fromEntries(causas.map(({ k }) => [`c${k}`, v.mueren[k]])) } });
       if (genes.length) { pintarHoy(); pintarArbol(); }
     }, 8000);
-    cargarGenes().catch((e) => console.error(e));
+    (async () => {
+      if (!est[cliente.params.de]) {   // sin estrategia pedida, la que más inversores vivos tiene
+        try {
+          const r0 = await cliente.consultar({ serie: 'estrategias', claves: claves.map((k) => `inversores:${k}`), puntos: 1, reduce: 'ultimo' });
+          const r = Array.isArray(r0) ? r0[0] : r0;
+          const vivos = (k) => { const y = r?.y?.[`inversores:${k}`]; return y?.length ? y[y.length - 1] : 0; };
+          const mejor = claves.reduce((a, k) => (vivos(k) > vivos(a) ? k : a), cual);
+          if (mejor !== cual && vivos(mejor) > 0) { cual = mejor; selEstr.value = mejor; }
+        } catch (e) { console.error(e); }
+      }
+      await cargarGenes();
+    })().catch((e) => console.error(e));
 
     limpiar = [() => { genes = []; cual = null; gSerie?.destruir(); histo?.destruir(); nube?.destruir(); gVidas?.destruir(); arbol?.destruir(); }];
   },

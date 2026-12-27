@@ -30,7 +30,7 @@ export function crearClasificacion(est) {
       que: 'Volatilidad: cuánto sube y baja en un año normal. Más alto, más sobresaltos.' },
     { id: 'caida', titulo: 'Peor caída', valor: (f) => f.caidaMaxima, texto: (f) => porcentaje(f.caidaMaxima),
       que: 'La mayor bajada desde un máximo hasta el suelo siguiente.' },
-    { id: 'sharpe', titulo: 'Sharpe', valor: (f) => f.sharpe, texto: (f) => `${numero(f.sharpe, 2)} puntos`,
+    { id: 'sharpe', titulo: 'Sharpe', valor: (f) => f.sharpe, texto: (f) => `${numero(f.sharpe, 2)}`,
       que: 'Sharpe: lo ganado por encima del interés sin riesgo por cada punto de vaivén. Más alto es mejor; 0 significa que no compensó arriesgar.' },
     { id: 'ruina', titulo: 'Se arruinan', valor: (f) => f.ruinaAnual, texto: (f) => `${porcentaje(f.ruinaAnual)} al año`, sentido: 1,
       que: 'Qué parte de sus inversores desaparece cada año porque no puede pagar sus gastos o sus deudas.' },

@@ -59,7 +59,7 @@ try {
       await p.goto(url);
       await listo();
       await p.waitForSelector('#bienvenida');
-      await llega('año ([3-9]|\\d\\d)');
+      await llega('año ([7-9]|\\d\\d)');
       ok(await p.locator('.cab-progreso').isVisible(), `${nombre}: arranca sola y enseña el avance (${await dia()})`);
       await foto('1-primera-visita');
       await p.locator('#marcha').click();
@@ -99,19 +99,20 @@ try {
       await p.locator('[data-clave="mundo.empresas"] input.campo').press('Tab');
       await foto('2-reglas');
       await p.locator('#panel-reiniciar').click();
-      await llega('^1 de enero del año 1$');
+      await llega('^30 de diciembre del año 5$');
+      ok(await p.locator('#banda-rodaje').count() === 1, `${nombre}: los 5 años de rodaje no se enseñan y se avisa`);
       ok(await p.evaluate(() => location.hash.includes('mundo.empresas:12')), `${nombre}: reiniciar con otras reglas`);
       await p.locator('#paso-anio').click();
-      await llega('^30 de diciembre del año 1$');
+      await llega('^30 de diciembre del año 6$');
       await parada();
 
       // Parar en un año.
       if (movil) await p.locator('[aria-controls="mandos-extra"]').click();
       else ok(!(await p.locator('[aria-controls="mandos-extra"]').isVisible()), `${nombre}: sin botón «Más» en escritorio`);
       await p.locator('#velocidad').selectOption('0');
-      await p.locator('#mandos-extra input[type="number"]').evaluate((e) => { e.value = 3; });
+      await p.locator('#mandos-extra input[type="number"]').evaluate((e) => { e.value = 8; });
       await p.locator('#parar').selectOption('dia');
-      await llega('año 3');
+      await llega('año 8');
       await parada();
       ok(true, `${nombre}: para en el año pedido (${await dia()})`);
       if (movil) { await foto('3-mandos-abiertos'); await p.locator('[aria-controls="mandos-extra"]').click(); }
@@ -158,7 +159,7 @@ try {
       await parada();
       ok(true, `${nombre}: la barra espaciadora reproduce y pausa`);
       await p.goto('about:blank');
-      await p.goto(`${url}#semilla=11&p=mundo.inversores:200&dia=300&vista=mercado`);
+      await p.goto(`${url}#semilla=11&p=mundo.inversores:200&dia=300&rodaje=1&vista=mercado`);
       await listo();
       await llega('año 2');
       await parada();

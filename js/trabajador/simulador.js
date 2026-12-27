@@ -91,7 +91,9 @@ export function crearSimulador({ enviar, ahora = () => performance.now(), progra
     if (t > tEstado && tEstado > -Infinity && sim.m.dia > dEstado) velocidad = (sim.m.dia - dEstado) * 1000 / (t - tEstado);
     tEstado = t; dEstado = sim.m.dia;
     enviar({ tipo: 'estado', ...estado() });
-    if (avisos.length) { enviar({ tipo: 'sucesos', sucesos: avisos.slice(-50).map((s) => ponerNombre(sim.reg, s)), omitidos: Math.max(0, avisos.length - 50) }); avisos = []; }
+    const visibles = avisos.filter((s) => !(s.dia < oculto()));
+    if (visibles.length) enviar({ tipo: 'sucesos', sucesos: visibles.slice(-50).map((s) => ponerNombre(sim.reg, s)), omitidos: Math.max(0, visibles.length - 50) });
+    avisos = [];
     servir(t, ya);
   }
   /** Datos de las vistas suscritas. */
@@ -102,16 +104,19 @@ export function crearSimulador({ enviar, ahora = () => performance.now(), progra
       try { responder(id, 'datos', { suscripcion: true, dia: sim.m.dia, datos: s.consultas.map(contestar) }); } catch (e) { subs.delete(id); fallo(e, id); }
     }
   }
-  const contestar = (q) => (q.lista ? listar(sim, q) : q.ficha ? ficha(sim, q.ficha, q.clave) : consultar(sim, q));
+  /** Los años de rodaje que se esconden: nada de lo que se pide a la simulación empieza antes. */
+  const oculto = () => sim.extra?.ocultoHasta ?? 0;
+  const recortar = (q) => (oculto() && (q.serie || ['entrada', 'estrategias', 'sucesos'].includes(q.lista)) ? { ...q, desde: Math.max(q.desde ?? 0, oculto()) } : q);
+  const contestar = (q) => (q.lista ? listar(sim, recortar(q)) : q.ficha ? ficha(sim, q.ficha, q.clave) : consultar(sim, recortar(q)));
   function responder(id, tipo, datos) { const x = { tipo, id, ...datos }; enviar(x, [...transferibles(x)]); }
   function fallo(e, id) { enviar({ tipo: 'error', id, mensaje: e.message, pila: e.stack }); }
 
   // ---------------------------------------------------------------- mensajes
   const mensajes = {
-    crear({ id, parametros = {}, semilla = 1, experimento = null, brazo = null, intervenciones = [] }) {
+    crear({ id, parametros = {}, semilla = 1, experimento = null, brazo = null, intervenciones = [], esconderRodaje = false }) {
       const m = crearMundo(parametros, semilla);
       const cuando = intervenciones.map((v) => ({ dia: v.dia ?? v.anio * 252, cambios: v.cambios }));
-      poner(m, crearRegistro(m, { modo }), { experimento, brazo, intervenciones: cuando, elegidos: parametros });
+      poner(m, crearRegistro(m, { modo }), { experimento, brazo, intervenciones: cuando, elegidos: parametros, ocultoHasta: esconderRodaje ? Math.round((m.p['evolucion.rodaje'] || 0) * 252) : 0 });
       responder(id, 'creado', presentar());
       informar(true);
     },
