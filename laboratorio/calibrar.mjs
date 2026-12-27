@@ -1,4 +1,4 @@
-// Calibración: hipercubo latino de unos pocos parámetros, puntuado SOLO con los hechos que calibran (1-9 y 15) de datos/referencia-real.json.
+// Calibración: hipercubo latino de unos pocos parámetros, puntuado SOLO con los hechos que calibran (1-9, 14 y 15) de datos/referencia-real.json.
 // No calcula ni enseña nada sobre cómo le va a ninguna estrategia (DISENO §7). Reanudable como un lote.
 //   node laboratorio/calibrar.mjs --nombre r1 --parametros exposicion.base:0.6:1,creador.impacto --puntos 30 --semillas 1-4 --anios 20
 //   node laboratorio/calibrar.mjs --nombre final --puntos 0 --semillas 1-8 --anios 40 --informe datos/realismo.json     (solo el punto actual)

@@ -56,7 +56,7 @@ node laboratorio/calibrar.mjs --nombre final --puntos 0 --semillas 1-8 --anios 4
 
 - Hipercubo latino. `p000` es siempre el punto actual. Sin `:min:max`, los límites del parámetro. `--base '{"clave":valor}'` fija otros; `--semilla-diseno` cambia el dibujo;
   `--config fichero.json` lleva las mismas claves. Una ronda nueva, con otro `--nombre`.
-- Puntúa **solo** los hechos 1-9 y 15 contra `datos/referencia-real.json` (0 = todo dentro del rango real); los demás salen en `comprobacion`. Menor es mejor.
+- Puntúa **solo** los hechos 1-9, 14 y 15 contra `datos/referencia-real.json` (0 = todo dentro del rango real); los demás salen en `comprobacion`. Menor es mejor.
 - No calcula nada sobre estrategias. Salida: `laboratorio/salidas/calibrar-<nombre>/clasificacion.json` (todos los puntos, con mediana y rango de cada hecho).
 - `--informe` guarda la tabla de `p000` (o del mejor, si no está). Reanudable como un lote. No escribe en `js/motor/`: los valores se cambian a mano.
 

@@ -8,7 +8,7 @@ const INF = Infinity, SEMANA = 5, MES = 21, VOLUMEN_MEDIO = 63;
 /** Con un 1 % de margen: 2 caídas en 40 años son 5 por siglo, aunque a la serie le falte un día. */
 const entre = (x, [a, b]) => (a === -INF || x >= a - Math.abs(a) * 0.01) && (b === INF || x <= b + Math.abs(b) * 0.01);
 /**
- * clave: la medida principal. `aceptable` y `real`: [mínimo, máximo] de la principal. `tambien`: otras medidas con su rango. `calibra`: DISENO §7.
+ * clave: la medida principal. `aceptable` y `real`: [mínimo, máximo] de la principal. `tambien`: otras medidas con su rango. `calibra`: sirvió para ajustar el modelo (ESPECIFICACION.md); el 14 era de comprobación hasta que se añadieron dos mecanismos pensando en él.
  * `fiabilidad`: cuánto se puede creer en 40 años de una sola simulación. `azar`: cumplirlo dice poco, porque un paseo al azar sin colas ni memoria lo cumple a
  * menudo (LEEME.md da las cifras).
  */
@@ -30,7 +30,7 @@ export const HECHOS = [
   { n: 12, id: 'bajistas', nombre: 'Caídas de más del 20 %', medida: 'por siglo, y profundidad media', unidad: 'por siglo', clave: 'bajistasSiglo', aceptable: [100 / 12, 100 / 3], real: [17, 38],
     tambien: [{ clave: 'bajistasCaida', aceptable: [-0.50, -0.25], real: [-0.35, -0.29] }], calibra: false, fiabilidad: 'baja', azar: true },
   { n: 13, id: 'hundimientos', nombre: 'Caídas de más del 50 %', medida: 'por siglo, desde el máximo histórico', unidad: 'por siglo', clave: 'hundimientosSiglo', aceptable: [0, 5], real: [2.3, 5.0], calibra: false, fiabilidad: 'baja', azar: true },
-  { n: 14, id: 'volumenVolatilidad', nombre: 'Se negocia más cuando el precio se mueve', medida: 'correlación de |r| con el volumen, mediana de las empresas', unidad: '', clave: 'corrVolumen', aceptable: [0.15, 1], real: [0.28, 0.63], calibra: false, fiabilidad: 'alta' },
+  { n: 14, id: 'volumenVolatilidad', nombre: 'Se negocia más cuando el precio se mueve', medida: 'correlación de |r| con el volumen, mediana de las empresas', unidad: '', clave: 'corrVolumen', aceptable: [0.15, 1], real: [0.28, 0.63], calibra: true, fiabilidad: 'alta' },
   { n: 15, id: 'rotacion', nombre: 'Rotación', medida: 'negociado al año entre capitalización', unidad: 'veces', clave: 'rotacion', aceptable: [0.3, 3], real: [0.51, 4.1], calibra: true, fiabilidad: 'alta' },
   { n: 16, id: 'normalidadAgregada', nombre: 'Al mes, menos extremos que al día', medida: 'curtosis mensual menos diaria', unidad: '', clave: 'curtosisCambio', aceptable: [-INF, 0], real: [-31, -3.6], calibra: false, fiabilidad: 'baja', azar: true },
   { n: 17, id: 'asimetria', nombre: 'Las bajadas son más bruscas que las subidas', medida: 'asimetría de la rentabilidad diaria del índice', unidad: '', clave: 'asimetria', aceptable: [-INF, 0], real: [-1.6, -0.14], calibra: false, fiabilidad: 'baja', azar: true },

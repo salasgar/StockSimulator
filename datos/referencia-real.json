@@ -443,7 +443,7 @@
     0.15,
     1
    ],
-   "calibra": false,
+   "calibra": true,
    "periodo": "S&P 500, 2013-2018",
    "rango": "ver la nota",
    "fuentes": [

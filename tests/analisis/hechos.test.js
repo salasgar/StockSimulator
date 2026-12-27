@@ -107,7 +107,7 @@ test('datos/referencia-real.json: mismos rangos que el código, todo con fuente 
     assert.deepEqual((h.tambien || []).map((x) => [x.clave, x.real, x.aceptable]), (HECHOS[i].tambien || []).map((x) => [x.clave, lim(x.real), lim(x.aceptable)]), h.id);
   });
   for (const h of d.hechos.concat(d.otros)) { assert.equal(typeof h.contrastado, 'boolean', h.id); assert.ok(h.fuentes.length, h.id); for (const f of h.fuentes) assert.match(d.fuentes[f].enlace, /^https?:\/\//); }
-  assert.equal(HECHOS.length, 17); assert.deepEqual(HECHOS.filter((h) => h.calibra).map((h) => h.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 15]);
+  assert.equal(HECHOS.length, 17); assert.deepEqual(HECHOS.filter((h) => h.calibra).map((h) => h.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15]);
 });
 test('hechosEstilizados devuelve los 17 aunque falten las empresas', () => {
   const h = hechosEstilizados(entrada(garch(1, 2521))).hechos;
