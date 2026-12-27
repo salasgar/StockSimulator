@@ -44,6 +44,8 @@ function crearContexto(m) {
       return Math.sqrt(Math.max(0, (s2 - s1 * s1 / h) / (h - 1)));
     },
     carterasRicos: (cabeza) => carterasRicos(m, cabeza),
+    /** Resultados ya publicados, POR ACCIÓN: HIST_TRIM trimestres por empresa, del más viejo al más nuevo; y el día del último. */
+    bpa: m.hist.bpa, ventas: m.hist.ventas, dpa: m.hist.dpa, publica: m.hist.publica,
     /** Cajón de la estrategia que está decidiendo: lo rellena prepararDia CADA día (no se guarda de un día a otro). */
     comun: null,
     /** Borradores de longitud A para puntuar y ordenar dentro de decidir (ver mejores() en estrategias/comunes.js). */
@@ -84,6 +86,8 @@ export function cargarYo(m, i, uso = USO.DECIDIR) {
   yo.edad = m.dia - m.nace[i];
   yo.caja = m.saldo[K + i];
   yo.patrimonio = w;
+  /** Efectivo que la ejecución nunca gasta (su colchón): lo invertible es patrimonio − reserva. */
+  yo.reserva = m.genes[g + GEN.colchon] * m.p['banco.gasto'] * m.macro.L / 12;
   for (let a = 0; a < A; a++) {
     const n = m.pos[b + a];
     yo.acciones[a] = n;
