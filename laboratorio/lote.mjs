@@ -11,7 +11,7 @@ import { agregar, referencia } from './agregar.mjs';
 
 export const PROCESOS_POR_DEFECTO = 2;
 /** Tope de simulaciones a la vez EN TODO EL MAC (reparto/proyecto.md): no se puede subir desde fuera. */
-export const TOPE_PROCESOS = 3;
+export const TOPE_PROCESOS = 5;
 const CARGA_MAXIMA = 12;
 const vivos = new Set();
 

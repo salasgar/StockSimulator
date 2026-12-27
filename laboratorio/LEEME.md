@@ -19,7 +19,7 @@ Otras opciones: `--calentamiento 5`, `--brazos a,b` (no escribe resultados.json)
 - **Versiones:** al empezar se copia `js/motor/` a `salidas/.motor/<huella>/` y el lote entero corre con esa copia. Editar el motor a mitad no mezcla
   nada; al reanudar con otro código (aunque sea un comentario) **se repite todo**. `agregar` se niega a juntar salidas de dos códigos, y marca
   `codigoDistinto` si las salidas no son del motor de ahora.
-- **Procesos:** 2 por defecto; como mucho 3 simulaciones en todo el Mac, contando las de otros lotes (espera). Prioridad 10. Con carga > 12 no añade, pero uno corre siempre.
+- **Procesos:** 2 por defecto; como mucho 5 simulaciones en todo el Mac, contando las de otros lotes (espera). Prioridad 10. Con carga > 12 no añade, pero uno corre siempre.
 - `resultados.json` (va a git, ≤ 100 KB) solo se escribe al completar el lote. Sin fechas: mismas salidas, mismo fichero.
 
 ## experimento.json
