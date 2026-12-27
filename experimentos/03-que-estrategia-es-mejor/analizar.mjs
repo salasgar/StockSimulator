@@ -117,6 +117,8 @@ if (dos) A.gemela = { ...comparar({ ventaja: resta(col(dos, 'momentum', 'ventaja
 // más corta (la cuota, sin intervalo). Hay que repetirlo si se vuelve a agregar.
 const rutaRes = join(AQUI, 'resultados.json'), res = leerJson(rutaRes), R4 = (x) => R(x, 4);
 if (res) {
+  // Las variantes recortadas a propósito (12 bolsas en vez de 20) no están «a medias»: cada una lleva su número en `n`.
+  if (res.brazos.every((b) => b.n >= MINIMAS)) res.faltan = [];
   for (const b of res.brazos) {
     const l = brazos[b.id]; if (!l) continue;
     const etiquetas = Object.keys(l[0].filas), v = Object.fromEntries(etiquetas.map((e) => [e, col(l, e, 'ventaja')]));
