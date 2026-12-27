@@ -64,7 +64,7 @@ function reservaDe(m, i) { return m.genes[i * GEN_N + GEN.colchon] * m.p['banco.
  */
 export function pesosAEncargos(m, i, yo, salida, solo = -1) {
   const { A, M } = m, { gc } = yo, { peso, motivo } = salida, sinStops = m.p['contrafactual.anularStops'] === true, limitadas = m.p['ejecucion.limitadas'];
-  const reserva = reservaDe(m, i), invertible = Math.max(0, yo.patrimonio - reserva), minimo = gc.banda * invertible / Math.max(1, gc.n);
+  const reserva = reservaDe(m, i), invertible = Math.max(0, yo.patrimonio - reserva), minimo = gc.banda * tipica(m, yo, peso) * invertible;
   m.tmp.ejecucion.tocado[i] = solo < 0 ? 1 : 2 + solo;
   let vende = 0;
   for (let a = solo < 0 ? 0 : solo, fin = solo < 0 ? A : solo + 1; a < fin; a++) {
@@ -79,6 +79,16 @@ export function pesosAEncargos(m, i, yo, salida, solo = -1) {
   if (solo >= 0) return;
   const mes = m.p['banco.gasto'] * m.macro.L / 12, caja = yo.caja + m.lineaMargen[i];
   if (caja < mes && reserva - caja > vende) venderParaGastos(m, i, yo, salida, reserva - caja - vende, invertible);
+}
+/** Lo que pesa de media una posición de la cartera deseada: la banda se mide sobre eso, tenga una (un fondo), n o las que salgan. */
+function tipica(m, yo, peso) {
+  let n = 0, suma = 0;
+  for (let a = 0; a < m.A; a++) {
+    if (a < m.M && !m.viva[a]) continue;
+    const w = peso[a] === peso[a] ? peso[a] : yo.peso[a];
+    if (w > 0) { suma += w; n++; }
+  }
+  return n > 0 ? suma / n : 0;
 }
 /**
  * La posición está bien al precio de hoy, pero dejaría de estarlo si el precio se moviera más de su tolerancia b. Lo deja dicho:
@@ -118,16 +128,24 @@ function venderParaGastos(m, i, yo, salida, falta, invertible) {
 
 /** Manda al mercado el trozo de hoy de todos los encargos vigentes y olvida los demás. */
 export function enviarEncargos(m) {
-  const c = m.mercado.curso, t = m.tmp.ejecucion, vida = m.p['ejecucion.vigencia'], sinFomo = m.p['contrafactual.pararFomo'] === true;
+  const c = m.mercado.curso, t = m.tmp.ejecucion, vida = m.p['ejecucion.vigencia'], limitadas = m.p['ejecucion.limitadas'], sinFomo = m.p['contrafactual.pararFomo'] === true;
   let n = 0;
   for (let e = 0; e < c.n; e++) {
-    const i = c.i[e], a = c.a[e], hoy = c.dia[e] === m.dia, toca = t.tocado[i];
-    if (!m.vivo[i] || m.idInv[i] !== c.id[e] || m.embargado[i] || m.dia - c.dia[e] >= vida) continue;
+    const i = c.i[e], a = c.a[e], toca = t.tocado[i];
+    if (!m.vivo[i] || m.idInv[i] !== c.id[e] || m.embargado[i]) continue;
+    if (m.dia - c.dia[e] >= vida) {
+      // quien no se deja llevar por nada sigue queriendo lo mismo hasta su próxima revisión: renueva el encargo al precio de hoy
+      // (las limitadas de reajuste, no: solo tenían sentido a su precio)
+      if (vida === 1 || estrategiaDe(m, m.estr[i]).matizable || toca !== 0 || (limitadas && c.motivo[e] === MOTIVO.REBALANCEO)) continue;
+      c.dia[e] = m.dia; c.limite[e] = 0; c.delta[e] = 0;
+    }
+    const hoy = c.dia[e] === m.dia;
     if (sinFomo && estrategiaDe(m, m.estr[i]).id === 'fomo') continue;
     if (a < m.M && (!m.viva[a] || m.idEmp[a] !== c.idEmp[e])) continue;
     if (!hoy && (toca === 1 || toca === 2 + a)) continue;
     if (n !== e) for (const k of CAMPOS) c[k][n] = c[k][e];
     if (!hoy && m.precio[a] !== m.mercado.cierre[a]) c.limite[n] *= m.precio[a] / m.mercado.cierre[a];
+    if (!hoy) c.limite[n] *= segunNoticia(m, i, a);
     c.orden[n] = -1;
     n++;
   }
@@ -141,6 +159,12 @@ export function enviarEncargos(m) {
   }
 }
 
+/** Con una noticia, el precio que cada uno está dispuesto a aceptar cambia tanto como atento esté: el del todo atento la recoge entera, y el que no, no se entera. */
+function segunNoticia(m, i, a) {
+  const x = a < m.M ? m.mercado.noticia[a] : 0;
+  return x === 0 ? 1 : exp(m.genes[i * GEN_N + GEN.atencion] * x);
+}
+
 function enviar(m, c, t, i, ini, fin) {
   const { A, M, precio, pos } = m, cuenta = K + i, b = cuenta * A, r = azarInversor(m, m.idInv[i], USO.EJECUTAR);
   const prisa = m.genes[i * GEN_N + GEN.prisa], cola = -1 / m.p['ejecucion.colaPrisa'], maxAccionista = m.p['ejecucion.maxAccionista'];
@@ -149,7 +173,8 @@ function enviar(m, c, t, i, ini, fin) {
     const a = c.a[e], p = precio[a], u = r.uniforme(), vende = c.resto[e] < 0;
     if (c.delta[e] === 0 || c.motivo[e] === MOTIVO.STOP || c.motivo[e] === MOTIVO.GASTO) {
       const d = c.delta[e] = Math.min(PRISA_MAX, prisa * exp(cola * ln(u)));
-      c.limite[e] = vende ? p * (1 - d) : c.limite[e] > 0 ? Math.min(c.limite[e], p * (1 + d)) : p * (1 + d);
+      const hoy = p * segunNoticia(m, i, a);
+      c.limite[e] = vende ? hoy * (1 - d) : c.limite[e] > 0 ? Math.min(c.limite[e], hoy * (1 + d)) : hoy * (1 + d);
     }
     if (vende) {
       const q = Math.min(pos[b + a], c.resto[e] === TODO ? Infinity : Math.ceil(-c.resto[e] / p), tope(m, a));

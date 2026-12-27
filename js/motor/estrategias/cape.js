@@ -14,7 +14,7 @@ export default {
     { clave: 'barato', nombre: 'PER que considera barato', ayuda: 'Con la bolsa a este PER de 10 años o menos, lo tiene todo dentro', min: 8, max: 18, escala: 'lineal', entero: false },
     { clave: 'veces', nombre: 'Cuándo se sale del todo', ayuda: 'Se queda sin nada cuando el PER llega a estas veces el que considera barato', min: 1.2, max: 2.5, escala: 'lineal', entero: false },
   ],
-  periodo: [21, 252], matizable: true, apalanca: false, porDefecto: false,
+  periodo: [21, 252], matizable: true, fijaExposicion: true, apalanca: false, porDefecto: false,
 
   decidir(ctx, yo, salida) {
     const x = quiere(ctx, yo);

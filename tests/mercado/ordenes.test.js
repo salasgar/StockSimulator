@@ -44,7 +44,7 @@ test('ventas y compras con sus límites, sin pasar de la caja, del tope de volum
 
 test('la banda y el NaN: lo que casi está como se quiere, y lo que no se toca, no genera órdenes', () => {
   const { m, yo, salida } = preparar(), inv = yo.patrimonio - 6 * m.p['banco.gasto'] * m.macro.L / 12;
-  salida.peso[2] = yo.acciones[2] * m.precio[2] / inv + 0.005;     // falta medio punto: menos que 0,1/10
+  salida.peso[2] = 1.05 * yo.acciones[2] * m.precio[2] / inv;     // falta un 5 % de esa posición: la mitad de la banda (0,1)
   pesosAEncargos(m, 0, yo, salida);
   assert.equal(mandar(m).length, 0);
   salida.peso[2] += 0.02;
@@ -151,4 +151,61 @@ test('una empresa no recompra a crédito y una ampliación sin precio mínimo no
     assert.deepEqual(cuadre(m).errores, []);
   }
   assert.ok(m.emitidas[j] > e0); assert.ok(m.precio[j] > 0.5 * p0, `${m.precio[j]} de ${p0}`);
+});
+
+test('quien ya dice en su regla cuánto quiere en bolsa no lleva además el recorte común', () => {
+  for (const [id, cuanto] of [['banco-central', 1], ['momentum', 0.85]]) {
+    const m = crearMundo({ ...P, 'mundo.composicion': { [id]: 1 }, 'exposicion.a': 0, 'moda.F': 0 }, 1);
+    contexto(m); m.creador.sigmaInd = 0.01; prepararExposicion(m);
+    const salida = limpiarSalida(crearSalida(m.A)); salida.peso.fill(0); salida.peso[2] = 1; salida.moda = 0;
+    ajustarExposicion(m, 0, cargarYo(m, 0), salida);
+    assert.ok(Math.abs(salida.peso[2] - cuanto) < 1e-9, `${id}: ${salida.peso[2]}`);
+  }
+});
+
+test('quien no se deja llevar por nada renueva al caducar lo que no ha conseguido; los demás lo olvidan', () => {
+  for (const [id, quedan] of [['comprar-mantener', 1], ['momentum', 0]]) {
+    const m = crearMundo({ ...P, 'mundo.composicion': { [id]: 1 }, 'ejecucion.vigencia': 5, 'ejecucion.parteVolumen': 0.01 }, 1);
+    vaciarLibro(m.libro); m.mercado.curso.n = 0; abrirEjecucion(m); contexto(m);
+    const salida = limpiarSalida(crearSalida(m.A)); salida.moda = 0; salida.peso[3] = 0;
+    pesosAEncargos(m, 0, cargarYo(m, 0), salida); assert.equal(mandar(m).length, 1); anotarEjecuciones(m); assert.equal(m.mercado.curso.n, 1);
+    m.dia += 5; vaciarLibro(m.libro); abrirEjecucion(m); m.precio[3] = m.mercado.cierre[3] = Math.round(m.precio[3] * 0.8);
+    const os = mandar(m);
+    assert.equal(os.length, quedan, id);
+    if (quedan) assert.ok(os[0].pLim < m.precio[3], 'al precio de hoy');
+  }
+});
+
+test('las limitadas de reajuste no se renuevan al caducar: solo tenían sentido a su precio', () => {
+  const m = crearMundo({ ...P, 'mundo.composicion': { mono: 1 }, 'ejecucion.limitadas': true }, 1), inv = (yo) => yo.patrimonio - yo.reserva;
+  vaciarLibro(m.libro); m.mercado.curso.n = 0; abrirEjecucion(m); contexto(m);
+  const yo = cargarYo(m, 0), salida = limpiarSalida(crearSalida(m.A)); salida.moda = 0; salida.peso[2] = yo.acciones[2] * m.precio[2] / inv(yo);
+  pesosAEncargos(m, 0, yo, salida); mandar(m); anotarEjecuciones(m);
+  assert.equal(m.mercado.curso.n, 2);
+  m.dia += 21; vaciarLibro(m.libro); abrirEjecucion(m);
+  assert.equal(mandar(m).length, 0);
+});
+
+test('la banda se mide sobre lo que pesa una posición, tenga una o muchas', () => {
+  for (const [cuantas, desvio, ordena] of [[1, 0.05, 0], [1, 0.15, 1], [16, 0.05, 0], [16, 0.15, 1]]) {
+    const { m, yo, salida } = preparar(), inv = yo.patrimonio - 6 * m.p['banco.gasto'] * m.macro.L / 12;
+    // la posición 2 se queda corta en esa parte de lo que tiene; las demás están justo como se quiere
+    for (let a = 0; a < 16; a++) { if (cuantas === 1 && a !== 2) { yo.acciones[a] = 0; yo.peso[a] = 0; } salida.peso[a] = yo.acciones[a] * m.precio[a] / inv; }
+    salida.peso[2] *= 1 + desvio;
+    pesosAEncargos(m, 0, yo, salida);
+    assert.equal(m.mercado.curso.n, ordena, `${cuantas} posiciones, desvío ${desvio}`);
+  }
+});
+
+test('el fondo índice pesa por lo que se puede comprar: de una empresa recién salida no quiere lo que aún no se ha vendido', () => {
+  const m = crearMundo({ ...P, 'empresas.opv': false }, 1), j = 4;
+  const pide = () => { vaciarLibro(m.libro); pasoInstitucional(m); let q = 0; for (let o = 0; o < m.libro.n; o++) if (m.libro.t[o] === CTA.FONDO_INDICE && m.libro.a[o] === j) q += m.libro.cant[o]; return q; };
+  for (let c = K; c < K + m.N; c++) { m.pos[CTA.REAL * m.A + j] += m.pos[c * m.A + j]; m.pos[c * m.A + j] = 0; }
+  assert.ok(pide() < 0, 'casi todo está sin vender: le sobra');
+  m.pos[CTA.REAL * m.A + j] += m.pos[CTA.FONDO_INDICE * m.A + j] + m.pos[CTA.CREADOR * m.A + j] + m.pos[CTA.FONDO_EQUI * m.A + j];
+  for (const t of [CTA.FONDO_INDICE, CTA.CREADOR, CTA.FONDO_EQUI]) m.pos[t * m.A + j] = 0;
+  m.saldo[CTA.FONDO_INDICE] += 1e9; m.saldo[CTA.FONDO_EQUI] += 1e9; m.saldo[CTA.REAL] -= 2e9;
+  assert.equal(pide(), 0, 'nada a la venta: con dinero nuevo tampoco la pide');
+  const compra = new Set(Array.from({ length: m.libro.n }, (_, o) => o).filter((o) => m.libro.cant[o] > 0 && m.libro.t[o] <= CTA.FONDO_EQUI).map((o) => m.libro.a[o]));
+  assert.ok(compra.size > 10 && !compra.has(j), 'las demás, sí; y el equiponderado, igual');
 });

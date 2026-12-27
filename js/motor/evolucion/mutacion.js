@@ -9,6 +9,12 @@ export const PARAMETROS = [
   { clave: 'mutacion.estrategia', nombre: 'Cambio de estrategia', ayuda: 'Probabilidad de que una hija cambie de estrategia, a otra cualquiera por igual', defecto: 0.02, min: 0, max: 1, cambio: 'nada' },
 ];
 
+/**
+ * Un gen de sí o no está siempre en el centro de su mitad, y con pasos pequeños no saldría nunca de ella. Cambia tantas veces como cruzaría la
+ * mitad si guardara su sitio exacto: 0,8·σ (la media de |z|), sin pasar de cara o cruz. El sorteo sale de las cifras menudas de z, que son uniformes.
+ */
+const cambiaSiNo = (z, s) => (Math.abs(z) * 1e5) % 1 < Math.min(0.5, 0.8 * s);
+
 /** Rebote en [0, 1]: lo que se pasa de un borde vuelve hacia dentro. */
 export function rebotar(u) {
   for (let k = 0; k < 8 && (u < 0 || u > 1); k++) u = u < 0 ? -u : 2 - u;
@@ -33,6 +39,10 @@ export function mutar(m, i, r) {
     const z = r.normal();
     if (k >= genes.length || (cambia && k >= COMUNES_N) || !(s > 0)) continue;
     const g = genes[k];
+    if (g.entero && g.max - g.min === 1) {
+      if (cambiaSiNo(z, s)) m.genes[base + k] = g.min + g.max - m.genes[base + k];
+      continue;
+    }
     m.genes[base + k] = valorGen(g, rebotar(unidadGen(g, m.genes[base + k]) + s * z));
   }
   if (cambia) sembrarGenes(m, i, r, false);

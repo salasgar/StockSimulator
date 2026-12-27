@@ -2,6 +2,7 @@
 // ampliaciones y salidas a bolsa) y las del banco central.
 import { CTA, K, F, MOTIVO, CONCEPTO, DIAS_MES } from '../contratos.js';
 import { anadirOrden, mover, cuentaEmpresa } from '../libro.js';
+import { exp } from '../mates.js';
 import { tope } from './ejecucion.js';
 
 export const PARAMETROS = [
@@ -41,15 +42,15 @@ export function crearInstitucional(m) {
 }
 
 export function pasoInstitucional(m) {
-  const { econ, precio, emitidas } = m, T = K + m.N;
+  const { econ, precio } = m, T = K + m.N;
   let cap = 0, vivas = 0;
-  for (let j = 0; j < m.M; j++) if (m.viva[j]) { cap += precio[j] * emitidas[j]; vivas++; }
+  for (let j = 0; j < m.M; j++) if (m.viva[j]) { cap += precio[j] * flotante(m, j); vivas++; }
   for (let f = 0; f < F; f++) ordenesFondo(m, f, cap, vivas);
   for (let j = 0; j < m.M; j++) {
     if (!m.viva[j]) continue;
     if (econ.recompraQ[j] > 0) {         // no recompra a crédito
-      const paga = Math.floor(Math.max(0, m.saldo[cuentaEmpresa(m, j)]) / (precio[j] * (1 + DELTA) * 1.02));
-      anadirOrden(m, T + j, j, Math.min(econ.recompraQ[j], paga), precio[j] * (1 + DELTA), DELTA, MOTIVO.RECOMPRA);
+      const lim = precio[j] * cotiza(m, j) * (1 + DELTA), paga = Math.floor(Math.max(0, m.saldo[cuentaEmpresa(m, j)]) / (lim * 1.02));
+      anadirOrden(m, T + j, j, Math.min(econ.recompraQ[j], paga), lim, DELTA, MOTIVO.RECOMPRA);
     }
     colocar(m, T + j, j, econ.ampliacionQ[j], econ.ampliacionLim[j], MOTIVO.AMPLIACION);
     colocar(m, CTA.REAL, j, Math.min(econ.opvQ[j], m.pos[CTA.REAL * m.A + j]), econ.opvLim[j], MOTIVO.OPV);
@@ -57,6 +58,15 @@ export function pasoInstitucional(m) {
   const qe = Math.floor(m.banca.qeCompra / precio[m.M]);
   if (qe > 0) anadirOrden(m, CTA.CENTRAL, m.M, qe, precio[m.M], DELTA, MOTIVO.CENTRAL);
 }
+
+/** Lo que la noticia de hoy ha movido la cotización del creador. */
+function cotiza(m, j) { return exp(m.p['creador.noticias'] * m.mercado.noticia[j]); }
+
+/**
+ * Acciones que se pueden comprar: las que la economía real aún no ha vendido no cuentan. Los índices de verdad pesan así desde 2002-2005: si no, el
+ * fondo querría comprar de una empresa recién salida más de lo que hay en el mercado, y la dispararía.
+ */
+function flotante(m, j) { return m.emitidas[j] - m.pos[CTA.REAL * m.A + j]; }
 
 /** Acciones nuevas: a trozos, como mucho un 5 % de la empresa al día. Sin precio mínimo, con un 10 % de descuento y al paso del mercado. */
 function colocar(m, cuenta, j, quedan, limite, motivo) {
@@ -84,10 +94,10 @@ function ordenesFondo(m, f, cap, vivas) {
   for (const signo of [-1, 1]) {
     for (let j = 0; j < M; j++) {
       if (!m.viva[j]) continue;
-      const w = f === 0 ? precio[j] * m.emitidas[j] / cap : 1 / vivas, desvio = m.pos[b + j] * precio[j] - V * w;
+      const w = f === 0 ? precio[j] * flotante(m, j) / cap : flotante(m, j) / m.emitidas[j] / vivas, desvio = m.pos[b + j] * precio[j] - V * w;
       const dif = flujo * w - (Math.abs(desvio) > TOLERANCIA[f] * V * w ? desvio : 0);
       if (dif * signo <= 0) continue;
-      const lim = precio[j] * (1 + signo * DELTA);
+      const lim = precio[j] * cotiza(m, j) * (1 + signo * DELTA);     // no opina: acepta la cotización de hoy
       let q = Math.min(Math.floor(Math.abs(dif) / precio[j]), tope(m, j, PARTE_FONDO[f]));
       if (signo < 0) q = Math.min(q, m.pos[b + j]);
       else { q = Math.min(q, Math.floor(libre / (lim * 1.01))); libre -= Math.max(0, q) * lim * 1.01; }

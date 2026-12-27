@@ -11,7 +11,7 @@ export default {
     { clave: 'panico', nombre: 'Es de los que entran en pánico', ayuda: '0 = compra en el hundimiento; 1 = vende en el hundimiento', min: 0, max: 1, escala: 'lineal', entero: true },
     { clave: 'castigo', nombre: 'Lo que dura el susto', ayuda: 'Sesiones que pasa fuera de la bolsa quien ha vendido por pánico', min: 21, max: 504, escala: 'log', entero: true },
   ],
-  periodo: [5, 21], matizable: true, apalanca: false,
+  periodo: [5, 21], matizable: true, fijaExposicion: true, apalanca: false,
 
   decidir(ctx, yo, salida) {
     const [suelo, hundido, panico, castigo] = yo.g, { mem } = yo, caida = ctx.dato(ctx.FONDO_INDICE, IND.CAIDA_MAX);

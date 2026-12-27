@@ -4,6 +4,7 @@
 import { VOLATIL, prepararVolatil } from './mundo.js';
 import { defectos } from './parametros.js';
 import { mezcla } from './azar.js';
+import { VERSION_MODELO } from './contratos.js';
 
 const TIPOS = { Float64Array, Float32Array, Int32Array, Uint32Array, Int16Array, Uint16Array, Int8Array, Uint8Array };
 const MAGIA = 0x314c4f42;   // «BOL1»
@@ -64,6 +65,7 @@ export function restaurar(buffer) {
     return o;
   };
   const m = abrir(JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 8, n))));
+  if (m.mercado && m.version !== VERSION_MODELO) throw new Error('esta simulación se guardó con otra versión del motor y no se puede continuar');
   m.p = { ...defectos(), ...m.p };   // parámetros añadidos después de guardar
   return prepararVolatil(m);
 }

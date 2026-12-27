@@ -34,6 +34,8 @@ export function bipartir(m, i) {
     const mitad = (q >> 1) + ((q & 1) && r.uniforme() < 0.5 ? 1 : 0);
     pos[bi + a] -= mitad; pos[bh + a] = mitad;
   }
+  const curso = m.mercado.curso;                      // con media cartera, medios encargos (la hija decide los suyos)
+  for (let e = 0; e < curso.n; e++) if (curso.i[e] === i && curso.id[e] === m.idInv[i]) curso.resto[e] /= 2;
   const s = m.saldo[K + i], c = s >= 0 ? s : -s, x = Math.floor(c / 2) + ((c % 2) && r.uniforme() < 0.5 ? 1 : 0);
   if (s >= 0) mover(m, K + i, K + h, x, CONCEPTO.BIPARTICION); else mover(m, K + h, K + i, x, CONCEPTO.BIPARTICION);
   const linea = m.lineaMargen[i], lh = Math.floor(linea / 2);

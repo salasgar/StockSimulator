@@ -14,6 +14,7 @@ export const PARAMETROS = [
   { clave: 'creador.sigma0', nombre: 'Agitación de referencia', ayuda: 'Volatilidad diaria normal de una acción', defecto: 0.012, min: 0.004, max: 0.04, cambio: 'nada', avanzado: true },
   { clave: 'creador.theta', nombre: 'Memoria de la agitación', ayuda: 'Cuánto se aparta el creador cuando la acción está agitada (0 = nada; menos de 1 siempre)', defecto: 0.8, min: 0, max: 0.95, cambio: 'nada', avanzado: true },
   { clave: 'creador.rho', nombre: 'Inferencia entre acciones', ayuda: 'Si todas las acciones reciben ventas, el creador supone que la causa es común y baja todas (0 = mira cada una por separado)', defecto: 0.75, min: 0, max: 0.95, cambio: 'nada' },
+  { clave: 'creador.noticias', nombre: 'Noticias en la cotización', ayuda: 'Qué parte de una noticia pública (lo que cambia el beneficio esperado) recoge el creador en el precio al que ofrece comprar y vender', defecto: 1, min: 0, max: 1, cambio: 'nada' },
   { clave: 'creador.sesgo', nombre: 'Prisa por volver a su inventario', ayuda: 'Cuánto encarece lo que le falta y abarata lo que le sobra', defecto: 0.4, min: 0, max: 2, cambio: 'nada', avanzado: true },
   { clave: 'creador.phiMax', nombre: 'Tope de lo pasajero', ayuda: 'Parte máxima de un movimiento que el creador puede llegar a tomar por pasajera', defecto: 0.98, min: 0, max: 1, cambio: 'nada', avanzado: true },
   { clave: 'creador.aprende', nombre: 'Aprendizaje del creador', ayuda: 'Velocidad con que aprende qué parte de cada movimiento es pasajera (0 = no aprende)', defecto: 0.01, min: 0, max: 0.1, cambio: 'nada', avanzado: true },
@@ -70,7 +71,7 @@ export function abrirCreador(m) {
     q.peso[j] = 0.6 + 0.4 * m.beta[j];
     if (!activo) { q.ref[j] = l0; q.S[j] = 0; q.vende[j] = 0; q.compra[j] = 0; continue; }
     const sesgo = i0 >= 1 ? p['creador.sesgo'] * q.s[j] * tan(1.4 * acotar((tiene - i0) / i0, -1, 1)) : 0;
-    q.ref[j] = l0 + acotar(c.desvio[j] - sesgo, -0.25, 0.25);
+    q.ref[j] = l0 + acotar(c.desvio[j] - sesgo + p['creador.noticias'] * m.mercado.noticia[j], -0.25, 0.25);
     q.S[j] = dep * Math.max(c.vbar[j], V_MIN) * m.emitidas[j];
     limites(m, j, m.precio[j]);
   }

@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cuadre, serializar, restaurar, huella } from '../../js/motor/motor.js';
-import { K, CTA, GEN_N, GEN, SUCESO, DIAS_ANIO } from '../../js/motor/contratos.js';
+import { K, CTA, CONCEPTO, GEN_N, GEN, SUCESO, DIAS_ANIO } from '../../js/motor/contratos.js';
 import { genesDe, unidadGen } from '../../js/motor/mundo.js';
 import { arruinar, pasoEvolucion, vara } from '../../js/motor/evolucion/poblacion.js';
 import { bipartir } from '../../js/motor/evolucion/nacimientos.js';
 import { mutar, rebotar } from '../../js/motor/evolucion/mutacion.js';
 import { genealogia } from '../../js/motor/evolucion/genealogia.js';
 import { pasoCartera } from '../../js/motor/evolucion/cartera.js';
-import { anadirOrden, vaciarLibro } from '../../js/motor/libro.js';
+import { anadirOrden, vaciarLibro, mover } from '../../js/motor/libro.js';
 import { HIST_DIAS, MOTIVO } from '../../js/motor/contratos.js';
 import { mundo, mesAlAzar, azarDePrueba, patrimonioTotal } from './ayuda.js';
 
@@ -159,4 +159,36 @@ test('con la moda apagada no se mide la cartera', () => {
   m.evol.wAyer.fill(1e8);
   pasoCartera(m);
   assert.ok(m.evol.rTrim.every((x) => x === 0) && m.evol.wAyer[0] === 1e8);
+});
+
+test('ruina con el creador sin caja: paga las que puede y las demás se las queda la economía real, que las irá vendiendo', () => {
+  const m = mundo(1), i = 0, A = m.A, suyas = m.pos.slice((K + i) * A, (K + i) * A + m.M);
+  const deja = 3 * m.precio[0];
+  mover(m, CTA.CREADOR, CTA.REAL, m.saldo[CTA.CREADOR] - deja, CONCEPTO.OTROS);
+  const antes = Array.from({ length: m.M }, (_, a) => [m.pos[CTA.CREADOR * A + a], m.pos[CTA.REAL * A + a]]);
+  arruinar(m, i, 'gastos');
+  assert.ok(m.saldo[CTA.CREADOR] >= 0, 'nunca se queda en rojo por una ruina');
+  let real = 0;
+  for (let a = 0; a < m.M; a++) {
+    const alCreador = m.pos[CTA.CREADOR * A + a] - antes[a][0], aReal = m.pos[CTA.REAL * A + a] - antes[a][1];
+    assert.equal(alCreador + aReal, suyas[a]); assert.ok(alCreador >= 0 && aReal >= 0); real += aReal;
+  }
+  assert.ok(real > 0); assert.deepEqual(cuadre(m).errores, []);
+});
+
+test('un gen de sí o no también muta: cambia en unas 8 de cada 100 hijas, y sin mutación, nunca', () => {
+  for (const [sigma, min, max] of [[0.1, 0.065, 0.095], [0.05, 0.03, 0.05], [0.5, 0.36, 0.44], [0, 0, 0]]) {
+    const m = mundo(1, { 'mundo.composicion': { permabear: 1 }, 'mutacion.sigma': sigma, 'mutacion.estrategia': 0 }), r = azarDePrueba(3);
+    const k = genesDe(m, 0).findIndex((g) => g.clave === 'panico');
+    let cambios = 0;
+    for (let n = 0; n < 4000; n++) { const antes = m.genes[k]; mutar(m, 0, r); assert.ok(m.genes[k] === 0 || m.genes[k] === 1); if (m.genes[k] !== antes) cambios++; }
+    assert.ok(cambios / 4000 >= min && cambios / 4000 <= max, `${cambios} de 4000`);
+  }
+});
+
+test('al partirse, la madre se queda con medios encargos', () => {
+  const m = mundo(1), c = m.mercado.curso, i = 4;
+  c.n = 2; for (const e of [0, 1]) { c.i[e] = i; c.id[e] = m.idInv[i]; } c.resto[0] = -Infinity; c.resto[1] = 1000;
+  bipartir(m, i);
+  assert.deepEqual([c.resto[0], c.resto[1]], [-Infinity, 500]);
 });

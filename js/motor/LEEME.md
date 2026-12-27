@@ -45,6 +45,7 @@ cuadre(m)                                                      // { ok, dinero, 
 | `m.precio[a ≥ M]`, `m.patr`, `m.maxCompra`, `m.mercado.{indGlobal, indTotal, indEqui, indSector, capitalizacion}` | `mercado/cierre` | todos |
 | `m.mercado.previo` (cierre anterior) | `mercado/cierre` al acabar; los splits lo ajustan | |
 | `m.mercado.curso` (encargos en curso), `m.creador.*` (`sigma`, `sigmaInd`, `rescates` y `retirado`, en céntimos acumulados) | `mercado/ejecucion`, `mercado/creador` | registro |
+| `m.mercado.noticia[j]` (cuánto ha cambiado hoy, en logaritmo, el beneficio esperado por acción; como mucho ±0,2 al día, y el resto queda para mañana), `m.mercado.espera` (quién no ha tomado aún su primera decisión) | `mercado/decisiones` | `creador`, `ejecucion`, `institucional` |
 | `m.ind`, `m.hist`, `m.ricos` | `indicadores`, `historia` | todos |
 | `m.flujo[concepto]`, `m.flujoEstr[e·CONCEPTO_N + concepto]` (con signo), `m.sucesos` | `mover`, `anotarSuceso`; **solo lo de hoy** | registro |
 
@@ -55,7 +56,7 @@ cuadre(m)                                                      // { ok, dinero, 
 - **OPV.** `j = altaEmpresa(m, sector, nombre, simbolo)` → precio, `emitidas`, `fund`; todas las acciones a `pos[CTA.REAL*A + j]`; `opvQ[j]` = las que se venden; `iniciarHistoria(m, j)`.
 - **Resultados.** `anotarResultados(m, j, beneficio, ventas, dividendo)` con totales del trimestre, **después** de pagar; `repartirPorAcciones(m, cuentaEmpresa(m, j), j, total, CONCEPTO.DIVIDENDO)` paga sin perder un céntimo.
 - **Split.** Cambiar `pos` y `emitidas` (pagando los picos) y `ajustarPorSplit(m, j, factor)`. Con `empresas.splits`, `quiebras`, `opv`, `ampliaciones` y `recompras` en `false` el módulo no toca nada y se puede hacer a mano (pruebas). **Quiebra:** caja a cero y `bajaEmpresa(m, j)`.
-- **Bipartición y ruina de verdad:** `bipartir(m, i)` (`evolucion/nacimientos.js`) y `arruinar(m, i, causa)` (`evolucion/poblacion.js`): las acciones del arruinado se las queda el creador pagándolas al cierre, sin pasar por la subasta; el suceso `ruina` lleva `acciones: 0` porque todo sale como efectivo (`CONCEPTO.RUINA`).
+- **Bipartición y ruina de verdad:** `bipartir(m, i)` (`evolucion/nacimientos.js`) y `arruinar(m, i, causa)` (`evolucion/poblacion.js`): las acciones del arruinado se las queda el creador pagándolas al cierre, sin pasar por la subasta (las que no pueda pagar, `CTA.REAL`, que las va vendiendo); el suceso `ruina` lleva `acciones: 0` porque todo sale como efectivo (`CONCEPTO.RUINA`).
 - **Nace un inversor.** `i = altaInversor(m, estr, casillaPadre)`; copiar o partir saldo, posiciones, `coste`, `maxCompra`, genes y memoria. Si cambia de estrategia: `sembrarGenes(m, i, azar, false)` y `nacerInversor(m, i)` (de `contexto.js`). **Muere:** saldo y posiciones a cero y `bajaInversor(m, i)`.
 - **Genes.** El gen `k` está en `m.genes[i*GEN_N + k]`; `genesDe(m, e)[k]` lo describe; `unidadGen`/`valorGen` pasan a [0, 1] y vuelven. `m.estr[i]` es un índice en `m.plantel` (etiquetas: `mono`, `mono#2`…), no en `INDICE.js`.
 - **Parámetro.** `{ clave: 'banco.x', nombre, ayuda, defecto, min, max, cambio: 'nada' }` (`'reiniciar'` si solo se lee al crear el mundo). Interruptor: `defecto: true`.
@@ -64,7 +65,11 @@ cuadre(m)                                                      // { ok, dinero, 
 
 - Decide quien tiene revisión, quien lo pide con `vigilar` y, solo en las `matizable`, quien se fija en una empresa que publica, tiene noticias o se movió ayer: en ese
   caso se llama a `decidir` fuera de turno y **solo se hace caso a lo que diga de esa empresa** (no cuentes revisiones en `mem` para medir el tiempo: usa `ctx.dia`).
-- Lo decidido queda como encargo hasta cumplirse, hasta la siguiente revisión o 21 sesiones. Su precio límite se fija al decidir y no persigue al mercado, salvo motivo STOP o GASTO.
+- Lo decidido queda como encargo hasta cumplirse, hasta la siguiente revisión o 21 sesiones (las que no son `matizable` lo renuevan al precio del día). Su precio límite se fija al decidir y no persigue al mercado, salvo
+  motivo STOP o GASTO; solo lo mueve una noticia, tanto como diga el gen `atencion` de su dueño.
+- **Noticias.** El creador pone en su cotización `creador.noticias` de cada una; el resto del ajuste lo hacen las órdenes. Quien se fija en una empresa fuera de turno elige con más probabilidad la que más llama la atención.
+- La `banda` se mide sobre lo que pesa de media una posición de la cartera deseada, tenga una o muchas.
+- Las primeras decisiones se reparten por `mundo.llegada` años; hasta la suya, cada inversor se queda con la cartera igual que traía. Aun así, los 2-3 primeros años son de arranque: no los enseñes ni los midas (`evolucion.rodaje`).
 - Si `salida.motivo[a]` se deja en 0, se pone solo: SENAL (entra o sale del todo), REBALANCEO (ajusta lo que ya tenía), MODA o GASTO. Los stops tienen que poner `MOTIVO.STOP`.
 - Un cierre sin operaciones repite el de ayer: `volumen` = 0 implica precio igual.
 
@@ -79,6 +84,7 @@ cuadre(m)                                                      // { ok, dinero, 
 - `NaN` = no hay dato; `PER = Infinity` si no hay beneficios. Las caídas son positivas (0,3 = 30 % por debajo) y las volatilidades, diarias.
 - Para ordenar por algo propio: rellenar `ctx.puntos[j]` y llamar a `carteraDeMejores(ctx, yo, salida, n, aguanta)` o a `mejores(ctx)`.
 - `prepararDia(ctx)` deja lo que calcule en `ctx.comun` y lo rehace **entero cada día** (no se guarda). `porDefecto: false` = no se siembra si no se pide.
+- `fijaExposicion: true` si la regla ya dice qué parte del dinero va en bolsa (60/40, banco central, apalancado…): entonces la capa común no la multiplica por `exposicion.base`.
 
 ## El registro (`registro/`)
 

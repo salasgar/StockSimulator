@@ -2,6 +2,7 @@
 // tamaño del conjunto según el nervio, la comparación con el tipo de interés y el entusiasmo de cada uno (doc. 1, 3.4 y 4).
 import { IND, IND_N } from '../contratos.js';
 import { acotar, exp } from '../mates.js';
+import { estrategiaDe } from '../mundo.js';
 
 export const PARAMETROS = [
   { clave: 'exposicion.v', nombre: 'Aversión a la volatilidad', ayuda: 'Cuánto se retiran los nerviosos cuando la bolsa se agita', defecto: 0.4, min: 0, max: 1, cambio: 'nada' },
@@ -35,12 +36,14 @@ export function ajustarExposicion(m, i, yo, salida) {
   const prima = acotar(t.renta + CRECIMIENTO - (gc.sensTipo * m.macro.iL + (1 - gc.sensTipo) * TIPO_NORMAL), -0.05, 0.12);
   const nervio = 1 - p['exposicion.v'] * gc.nervio * t.agitacion, tipo = p['exposicion.a'] * (prima - PRIMA_NORMAL);
   const e = p['moda.F'] > 0 ? m.entus[i] : 0, moda = p['moda.F'] * p['exposicion.moda'] * e;
-  const f = Math.max(0, (p['exposicion.base'] + tipo + moda) * nervio);
+  // quien lleva fijaExposicion ya dice en su regla qué parte de su dinero quiere en bolsa: aquí no se le recorta otra vez
+  const base = estrategiaDe(m, m.estr[i]).fijaExposicion ? 1 : p['exposicion.base'];
+  const f = Math.max(0, (base + tipo + moda) * nervio);
   if (e !== 0 && p['exposicion.calor'] > 0) cargarModa(m, p['moda.F'] * p['exposicion.calor'] * e, peso, suma);
   // nadie pasa de lo que tiene, salvo quien ya pedía crédito, y ese no pide más por esto
   const g = Math.min(f, Math.max(1, suma) / suma);
   for (let a = 0; a < m.A; a++) if (peso[a] > 0) peso[a] *= g;
-  if (Math.abs(moda) > 0.02 && Math.abs(moda) > Math.abs(p['exposicion.base'] + tipo) * Math.abs(nervio - 1) + Math.abs(tipo)) salida.moda = moda > 0 ? 1 : -1;
+  if (Math.abs(moda) > 0.02 && Math.abs(moda) > Math.abs(base + tipo) * Math.abs(nervio - 1) + Math.abs(tipo)) salida.moda = moda > 0 ? 1 : -1;
 }
 
 /** Reparte la misma suma cargando lo que está de moda (o al revés, si está desengañado). */

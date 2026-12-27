@@ -12,7 +12,7 @@ export const PARAMETROS = [
   { clave: 'banco.mantenimiento', nombre: 'Garantía mínima', ayuda: 'Si el patrimonio baja de esta parte de la cartera, el banco vende (llamada de margen). 0 = nunca', defecto: 0.30, min: 0, max: 0.6, cambio: 'nada', avanzado: true },
   { clave: 'banco.restitucion', nombre: 'Garantía tras la llamada', ayuda: 'El banco vende hasta que el patrimonio vuelve a ser esta parte de la cartera', defecto: 0.45, min: 0.05, max: 0.9, cambio: 'nada', avanzado: true },
   { clave: 'banco.topeCreditoBolsa', nombre: 'Tope del crédito (bolsa)', ayuda: 'Crédito total para comprar, en partes de la capitalización', defecto: 0.03, min: 0, max: 0.2, cambio: 'nada', avanzado: true },
-  { clave: 'banco.topeCreditoCapital', nombre: 'Tope del crédito (banco)', ayuda: 'Crédito total para comprar, en veces el capital del banco: si pierde dinero, lo recorta', defecto: 0.25, min: 0, max: 10, cambio: 'nada', avanzado: true },
+  { clave: 'banco.topeCreditoCapital', nombre: 'Tope del crédito (banco)', ayuda: 'Crédito total para comprar, en veces el capital del banco: si pierde dinero, lo recorta', defecto: 1, min: 0, max: 10, cambio: 'nada', avanzado: true },
   { clave: 'banco.plazoEmbargo', nombre: 'Plazo del embargo', ayuda: 'Sesiones seguidas en descubierto que aguanta el banco antes de embargar', defecto: 63, min: 1, max: 504, entero: true, unidad: 'sesiones', cambio: 'nada' },
   { clave: 'banco.costasEmbargo', nombre: 'Costas del embargo', ayuda: 'Parte de la deuda que se añade al embargar', defecto: 0.03, min: 0, max: 0.2, cambio: 'nada', avanzado: true },
 ];

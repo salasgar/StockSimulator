@@ -18,7 +18,7 @@ export default {
     { clave: 'defensa', nombre: 'Parte en bolsa a la defensiva', ayuda: 'Lo que mantiene en bolsa tras una subida de tipos', min: 0, max: 0.6, escala: 'lineal', entero: false },
     { clave: 'memoria', nombre: 'Meses que recuerda una subida', ayuda: 'Cuánto le dura el miedo después de que suban los tipos', min: 3, max: 24, escala: 'lineal', entero: true },
   ],
-  periodo: [5, 21], matizable: true, apalanca: false,
+  periodo: [5, 21], matizable: true, fijaExposicion: true, apalanca: false,
 
   decidir(ctx, yo, salida) {
     vaciar(ctx, salida);

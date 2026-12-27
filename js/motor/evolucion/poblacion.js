@@ -12,7 +12,7 @@ import { crearCartera, pasoCartera } from './cartera.js';
 export const PARAMETROS = [
   { clave: 'evolucion.ruina', nombre: 'Ruina', ayuda: 'Desaparece quien se queda sin patrimonio o con menos de un mes de gastos', defecto: true, cambio: 'nada' },
   { clave: 'evolucion.biparticion', nombre: 'Bipartición', ayuda: 'Quien pasa de u veces el patrimonio medio tres cierres de mes seguidos se parte en dos (apagada: se puede estudiar la desigualdad)', defecto: true, cambio: 'nada' },
-  { clave: 'evolucion.u', nombre: 'Umbral de reproducción', ayuda: 'Patrimonio para partirse, en veces el patrimonio medio por inversor de referencia (W̄)', defecto: 3, min: 1.5, max: 10, cambio: 'nada' },
+  { clave: 'evolucion.u', nombre: 'Umbral de reproducción', ayuda: 'Patrimonio para partirse, en veces el patrimonio medio por inversor de referencia (W̄). Con 2, cada mitad nace con el patrimonio medio y la población ronda la de referencia; en general, 2/u de ella', defecto: 2, min: 1.5, max: 10, cambio: 'nada' },
   { clave: 'evolucion.cierres', nombre: 'Cierres seguidos', ayuda: 'Cierres de mes seguidos por encima del umbral que hacen falta para partirse', defecto: 3, min: 1, max: 12, entero: true, cambio: 'nada', avanzado: true },
   { clave: 'evolucion.rodaje', nombre: 'Rodaje', ayuda: 'Años del principio sin nacimientos ni muertes, que no se miden', defecto: 5, min: 0, max: 20, unidad: 'años', cambio: 'nada' },
   { clave: 'evolucion.horizonteL', nombre: 'Memoria del nivel de vida', ayuda: 'Años de la media lenta del patrimonio medio (L) con que se miden gastos, sueldo y ruina', defecto: 2, min: 0.25, max: 10, unidad: 'años', cambio: 'nada', avanzado: true },
@@ -86,7 +86,7 @@ function causaRuina(m, i, w) {
 
 /**
  * Se lleva todo lo del inversor y lo da de baja. Las acciones se las queda el creador de mercado (filial del banco) al precio de
- * cierre, pagándolas, y las participaciones de los fondos, la economía real, al liquidativo: así no hay ventas que muevan el precio y
+ * cierre, pagándolas mientras le quede caja; las que no pueda pagar, la economía real, que las irá vendiendo; y las participaciones de los fondos, la economía real, al liquidativo: así no hay ventas que muevan el precio y
  * nada se pierde. Lo que sobra sale al sector exterior; lo que falta lo pierde el banco.
  */
 export function arruinar(m, i, causa) {
@@ -95,10 +95,15 @@ export function arruinar(m, i, causa) {
   for (let a = 0; a < A; a++) {
     const q = pos[b + a];
     if (q === 0) continue;
-    const quien = a < M ? CTA.CREADOR : CTA.REAL, x = q * precio[a];
-    mover(m, quien, t, x, a < M ? CONCEPTO.COMPRAVENTA : CONCEPTO.FONDO);
-    pos[quien * A + a] += q; pos[b + a] = 0;
-    cartera += x;
+    const suyas = a < M ? Math.max(0, Math.min(q, Math.floor(m.saldo[CTA.CREADOR] / precio[a]))) : 0;
+    for (const [quien, n] of [[CTA.CREADOR, suyas], [CTA.REAL, q - suyas]]) {
+      if (n === 0) continue;
+      mover(m, quien, t, n * precio[a], a < M ? CONCEPTO.COMPRAVENTA : CONCEPTO.FONDO);
+      pos[quien * A + a] += n;
+      if (quien === CTA.REAL && a === m.banco) m.banca.estadoVende = Math.max(m.banca.estadoVende, Math.ceil(n / DIAS_ANIO));   // las del banco las vende así
+    }
+    pos[b + a] = 0;
+    cartera += q * precio[a];
   }
   const s = m.saldo[t];
   if (s > 0) mover(m, t, CTA.REAL, s, CONCEPTO.RUINA);

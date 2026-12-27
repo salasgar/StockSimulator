@@ -12,7 +12,7 @@ export default {
     { clave: 'larga', nombre: 'Media larga', ayuda: 'Sesiones de la media de largo plazo', min: 60, max: 300, escala: 'log', entero: true },
     { clave: 'filtro', nombre: 'Margen', ayuda: 'Cuánto debe superar la media corta a la larga para comprar', min: 0, max: 0.03, escala: 'lineal', entero: false },
   ],
-  periodo: [1, 21], matizable: true, apalanca: false,
+  periodo: [1, 21], matizable: true, fijaExposicion: true, apalanca: false,
 
   nacer(ctx, yo) { sortearEmpresas(ctx, yo.mem, Math.min(yo.gc.n, ctx.vivas)); },
 

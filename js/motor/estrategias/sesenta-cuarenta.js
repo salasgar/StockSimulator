@@ -15,7 +15,7 @@ export default {
     { clave: 'tolerancia', nombre: 'Desviación permitida', ayuda: 'Cuánto puede desviarse el reparto antes de corregirlo', min: 0.02, max: 0.15, escala: 'lineal', entero: false },
     { clave: 'busca', nombre: 'Búsqueda de rentabilidad', ayuda: 'Cuánto sube la parte en bolsa por cada punto que el tipo esté por debajo del normal', min: 0, max: 0.1, escala: 'lineal', entero: false },
   ],
-  periodo: [21, 126], matizable: true, apalanca: false,
+  periodo: [21, 126], matizable: true, fijaExposicion: true, apalanca: false,
 
   decidir(ctx, yo, salida) {
     const fondo = ctx.FONDO_INDICE, invertible = yo.patrimonio - yo.reserva;

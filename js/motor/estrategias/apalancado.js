@@ -8,7 +8,7 @@ export default {
     { clave: 'L', nombre: 'Apalancamiento', ayuda: 'Cuántas veces su patrimonio quiere tener en bolsa', min: 1.1, max: 3, escala: 'lineal', entero: false },
     { clave: 'tolerancia', nombre: 'Margen antes de reajustar', ayuda: 'Cuánto puede desviarse de su apalancamiento sin comprar ni vender', min: 0.05, max: 0.3, escala: 'lineal', entero: false },
   ],
-  periodo: [1, 21], matizable: true, apalanca: true,
+  periodo: [1, 21], matizable: true, fijaExposicion: true, apalanca: true,
 
   decidir(ctx, yo, salida) {
     let sueltas = yo.acciones[ctx.FONDO_EQUI] > 0;

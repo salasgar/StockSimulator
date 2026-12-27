@@ -32,18 +32,21 @@ test('OPV: la economía real vende, los inversores compran; quiebra: el índice 
   const m = crearMundo(P, 2);
   correr(m, 5);
   const j = altaEmpresa(m, 0, 'Nueva', 'NUE');
-  m.precio[j] = 2000; m.emitidas[j] = 50000; m.pos[CTA.REAL * m.A + j] = 50000;
+  const q = m.emitidas[j] = m.emitidas[0];                         // una gemela de la empresa 0: mismas cuentas, mismas acciones, mismo precio
+  m.precio[j] = m.precio[0]; m.pos[CTA.REAL * m.A + j] = q;
   m.fund.set(m.fund.slice(0, FUND_N), j * FUND_N);
   iniciarHistoria(m, j);
-  m.econ.opvQ[j] = 50000;
+  m.econ.opvQ[j] = q;
   correr(m, 60);
-  assert.ok(m.econ.opvQ[j] < 50000 && m.pos[CTA.REAL * m.A + j] === m.econ.opvQ[j]);
+  assert.ok(m.econ.opvQ[j] < q && m.pos[CTA.REAL * m.A + j] === m.econ.opvQ[j]);
   assert.equal(m.ind[j * IND_N + IND.DIAS_COTIZA], 60);
-  const peso = m.precio[4] * m.emitidas[4] / m.mercado.capitalizacion, indice = m.mercado.indGlobal, c = cuentaEmpresa(m, 4);
+  const antes = m.precio.slice(0, m.M), total = m.mercado.capitalizacion, indice = m.mercado.indGlobal, c = cuentaEmpresa(m, 4);
   mover(m, c, CTA.REAL, m.saldo[c], CONCEPTO.QUIEBRA);
   bajaEmpresa(m, 4);
   correr(m, 1);
-  assert.ok(Math.abs(m.mercado.indGlobal / indice - (1 - peso)) < 0.02, `${m.mercado.indGlobal / indice} frente a ${1 - peso}`);
+  // lo que valen hoy las demás, entre lo que valían todas ayer (la 4 cuenta como cero)
+  const quedan = antes.reduce((s, _, k) => s + (k !== 4 && m.viva[k] ? m.precio[k] * m.emitidas[k] : 0), 0) / total;
+  assert.ok(Math.abs(m.mercado.indGlobal / indice - quedan) < 1e-9, `${m.mercado.indGlobal / indice} frente a ${quedan}`);
   assert.equal(altaEmpresa(m, 1, 'Otra', 'OTR'), 4, 'se reutiliza la casilla');
 });
 
