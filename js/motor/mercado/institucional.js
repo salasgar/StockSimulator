@@ -4,6 +4,7 @@ import { CTA, K, F, MOTIVO, CONCEPTO, DIAS_MES } from '../contratos.js';
 import { anadirOrden, mover, cuentaEmpresa } from '../libro.js';
 import { exp } from '../mates.js';
 import { tope } from './ejecucion.js';
+import { cotizacion } from './opinion.js';
 
 export const PARAMETROS = [
   { clave: 'fondos.gastoIndice', nombre: 'Gasto del fondo índice', ayuda: 'Parte del fondo que cobra el banco cada año por gestionarlo', defecto: 0.001, min: 0, max: 0.03, cambio: 'nada', avanzado: true },
@@ -60,7 +61,7 @@ export function pasoInstitucional(m) {
 }
 
 /** Lo que la noticia de hoy ha movido la cotización del creador. */
-function cotiza(m, j) { return exp(m.p['creador.noticias'] * m.mercado.noticia[j]); }
+function cotiza(m, j) { return exp(cotizacion(m, j)); }
 
 /**
  * Acciones que se pueden comprar: las que la economía real aún no ha vendido no cuentan. Los índices de verdad pesan así desde 2002-2005: si no, el

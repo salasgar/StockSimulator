@@ -6,6 +6,7 @@ import { estrategiaDe } from '../mundo.js';
 import { prepararEstrategias, cargarYo, crearSalida, limpiarSalida } from '../contexto.js';
 import { prepararExposicion, ajustarExposicion } from './exposicion.js';
 import { crearEjecucion, abrirEjecucion, pesosAEncargos, enviarEncargos } from './ejecucion.js';
+import { crearOpiniones, recordarNoticia, opinar } from './opinion.js';
 
 export const PARAMETROS = [
   { clave: 'atencion.fuerza', nombre: 'Fuerza de la atención', ayuda: 'Cuánto hacen reaccionar las noticias y los saltos de precio a quien no le tocaba decidir (0 = nadie reacciona)', defecto: 1, min: 0, max: 5, cambio: 'nada' },
@@ -32,6 +33,7 @@ export function crearDecisiones(m) {
   m.mercado.esperado = new Float64Array(m.M);        // beneficio esperado por acción que ya está digerido, para saber si hay noticia hoy
   m.mercado.noticia = new Float64Array(m.M);         // la de hoy: cuánto ha cambiado, en logaritmo
   m.mercado.idEsperado = new Int32Array(m.M).fill(-1);
+  crearOpiniones(m);
   crearEjecucion(m);
   llamativas(m);
 }
@@ -58,6 +60,7 @@ export function pasoDecisiones(m) {
     limpiarSalida(salida).moda = 0;
     est.decidir(ctx, yo, salida);
     if (est.matizable) ajustarExposicion(m, i, yo, salida);
+    if (solo >= 0) opinar(m, i, yo, salida, solo);
     pesosAEncargos(m, i, yo, salida, solo);
   }
   enviarEncargos(m);
@@ -70,11 +73,12 @@ export function pasoDecisiones(m) {
 function llamativas(m) {
   const { ind, fund, mercado: k } = m, v = m.tmp.llama || (m.tmp.llama = new Float64Array(m.M)), s0 = m.p['creador.sigma0'];
   for (let j = 0; j < m.M; j++) {
-    const ayer = k.noticia[j];
+    const ayer = k.noticia[j], misma = k.idEsperado[j] === m.idEmp[j];
     v[j] = 0; k.noticia[j] = 0;
     if (!m.viva[j]) continue;
     const b = j * IND_N, E = fund[j * FUND_N + FUND.BENEF_ESP] / m.emitidas[j], r = ind[b + IND.R1];
-    const antes = k.idEsperado[j] === m.idEmp[j] ? k.esperado[j] * m.precio[j] / k.cierre[j] : E;
+    recordarNoticia(m, j, misma ? ayer : 0, misma && r === r ? ln(1 + r) : 0, misma);
+    const antes = misma ? k.esperado[j] * m.precio[j] / k.cierre[j] : E;
     const nueva = (E > 0 && antes > 0 ? ln(E / antes) : 0) + m.beta[j] * m.macro.noticiaPrima, x = k.noticia[j] = acotar(nueva, -NOTICIA_MAX, NOTICIA_MAX);
     v[j] = Math.min(1, (ind[b + IND.PUBLICA_HOY] ? PUBLICAR : 0) + COSTUMBRE * (Math.abs(x) + (r === r ? Math.abs(ln(1 + r) - ayer) : 0)) / s0);
     k.esperado[j] = E * exp(x - nueva); k.idEsperado[j] = m.idEmp[j];

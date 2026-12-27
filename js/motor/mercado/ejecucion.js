@@ -7,6 +7,7 @@ import { azarInversor } from '../azar.js';
 import { anadirOrden } from '../libro.js';
 import { estrategiaDe } from '../mundo.js';
 import { horquilla } from './liquidacion.js';
+import { segunNoticia, precioDeHoy } from './opinion.js';
 
 export const PARAMETROS = [
   { clave: 'ejecucion.vigencia', nombre: 'Vida de un encargo', ayuda: 'Sesiones que un inversor insiste en lo que decidió, si no lo ha conseguido (1 = solo ese día)', defecto: 21, min: 1, max: 252, entero: true, cambio: 'nada', avanzado: true },
@@ -159,12 +160,6 @@ export function enviarEncargos(m) {
   }
 }
 
-/** Con una noticia, el precio que cada uno está dispuesto a aceptar cambia tanto como atento esté: el del todo atento la recoge entera, y el que no, no se entera. */
-function segunNoticia(m, i, a) {
-  const x = a < m.M ? m.mercado.noticia[a] : 0;
-  return x === 0 ? 1 : exp(m.genes[i * GEN_N + GEN.atencion] * x);
-}
-
 function enviar(m, c, t, i, ini, fin) {
   const { A, M, precio, pos } = m, cuenta = K + i, b = cuenta * A, r = azarInversor(m, m.idInv[i], USO.EJECUTAR);
   const prisa = m.genes[i * GEN_N + GEN.prisa], cola = -1 / m.p['ejecucion.colaPrisa'], maxAccionista = m.p['ejecucion.maxAccionista'];
@@ -173,7 +168,7 @@ function enviar(m, c, t, i, ini, fin) {
     const a = c.a[e], p = precio[a], u = r.uniforme(), vende = c.resto[e] < 0;
     if (c.delta[e] === 0 || c.motivo[e] === MOTIVO.STOP || c.motivo[e] === MOTIVO.GASTO) {
       const d = c.delta[e] = Math.min(PRISA_MAX, prisa * exp(cola * ln(u)));
-      const hoy = p * segunNoticia(m, i, a);
+      const hoy = precioDeHoy(m, i, a, t.tocado[i] === 2 + a);
       c.limite[e] = vende ? hoy * (1 - d) : c.limite[e] > 0 ? Math.min(c.limite[e], hoy * (1 + d)) : hoy * (1 + d);
     }
     if (vende) {
