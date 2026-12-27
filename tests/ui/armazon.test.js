@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { leerRuta, escribirRuta, firmaSimulacion, deExperimento, mensajeCrear, soloConfig } from '../../js/ui/rutas.js';
+import { leerRuta, escribirRuta, firmaSimulacion, deExperimento, mensajeCrear, soloConfig, configDeCargada } from '../../js/ui/rutas.js';
 import { crearCliente, crearAmbito } from '../../js/ui/cliente.js';
 import { crearSimulador } from '../../js/trabajador/simulador.js';
 import { aTexto, deTexto, aDeslizador, deDeslizador, GRUPOS } from '../../js/ui/panel.js';
@@ -32,6 +32,14 @@ test('un experimento y su brazo se convierten en lo que pide el motor; sin exper
   assert.equal(m.brazo, 'fijo');
   assert.deepEqual(mensajeCrear(soloConfig({ semilla: 1 })).parametros, { 'evolucion.rescate': true });
   assert.deepEqual(mensajeCrear(soloConfig({ semilla: 1, propios: { 'evolucion.rescate': 'false' } })).parametros, { 'evolucion.rescate': 'false' });
+});
+
+test('una simulación cargada de un archivo conserva sus reglas, las cambiadas en marcha y las del rescate', () => {
+  const r = { semilla: 5, dia: 700, ocultoHasta: 1260, parametros: { 'evolucion.rescate': true }, elegidos: { 'evolucion.rescate': true, 'mundo.inversores': 300, 'mundo.composicion': { mono: 1 } },
+    cambios: [{ dia: 504, clave: 'mercado.comision', antes: 0.0005, valor: 0.02 }], intervenciones: [{ dia: 100, cambios: { 'moda.F': 0 } }, { dia: 900, cambios: { 'moda.F': 2 } }] };
+  const c = configDeCargada(r);
+  assert.deepEqual(c, { exp: null, brazo: null, semilla: 5, propios: { 'mundo.inversores': 300 }, composicion: { mono: 1 }, intervenciones: [{ dia: 504, cambios: { 'mercado.comision': 0.02 } }, { dia: 900, cambios: { 'moda.F': 2 } }], verRodaje: false });
+  assert.equal(configDeCargada({ semilla: 1, elegidos: {}, parametros: { 'evolucion.rescate': false } }).propios['evolucion.rescate'], false);
 });
 
 /** Un «worker» que es el simulador de verdad en el mismo hilo, con los mensajes en diferido. */

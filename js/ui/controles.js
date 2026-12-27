@@ -30,14 +30,14 @@ export function segmentado(etiqueta, opciones, valor, alCambiar) {
 }
 
 /** Texto de por qué se ha parado la simulación. */
-export function textoParada(motivo, estado) {
+export function textoParada(motivo, estado, estrategias = []) {
   if (!motivo) return '';
   const cuando = fecha(Math.max(0, estado.dia - 1));
   return {
     dia: `Parada al acabar el ${anio(estado.dia - 1)}.`,
     crash: `Parada: hay un crash (el índice ha caído un ${porcentaje(Math.abs(motivo.valor ?? 0.2))} desde su máximo). ${cuando}.`,
     quiebraBanco: `Parada: el Estado ha tenido que rescatar al banco. ${cuando}.`,
-    extincion: `Parada: se ha extinguido la estrategia «${motivo.estrategia}». ${cuando}.`,
+    extincion: `Parada: se ha extinguido la estrategia «${estrategias.find((e) => e.etiqueta === motivo.estrategia)?.nombre ?? motivo.estrategia}». ${cuando}.`,
     sinInversores: 'No queda ningún inversor vivo.',
     error: 'La simulación se ha parado por un error.',
   }[motivo.tipo] || '';
@@ -155,12 +155,20 @@ export function dialogo(titulo, clase, ...contenido) {
 }
 
 /** Franja de bienvenida: qué se ve y por dónde seguir. acciones: [[texto, fn], …]; la primera «Continuar» va destacada. */
-export function bienvenida({ primera, anios: n, guardada, alCerrar, acciones }) {
+export function bienvenida({ primera, anios: n, inversores = 1000, guardada, alCerrar, acciones }) {
   const caja = h('section', { class: 'banda', id: 'bienvenida', 'data-guardada': guardada ? '1' : null, 'aria-label': 'Para empezar' });
   const cerrar = () => { alCerrar(); caja.remove(); };
-  if (primera) caja.append(h('p', {}, `${n} años de una bolsa inventada: los precios salen de lo que compran y venden mil inversores simulados, cada uno con su estrategia. Quien se arruina desaparece; a quien le va muy bien se divide en dos. No sirve para decidir en qué invertir.`));
+  if (primera) caja.append(h('p', {}, `${n} años de una bolsa inventada: los precios salen de lo que compran y venden ${inversores === 1000 ? 'mil' : numero(inversores, 0)} inversores simulados, cada uno con su estrategia. Quien se arruina desaparece; a quien le va muy bien se divide en dos. No sirve para decidir en qué invertir.`));
   caja.append(h('div', { class: 'fila-botones' },
     acciones.map(([texto, fn], i) => boton(texto, () => { cerrar(); fn(); }, { class: guardada && i === 0 ? 'boton boton-primario' : 'boton' })),
     boton('Cerrar', cerrar, { class: 'boton boton-suave' })));
   return caja;
+}
+
+/** La barra espaciadora arranca y para, salvo escribiendo o sobre algo que ya la usa. */
+export function alPulsarEspacio(alternar) {
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, select, textarea, button, a, summary, dialog, .gr-zona, [tabindex]')) return;
+    e.preventDefault(); alternar();
+  });
 }

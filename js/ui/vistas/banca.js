@@ -153,16 +153,14 @@ function central(cont, cliente, ctx, subs) {
   const pintaTipo = () => { valorTipo.textContent = porcentaje(Number(tipoMano.value), { decimales: 2 }); };
   tipoMano.addEventListener('input', pintaTipo); pintaTipo();
   const poner = async (cambios, texto) => {
-    const r = await cliente.parametros(cambios).catch((e) => ({ avisos: [e.message], aplicados: [] }));
-    for (const a of r.avisos ?? []) cliente.avisar(a);
-    if (r.aplicados?.length) cliente.avisar(`${texto} Vale desde el día siguiente.`);
+    if (await cliente.cambiarReglas(cambios)) cliente.avisar(`${texto} Vale desde el día siguiente.`);
   };
   const compra = h('input', { type: 'range', min: 0, max: 0.05, step: 0.0025, value: info['central.qeAcciones'] ?? 0, 'aria-label': 'Compra de acciones al año' });
   const valorCompra = h('strong', {});
   const pintaCompra = () => { valorCompra.textContent = `${porcentaje(Number(compra.value))} de la bolsa al año`; };
   compra.addEventListener('input', pintaCompra); pintaCompra();
   const panelMandos = tarjeta('Ponte en el lugar del banco central',
-    'Estos cambios se aplican en marcha a tu simulación. No quedan guardados en el enlace para compartir: para eso, cámbialos en «Reglas».',
+    'Estos cambios se aplican en marcha a tu simulación y quedan apuntados en el enlace para compartir.',
     h('div', { class: 'vm-mando' }, h('span', {}, 'Tipo a mano:'), tipoMano, valorTipo,
       boton('Fijar este tipo', () => poner({ 'central.modo': 'fijo', 'central.tipoFijo': Number(tipoMano.value) }, `Tipo fijado en ${valorTipo.textContent}.`)),
       boton('Volver a la regla', () => poner({ 'central.modo': 'taylor' }, 'El banco central vuelve a seguir su regla.'))),
@@ -172,7 +170,7 @@ function central(cont, cliente, ctx, subs) {
     boton('Abrir las reglas', () => cliente.abrirPanel()));
 
   cont.append(cabeza, tarjeta('Cómo decide', null, regla), panelMandos, mandos, h('div', { class: 'rejilla-2' }, col, col2),
-    h('div', { class: 'rejilla-2' }, tarjeta('Últimos cambios del tipo', 'Las cifras de al lado son las de ese día. Que coincidan no prueba que fueran la única razón.', movs), tarjeta('Lo que tiene comprado', null, cartera)));
+    h('div', { class: 'rejilla-2' }, tarjeta('Últimos cambios del tipo', 'Las cifras de al lado son las de ese día. Que coincidan no prueba que fueran la única razón. Una raya: es de los años de rodaje, que no se enseñan.', movs), tarjeta('Lo que tiene comprado', null, cartera)));
 
   let ult = null, primera = true;
   subs.push(cliente.suscribir([
@@ -219,6 +217,7 @@ function central(cont, cliente, ctx, subs) {
     }
 
     const enDia = (clave, dia) => {
+      if (!(b.x[0] <= dia)) return NaN;                     // de los años de rodaje no hay datos que enseñar
       let k = b.x.length - 1;
       while (k > 0 && b.x[k] > dia) k--;
       return b.y[clave][k];
