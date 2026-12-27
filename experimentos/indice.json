@@ -25,13 +25,13 @@
   "id": "07-por-que-hay-crashes",
   "titulo": "E7. ¿Por qué hay crashes?",
   "pregunta": "Cuando la bolsa simulada cae un 20 % o más en dos meses, ¿es por algo que llega de fuera (noticias) o por algo que hacen los inversores y los bancos: el crédito para comprar acciones, la moda y el FOMO, las ventas automáticas (stops), los cambios de tipos de interés o las quiebras?",
-  "resultados": false
+  "resultados": true
  },
  {
   "carpeta": "08-moda-o-banco-central",
   "id": "08-moda-o-banco-central",
   "titulo": "E8. Burbujas: ¿la moda y el FOMO, o el banco central?",
   "pregunta": "¿Qué hincha más las burbujas de la bolsa: que la gente se contagie el entusiasmo y compre por miedo a quedarse fuera, o que el banco central ponga el dinero barato y salga al rescate cuando la bolsa cae?",
-  "resultados": false
+  "resultados": true
  }
 ]
