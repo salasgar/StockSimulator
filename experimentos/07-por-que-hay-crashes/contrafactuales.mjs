@@ -61,7 +61,7 @@ async function obrero({ dir, t, destino }) {
 
 async function principal() {
   const { leer, efecto, opciones, media, R } = await import('./comun.mjs');
-  const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '07', op), motor = congelarMotor(op.salidas || SALIDAS), { Azar } = await importarDe(motor.dir, 'azar.js');
+  const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '07', { ...op, parcial: true }), motor = congelarMotor(op.salidas || SALIDAS), { Azar } = await importarDe(motor.dir, 'azar.js');
   const destino = join(d.destino, 'contrafactuales'), soltar = cerrojo(destino), hijos = new Map(), cuantos = Number(op.crashes ?? 12);
   vigilarProceso(() => { for (const h of hijos.values()) h.kill(); soltar(); });
   const l = d.celda.get('todo').flatMap((x) => x.extra.crashes.map((c) => ({ semilla: x.semilla, pico: c.pico, caida: c.caida, reparto: c }))).filter((c) => c.pico - ANTES >= 1260), paso = l.length / Math.min(cuantos, l.length);

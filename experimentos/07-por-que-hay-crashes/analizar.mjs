@@ -1,4 +1,4 @@
-// El análisis del experimento 07, escrito antes de tener resultados.   node experimentos/07-por-que-hay-crashes/analizar.mjs [--semillas 301-310]
+// El análisis del experimento 07, escrito antes de tener resultados.   node experimentos/07-por-que-hay-crashes/analizar.mjs [--semillas 601-605] [--parcial si]
 import { join } from 'node:path';
 import { deCrashes, efecto, escribir, leer, leerSi, media, opciones, R } from './comun.mjs';
 
@@ -59,8 +59,8 @@ for (const p of Object.keys(GRUPOS)) {
   a.forEach((x, i) => { si += cerca(x.extra.crashes, b[i].extra.crashes); b.forEach((z, j) => { if (i !== j) azar += cerca(x.extra.crashes, z.extra.crashes) / (S.length - 1); }); });
   analisis.mecanismos[GRUPOS[p]].mismosCrashesSinLosCinco = { crashes: n, coinciden: R(si / n, 3), porAzar: R(azar / n, 3) };
 }
-for (const p of ['sr.', 'u3.', 'cn.', 'om.', 'nn.']) analisis.otrasReglas[p.slice(0, -1)] = { todo: efecto(inf, valores.get(`${p}todo`).crashesSiglo), quitandoLosCinco: efecto(inf, baja(`${p}todo`, `${p}sin-CMSTQ`)) };
-analisis.otrasReglas.sinNervio = { conTodo: efecto(inf, baja('todo', 'sin-nervio')), sinPrimaNiRachas: efecto(inf, baja('sn.todo', 'sn.sin-nervio')) };
+for (const p of ['sr.', 'u3.', 'cn.', 'om.', 'nn.']) if (celda.has(`${p}sin-CMSTQ`)) analisis.otrasReglas[p.slice(0, -1)] = { todo: efecto(inf, valores.get(`${p}todo`).crashesSiglo), quitandoLosCinco: efecto(inf, baja(`${p}todo`, `${p}sin-CMSTQ`)) };
+if (celda.has('sn.sin-nervio')) analisis.otrasReglas.sinNervio = { conTodo: efecto(inf, baja('todo', 'sin-nervio')), sinPrimaNiRachas: efecto(inf, baja('sn.todo', 'sn.sin-nervio')) };
 const c = leerSi(join(d.destino, 'contrafactuales', 'resumen.json'));
 if (c) analisis.contrafactuales = c;
 escribir(d, valores, 'todo', analisis);

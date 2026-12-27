@@ -1,8 +1,8 @@
-// El análisis del experimento 08, escrito antes de tener resultados.   node experimentos/08-moda-o-banco-central/analizar.mjs [--semillas 301-315] [--ver]
+// El análisis del experimento 08, escrito antes de tener resultados.   node experimentos/08-moda-o-banco-central/analizar.mjs [--semillas 601-605] [--parcial si] [--ver]
 import { efecto, escribir, leer, media, mediana, opciones, R } from '../07-por-que-hay-crashes/comun.mjs';
 import { crearVeredicto, encima, mas, medir, tot } from './medir.mjs';
 
-const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '08', op), { inf, bur, S, celda, def } = d, MINIMO = 0.03, MINIMO_CRASH = 3, POCAS = celda.get('v2.F0-M0-A1').length;      // POCAS: semillas de los brazos que no se ampliaron
+const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '08', op), { inf, bur, S, celda, def } = d, MINIMO = 0.03, MINIMO_CRASH = 3, POCAS = celda.get('pl.F1-M0-A1').length;      // POCAS: semillas de los brazos que no se ampliaron
 const grupoDe = (id) => (id.match(/^[a-z0-9]+\./) || [''])[0];
 // Lo normal de cada grupo: la mediana de su brazo F1-M0-A1. El núcleo (F0 y F2 con M0 y M2) se repite en grupos que no lo tienen: allí, y al compararlos, lo normal es su F0-M0-A1.
 const normal = {};
@@ -49,9 +49,9 @@ function razon(a, b) { const l = S.map((_, i) => i), i = inf.intervalo(l, { esta
 for (const k of ['burbujaMedia', 'carestiaMedia', 'nivelMedio', 'oscilacion', 'efectoTipos', 'crashesSiglo']) {
   analisis.placebo[k] = { normal: corto(de(k, 'pl.F1-M2-A1', 'pl.F1-M0-A1')), doble: corto(de(k, 'pl.F1-Md-A1', 'pl.F1-M0-A1')) };
   if (k === 'efectoTipos') continue;
-  analisis.partes[k] = Object.fromEntries([['', 'todo'], ['sn.', 'sin prima ni rachas']].map(([g, n]) => [n, { soloEstrategia: corto(de(k, `${g}Fe-M0-A1`, `${g}F0-M0-A1`)), soloContagio: corto(de(k, `${g}Fm-M0-A1`, `${g}F0-M0-A1`)), losDos: corto(de(k, `${g}F2-M0-A1`, `${g}F0-M0-A1`).slice(0, POCAS)) }]));
+  analisis.partes[k] = Object.fromEntries([['', 'todo'], ['sn.', 'sin prima ni rachas']].filter(([g]) => celda.has(`${g}Fm-M0-A1`)).map(([g, n]) => [n, { soloEstrategia: corto(de(k, `${g}Fe-M0-A1`, `${g}F0-M0-A1`)), soloContagio: corto(de(k, `${g}Fm-M0-A1`, `${g}F0-M0-A1`)), losDos: corto(de(k, `${g}F2-M0-A1`, `${g}F0-M0-A1`).slice(0, POCAS)) }]));
 }
-for (const g of ['', 'sp.', 'sn.', 'cn.', 'om.', 'v05.', 'v2.']) for (const k of ['_burbujaMedia', '_carestiaMedia', 'oscilacion', 'crashesSiglo']) {
+for (const g of ['', 'sp.', 'sn.', 'cn.', 'om.', 'v05.', 'v2.'].filter((g) => celda.has(`${g}F2-M2-A1`))) for (const k of ['_burbujaMedia', '_carestiaMedia', 'oscilacion', 'crashesSiglo']) {
   const c = (f, m) => `${g}${f}-${m}-A1`, de = (k, a, b) => mas(y(a, k), y(b, k), -1).slice(0, POCAS), F = prom([de(k, c('F2', 'M0'), c('F0', 'M0')), de(k, c('F2', 'M2'), c('F0', 'M2'))]), M = prom([de(k, c('F0', 'M2'), c('F0', 'M0')), de(k, c('F2', 'M2'), c('F2', 'M0'))]);
   (analisis.nucleo[g || 'todo'] ||= {})[k.replace('_', '')] = veredicto(F, M, mas(de(k, c('F2', 'M2'), c('F2', 'M0')), de(k, c('F0', 'M2'), c('F0', 'M0')), -1), k === 'crashesSiglo' ? MINIMO_CRASH : MINIMO);
 }

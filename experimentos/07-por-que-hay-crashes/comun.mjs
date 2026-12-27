@@ -14,7 +14,7 @@ export function trabajosDe(def, b, motor, lib) {
   const l = trabajos({ ...def, semillas: semillasDe(def, b) }, b, motor, lib);
   return b.dinero ? l.map((t) => ({ ...t, dinero: b.dinero, huella: corta(`${t.huella}:${canonico(b.dinero)}`) })) : l;
 }
-/** Lee todas las salidas de un experimento. → { def, S (semillas), celda: Map(id → [salida por semilla]), motor, inf (inferencia.js), bur (burbujas.js) }. */
+/** Lee todas las salidas de un experimento (con op.parcial, solo las variantes completas). → { def, S (semillas), celda: Map(id → [salida por semilla]), motor, inf (inferencia.js), bur (burbujas.js) }. */
 export async function leer(experimento, op = {}) {
   const ruta = buscarExperimento(experimento), def = cargarExperimento(ruta, op), salidas = op.salidas || SALIDAS, motor = congelarMotor(salidas), lib = await libreria(motor);
   const destino = join(salidas, def.carpeta), celda = new Map(), faltan = [];
@@ -23,7 +23,12 @@ export async function leer(experimento, op = {}) {
     if (x && x.huella === t.huella && x.extra) return x;
     faltan.push(t.archivo); return null;
   }));
-  if (faltan.length) throw new Error(`faltan ${faltan.length} simulaciones: ${faltan.slice(0, 5).join(', ')}…`);
+  if (op.parcial) {                                   // sin las variantes que no estén completas, y diciéndolo
+    const sin = def.brazos.filter((b) => celda.get(b.id).includes(null)).map((b) => b.id);
+    for (const id of sin) celda.delete(id);
+    def.brazos = def.brazos.filter((b) => celda.has(b.id));
+    if (sin.length) console.log(`sin ${sin.length} variantes incompletas: ${sin.join(' ')}`);
+  } else if (faltan.length) throw new Error(`faltan ${faltan.length} simulaciones: ${faltan.slice(0, 5).join(', ')}…`);
   const [inf, bur] = await Promise.all(['analisis/inferencia.js', 'analisis/burbujas.js'].map((f) => importarDe(motor.dir, f)));
   return { def, S: def.semillas, celda, motor, modelo: lib.VERSION_MODELO, inf, bur, carpeta: dirname(ruta), destino };
 }
