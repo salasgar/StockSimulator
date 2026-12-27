@@ -22,6 +22,8 @@ const EMBARGO = 1, LLAMADA = 2;
 const SUELO = 0.85, DELTA = 0.05, RITMO_EMBARGO = 0.1, RITMO_MARGEN = 0.5;
 /** El embargo vende hasta 1,1 veces la deuda; el crédito se recorta cuando se pasa un 10 % del tope. */
 const SOBRANTE = 0.1, HOLGURA = 1.1;
+/** La llamada apunta un poco más arriba: si no, el interés de cada día la dejaría siempre a falta de un pelo. */
+const PIZCA = 0.005;
 
 export function crearRiesgos(m) {
   m.banca.topeCredito = 0;                         // crédito total para comprar que el banco está dispuesto a dar hoy
@@ -65,7 +67,7 @@ function concederMargen(m) {
       embargado[i] = LLAMADA;
       anotarSuceso(m, SUCESO.MARGEN, { inversor: m.idInv[i], valor: deuda });
     }
-    if (embargado[i] === LLAMADA) vender(m, i, neto > 0 ? cartera - neto / vuelta : cartera, RITMO_MARGEN, MOTIVO.MARGEN);
+    if (embargado[i] === LLAMADA) vender(m, i, neto > 0 ? cartera - neto / (vuelta + PIZCA) : cartera, RITMO_MARGEN, MOTIVO.MARGEN);
     lineaMargen[i] = linea;
     nuevo[i] = congelado || embargado[i] || cartera === 0 && deuda > 0 ? 0 : Math.max(0, cabe - deuda);
     quien[n++] = i; debido += linea; pedido += nuevo[i];
