@@ -1,0 +1,26 @@
+{
+  "id": "03-que-estrategia-es-mejor",
+  "titulo": "E3. ¿Qué estrategia es mejor?",
+  "pregunta": "Con las 25 estrategias empezando con la misma gente y el mismo dinero, y con selección natural, ¿alguna gana al índice de forma que no se explique por suerte? ¿Value, momentum, indexación, smart beta, growth…? ¿Cambia la respuesta con los costes y con las reglas discutibles del modelo?",
+  "hipotesis": "Escritas antes de mirar (doc. 3, 3.4). H1: el indexado queda por encima de la mediana, sin ser el primero. H2: las de valor (per, valor-intrinseco, contraria) tienen ventaja positiva con su cuota pequeña de partida. H3: el momentum solo gana si hay reacción lenta a las noticias o FOMO. H4: FOMO y permabear tienen ventaja negativa, sobre todo en TIR. H5: el apalancado es de los primeros en ventaja en años sin crash y el primero en ruina. General: con 20 semillas, casi ninguna diferencia sobrevive a la corrección de Holm y al listón de la liga de monos; los costes castigan más a las que más operan (fomo, stop-loss, medias-moviles).",
+  "control": "liga: la liga de monos de E2 (las mismas semillas), que da el listón de suerte de la mejor de 25. Además, brazos que cambian una sola regla: costes, fuga proporcional, exposición igual para todas, umbral de reproducción, el creador sin noticias, la inferencia del creador (rho = 0) y los mecanismos de la tarea 24.",
+  "version": 1,
+  "brazos": [
+    { "id": "control", "nombre": "Reglas normales (comisión 0,05 % más la horquilla del creador)", "cambios": {} },
+    { "id": "liga", "nombre": "Liga de monos (listón de la suerte)", "cambios": { "evolucion.control": "ligaMonos" } },
+    { "id": "costes-0", "nombre": "Sin costes: ni comisión ni horquilla", "cambios": { "mercado.comision": 0, "mercado.horquilla": 0, "mercado.horquillaVol": 0 } },
+    { "id": "comision-0.1", "nombre": "Comisión del 0,1 % (más la horquilla)", "cambios": { "mercado.comision": 0.001 } },
+    { "id": "comision-0.5", "nombre": "Comisión del 0,5 % (más la horquilla)", "cambios": { "mercado.comision": 0.005 } },
+    { "id": "fuga-proporcional", "nombre": "Fuga proporcional al patrimonio (sin sueldo)", "cambios": { "banco.fuga": "proporcional" } },
+    { "id": "exposicion-igual", "nombre": "Exposición igual para todas: base 1 y sin nervio", "cambios": { "exposicion.base": 1, "exposicion.v": 0 } },
+    { "id": "u3", "nombre": "Umbral de reproducción 3", "cambios": { "evolucion.u": 3 } },
+    { "id": "creador-sin-noticias", "nombre": "El creador no recoge las noticias", "cambios": { "creador.noticias": 0 } },
+    { "id": "rho-0", "nombre": "El creador no infiere causas comunes (rho = 0)", "cambios": { "creador.rho": 0 } },
+    { "id": "sin-mecanismos-24", "nombre": "Sin los seis mecanismos de la tarea 24", "cambios": { "economia.prima": 0, "economia.rachas": 0, "atencion.dispersion": 0, "atencion.memoria": 0, "ejecucion.cotizacion": false, "empresas.noticiaComun": 0.005 } },
+    { "id": "sin-opinion-memoria", "nombre": "Sin diferencias de opinión ni memoria de las noticias", "cambios": { "atencion.dispersion": 0, "atencion.memoria": 0 } }
+  ],
+  "ligaMonos": "liga",
+  "semillas": "201-220", "anios": 50, "calentamiento": 5,
+  "medidas": ["estrategias.indexado.ventaja", "estrategias.per.ventaja", "estrategias.valor-intrinseco.ventaja", "estrategias.contraria.ventaja", "estrategias.momentum.ventaja", "estrategias.growth.ventaja", "estrategias.multifactor.ventaja", "estrategias.fomo.ventaja", "estrategias.permabear.ventaja", "estrategias.apalancado.ventaja", "numeroEfectivo.final"],
+  "principal": "estrategias.indexado.ventaja"
+}
