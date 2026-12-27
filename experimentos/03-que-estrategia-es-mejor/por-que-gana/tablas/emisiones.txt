@@ -1,0 +1,13 @@
+sin ampliaciones ni recompras                          0.57 ± 0.12  >0: 20/20
+sin ampliaciones (con recompras)                       0.11 ± 0.02  >0: 20/20
+sin recompras (con ampliaciones)                       0.47 ± 0.12  >0: 20/20
+sin salidas a bolsa                                    0.04 ± 0.03  >0: 15/20
+sin ninguna de las tres                                0.61 ± 0.13  >0: 20/20
+solo lo que esta en manos de alguien (sin CTA.REAL)    0.04 ± 0.01  >0: 20/20
+fondo: sus acciones                                   -0.04 ± 0.03  >0: 7/20
+fondo: con su caja                                    -0.42 ± 0.14  >0: 0/20
+fondo: liquidativo                                    -0.56 ± 0.14  >0: 0/20
+fondo: caja media x mercado                           -0.08 ± 0.01  >0: 0/20
+ampliacion por necesidad 886 exceso sobre el indice: anio antes, trim. antes, trim. despues, 1 anio, 3 anios (medias) [ -4.7  -1.1  -4.7 -12.1 -34.7]  desaparecen en 3 anios: 26%
+ampliacion por oportunidad 263 exceso sobre el indice: anio antes, trim. antes, trim. despues, 1 anio, 3 anios (medias) [ 70.7  46.4  -8.1 -13.1 -18. ]  desaparecen en 3 anios: 0%
+acciones nuevas y recompradas, % de la bolsa al anio [ 0.17 -0.97]

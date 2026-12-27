@@ -1,0 +1,26 @@
+todas las acciones del anio 5, div prop              0.25  et 0.07  >0: 7/8
+todas las acciones del anio 5, div al indice         0.11  et 0.03  >0: 7/8
+a partes iguales y sin tocar, prop                  -0.24  et 0.04  >0: 0/8
+sorteo como la estrategia, div prop                  0.40  et 0.10  >0: 7/8
+sorteo como la estrategia, div a la menor (126)      0.21  et 0.10  >0: 5/8
+sorteo, div en caja                                 -2.47  et 0.10  >0: 0/8
+sorteo sin mirar el tamano, prop                     0.00  et 0.06  >0: 6/8
+partes iguales, reajuste diario                      2.79  et 0.10  >0: 8/8
+barata   comprar-mantener   ventaja de sus acciones  0.71; por el grupo  0.82 ± 0.27; resto -0.11 ± 0.19
+barata   aportacion         ventaja de sus acciones  0.30; por el grupo  0.36 ± 0.22; resto -0.05 ± 0.13
+barata   mono               ventaja de sus acciones -0.56; por el grupo -1.03 ± 0.10; resto  0.47 ± 0.12
+sin ampliaciones ni recompras                          0.25 ± 0.07  >0: 8/8
+sin ampliaciones (con recompras)                       0.13 ± 0.05  >0: 8/8
+sin recompras (con ampliaciones)                       0.12 ± 0.04  >0: 8/8
+sin salidas a bolsa                                   -0.02 ± 0.07  >0: 3/8
+sin ninguna de las tres                                0.25 ± 0.14  >0: 7/8
+solo lo que esta en manos de alguien (sin CTA.REAL)    0.03 ± 0.01  >0: 8/8
+lo que tenia, div a cada una en proporcion               0.66 ± 0.27  >0: 7/8
+lo que tenia, div al indice                              0.33 ± 0.11  >0: 8/8
+acciones de verdad - indice                              0.71 ± 0.28  >0: 7/8
+bolsa quieta (sin emisiones ni recompras) - indice       0.25 ± 0.07  >0: 8/8
+acciones de verdad - bolsa quieta                        0.46 ± 0.25  >0: 7/8
+baratas (cuarta parte)               frente al indice, al anio siguiente   5.23 ± 0.35
+caras                                frente al indice, al anio siguiente  -5.95 ± 0.52
+que mas reparten en total            frente al indice, al anio siguiente   3.61 ± 0.34
+que menos                            frente al indice, al anio siguiente  -6.20 ± 0.61

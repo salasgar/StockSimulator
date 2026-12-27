@@ -1,0 +1,11 @@
+fondo - indice (aritm.)                      -0.58 ± 0.15
+sus acciones frente al indice                -0.04 ± 0.03
+caja media                                   -0.10 ± 0.01
+caja a destiempo                             -0.30 ± 0.11
+comisiones, horquilla y gasto                -0.14 ± 0.01
+corr(caja, bolsa al dia sig.)                 0.11 ± 0.01
+caja media %                                  1.20 ± 0.07
+dias con caja >3 %                            2.90 ± 0.97
+  a destiempo, solo dias caja>3%             -0.18 ± 0.09
+entradas y salidas, % del fondo al anio      18.61 ± 3.06
+corr(flujo de ayer, bolsa hoy)                0.15 ± 0.01
