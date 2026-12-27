@@ -1,0 +1,40 @@
+/* Vistas de mercado, empresa y bancos. */
+.vm-bloque, .vm-graficas { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.principal > .segmentado, .vm-bloque > .segmentado { align-self: flex-start; }
+.vm-mandos { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.vm-casilla { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; min-height: 28px; cursor: pointer; }
+.vm-cifras .cifra-ayuda { font-weight: 400; font-size: 11px; line-height: 1.3; color: var(--tinta-2); }
+.vm-cifras dd { overflow-wrap: anywhere; }
+.vm-alta { max-height: 460px; }
+.vm-orden { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font-weight: 650; min-height: 24px; }
+th[aria-sort="ascending"] .vm-orden::after { content: " ▲"; }
+th[aria-sort="descending"] .vm-orden::after { content: " ▼"; }
+.vm-empresas td.vm-fija, .vm-empresas thead th:first-child { position: sticky; left: 0; background: var(--superficie); z-index: 1; }
+.vm-empresas thead th:first-child { z-index: 2; }
+.vm-empresas td.vm-fija { display: flex; align-items: center; gap: 8px; }
+.vm-empresa { display: flex; flex-direction: column; align-items: flex-start; background: none; border: 0; padding: 2px 0; cursor: pointer; text-align: left; line-height: 1.25; min-height: 32px; }
+.vm-empresa strong { color: var(--acento-tinta); text-decoration: underline; }
+.vm-empresa span { font-size: 11px; color: var(--tinta-2); max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vm-glosario { margin-top: 8px; font-size: 13px; }
+.vm-glosario summary { cursor: pointer; min-height: 28px; }
+.vm-glosario dt { font-weight: 650; }
+.vm-glosario dd { margin: 0 0 6px; color: var(--tinta-2); }
+.vm-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.vm-titulo h2 { margin: 0; }
+.vm-balance { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.vm-balance h3 { margin-bottom: 4px; }
+.vm-partida { margin-bottom: 8px; font-size: 13px; }
+.vm-partida > div:first-child { display: flex; justify-content: space-between; gap: 8px; }
+.vm-partida strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vm-partida p { margin: 0; font-size: 11px; color: var(--tinta-2); }
+.vm-barra { height: 8px; border-radius: 4px; background: var(--acento); min-width: 2px; }
+.vm-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vm-mando { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.vm-mando input[type="range"] { min-width: 160px; flex: 1; max-width: 360px; }
+@media (max-width: 700px) {
+  .vm-mandos .segmentado button, .vm-bloque > .segmentado button { padding: 0 8px; }
+  .vm-casilla { min-height: 44px; }
+  .vm-alta { max-height: 70vh; }
+  .vm-empresa span { max-width: 13ch; }
+}
+@media (max-width: 700px) { .vm-empresas th:nth-child(2), .vm-empresas td:nth-child(2) { display: none; } }
