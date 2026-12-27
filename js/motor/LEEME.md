@@ -71,7 +71,7 @@ cuadre(m)                                                      // { ok, dinero, 
 
 `estrategias/<id>.js`, con `export default {…}`; modelos: `mono.js`, `indexado.js` (fondo), `momentum.js` (elige empresas). Después, `npm run indices`: la prueba de contrato la comprueba sola.
 
-- `yo.g[0]` es su primer gen propio; los comunes, `yo.gc.n`, `yo.gc.colchon`… `yo.acciones[a]`, `yo.peso[a]` (parte del patrimonio), `yo.coste[a]`, `yo.maxCompra[a]`; `yo.mem[0..23]` se guarda y se hereda; `yo.edad` en sesiones.
+- `yo.g[0]` es su primer gen propio; los comunes, `yo.gc.n`, `yo.gc.colchon`… `yo.acciones[a]`, `yo.peso[a]` (parte del patrimonio), `yo.coste[a]`, `yo.maxCompra[a]`; `yo.mem[0..23]` se guarda y se hereda; `yo.edad` en sesiones; `yo.reserva` es el colchón que la ejecución no gasta (lo invertible es `yo.patrimonio - yo.reserva`).
 - `salida.peso[a]` es la parte del dinero invertible (patrimonio menos colchón) que quiere en `a`; **empieza en NaN = no lo toco**; 0 = véndelo. `vaciar(ctx, salida)` lo pone todo a 0. Opcionales: `salida.motivo[a]` y `salida.limite[a]` (precio máximo de compra, en céntimos).
 - Datos: `ctx.dato(a, IND.PER)`, `ctx.ranking(IND.X)` (de mayor a menor, sin fondos ni empresas sin dato; para el menor, desde el final), `ctx.z(IND.X)[a]` (sin dato = 0), `ctx.rentabilidad(a, h, saltando)`,
   `ctx.media(a, h)`, `ctx.maximo(a, h)`, `ctx.volatilidad(a, h)`, `ctx.ventana(a, h)`, `ctx.carterasRicos(cabeza)[a]`. **El índice global es el activo `ctx.FONDO_INDICE`**: su PER, su caída o su media son los del mercado.
