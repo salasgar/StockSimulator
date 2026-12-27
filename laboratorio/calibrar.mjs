@@ -1,4 +1,4 @@
-// Calibración: hipercubo latino de unos pocos parámetros, puntuado SOLO con los hechos que calibran (1-9, 14 y 15) de datos/referencia-real.json.
+// Calibración: hipercubo latino de unos pocos parámetros, puntuado SOLO con los hechos que calibran (1-9, 14, 15 y, aparte, la inercia mensual) de datos/referencia-real.json.
 // No calcula ni enseña nada sobre cómo le va a ninguna estrategia. Reanudable como un lote.
 //   node laboratorio/calibrar.mjs --nombre r1 --parametros exposicion.base:0.6:1,creador.impacto --puntos 30 --semillas 1-4 --anios 20
 //   node laboratorio/calibrar.mjs --nombre final --puntos 0 --semillas 1-8 --anios 40 --informe datos/realismo.json     (solo el punto actual)
@@ -45,7 +45,7 @@ function escalaDe(x) {
 export function puntuar(medidas, referencia) {
   let puntuacion = 0, cumplen = 0;
   const fallan = [], hechos = [], comprobacion = [];
-  for (const h of referencia.hechos) {
+  for (const h of referencia.hechos.concat(referencia.aparte || [])) {
     const partes = [{ clave: h.clave, aceptable: h.aceptable, real: h.real }, ...(h.tambien || [])];
     let p = 0, bien = true;
     for (const x of partes) {
@@ -89,7 +89,7 @@ async function principal() {
       if (s.length < def.semillas.length) continue;                 // un punto a medias no se compara con los enteros
       const j = juntarSemillas(s), medidas = Object.fromEntries(Object.entries(j.medidas).map(([k, v]) => [k, v ?? NaN]));
       const p = puntuar(medidas, ref);
-      for (const h of p.hechos.concat(p.comprobacion)) h.rango = j.rango[ref.hechos.find((x) => x.id === h.id).clave]?.map((v) => (Number.isFinite(v) ? Number(v.toPrecision(4)) : null));
+      for (const h of p.hechos.concat(p.comprobacion)) h.rango = j.rango[ref.hechos.concat(ref.aparte || []).find((x) => x.id === h.id).clave]?.map((v) => (Number.isFinite(v) ? Number(v.toPrecision(4)) : null));
       filas.push({ punto: brazos[i].id, cambios: brazos[i].cambios, ...p });
     }
     filas.sort((a, b) => a.puntuacion - b.puntuacion || (a.punto < b.punto ? -1 : 1));

@@ -585,5 +585,32 @@
    "contrastado": false,
    "nota": "Lo dice el resumen del artículo, visto en un buscador: la página del NBER no se dejó abrir. Los autores lo presentan como hipótesis."
   }
+ ],
+ "aparte": [
+  {
+   "n": 18,
+   "id": "inerciaMensual",
+   "nombre": "Lo de este mes no predice lo del que viene",
+   "medida": "autocorrelación de la rentabilidad de 21 sesiones, 1 mes",
+   "unidad": "",
+   "clave": "acfMes",
+   "valor": 0.045,
+   "real": [
+    -0.039,
+    0.094
+   ],
+   "aceptable": [
+    -0.1,
+    0.15
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (datos/inercia.json)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true,
+   "nota": "Se añadió al volver a ajustar el modelo (versión 5) y se escribió antes de empezar. El rango aceptable es el real con el error de muestreo de una ventana de 40 años (480 meses, ±0,05) por cada lado, redondeado. No está entre los 17 hechos de la pantalla: va aparte."
+  }
  ]
 }

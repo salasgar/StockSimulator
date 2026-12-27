@@ -52,9 +52,9 @@ test('semillas, hipercubo latino y puntuación', () => {
   for (let k = 0; k < 3; k++) assert.equal(new Set(l.map((p) => Math.floor(p[k] * 10))).size, 10);
   const ref = JSON.parse(readFileSync(join(RAIZ, 'datos/referencia-real.json'), 'utf8'));
   const reales = {};
-  for (const h of ref.hechos) for (const x of [h, ...(h.tambien || [])]) reales[x.clave] = (x.real[0] + x.real[1]) / 2;
+  for (const h of ref.hechos.concat(ref.aparte)) for (const x of [h, ...(h.tambien || [])]) reales[x.clave] = (x.real[0] + x.real[1]) / 2;
   const bien = puntuar(reales, ref);
-  assert.equal(bien.puntuacion, 0); assert.equal(bien.cumplen, bien.de); assert.deepEqual(bien.hechos.map((h) => h.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15]);
+  assert.equal(bien.puntuacion, 0); assert.equal(bien.cumplen, bien.de); assert.deepEqual(bien.hechos.map((h) => h.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 18]);
   assert.ok(puntuar({ ...reales, curtosis: 90 }, ref).puntuacion > 0);
   assert.equal(puntuar({ ...reales, rentReal: 9 }, ref).puntuacion, 0, 'los de comprobación no puntúan');
 });

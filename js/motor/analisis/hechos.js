@@ -1,6 +1,6 @@
 // Los 17 hechos estilizados: lo que se mide, el rango en que se da por bueno y el de la bolsa real.
 // Los rangos reales y sus fuentes están en datos/referencia-real.json; una prueba comprueba que coinciden con los de aquí.
-import { exp } from '../mates.js';
+import { exp, ln } from '../mates.js';
 import { momentos, media, mediana, cuantilDe, ordenar, rentabilidades, absolutos, correlacion, autocorrelacion, hill, correlacionMedia, anualizada, DIAS_ANIO } from './estadistica.js';
 import { fasesBajistas, caidasDesdeMaximo, detectarCrashes, desplomes } from './crashes.js';
 
@@ -53,12 +53,13 @@ export function volumenRelativo(v, h = VOLUMEN_MEDIO) {
 /** Las medidas del índice que solo necesitan una serie de cierres. */
 export function medidasPrecio(p) {
   const r = rentabilidades(p), a = absolutos(r), m = momentos(r), mes = momentos(rentabilidades(p, MES)), anios = r.length / DIAS_ANIO;
+  const meses = Array.from({ length: Math.floor((p.length - 1) / MES) }, (_, k) => ln(p[MES * (k + 1)] / p[MES * k]));      // sin solaparse
   let palanca = 0;
   for (let k = 1; k <= 5; k++) palanca += correlacion(r, a, k) / 5;
   const baj = fasesBajistas(p, 0.20);
   return {
     volIndice: Math.sqrt(m.varianza * DIAS_ANIO), curtosis: m.curtosis, asimetria: m.asimetria, curtosisMensual: mes.curtosis, curtosisCambio: mes.curtosis - m.curtosis,
-    hill: hill(r), acf1: autocorrelacion(r, 1), acfAbs1: autocorrelacion(a, 1), acfAbs20: autocorrelacion(a, 20), acfAbs60: autocorrelacion(a, 60), palanca,
+    hill: hill(r), acf1: autocorrelacion(r, 1), acfAbs1: autocorrelacion(a, 1), acfAbs20: autocorrelacion(a, 20), acfAbs60: autocorrelacion(a, 60), acfMes: autocorrelacion(meses, 1), palanca,
     crashesDecada: detectarCrashes(p).length * 10 / anios, bajistasSiglo: baj.length * 100 / anios, bajistasCaida: baj.length ? media(baj.map((b) => b.caida)) : NaN,
     hundimientosSiglo: caidasDesdeMaximo(p, 0.5).length * 100 / anios, desplomesSiglo: desplomes(p).length * 100 / anios,
   };
