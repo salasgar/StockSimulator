@@ -1,0 +1,589 @@
+{
+ "titulo": "La bolsa real, medida con las mismas funciones que la simulada",
+ "fecha": "2026-12-27",
+ "como": "Las cifras cuyas fuentes son French, Shiller, las 505 acciones y el Banco Mundial están calculadas por nosotros con datos/medir-real.mjs a partir de los datos originales, que no se copian aquí. El índice va sin dividendos salvo en rentReal y prima. `aceptable` es el criterio del diseño, fijado antes de medir. null = sin límite.",
+ "aviso": "Casi todo es de Estados Unidos. Las ventanas de 40 años se solapan: no son siete muestras independientes.",
+ "fuentes": {
+  "french": {
+   "nombre": "Kenneth R. French, Data Library: factores diarios de EE. UU. (CRSP), julio de 1926 a octubre de 2026",
+   "enlace": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"
+  },
+  "shiller": {
+   "nombre": "Robert J. Shiller, datos mensuales de la bolsa de EE. UU., 1871-2023",
+   "enlace": "http://www.econ.yale.edu/~shiller/data.htm"
+  },
+  "acciones": {
+   "nombre": "Precios y volumen diarios de 505 acciones del S&P 500, febrero de 2013 a febrero de 2018 (copia en el repositorio de datos de Plotly)",
+   "enlace": "https://github.com/plotly/datasets/blob/master/all_stocks_5yr.csv"
+  },
+  "clmx": {
+   "nombre": "Campbell, Lettau, Malkiel y Xu (2001), «Have Individual Stocks Become More Volatile?», Journal of Finance 56(1)",
+   "enlace": "https://personal.utdallas.edu/~yexiaoxu/clmx1_44.pdf"
+  },
+  "bm": {
+   "nombre": "Banco Mundial, CM.MKT.TRNR: acciones nacionales negociadas entre capitalización, 1984-2024",
+   "enlace": "https://data.worldbank.org/indicator/CM.MKT.TRNR"
+  },
+  "hartford": {
+   "nombre": "Hartford Funds, «10 Things You Should Know About Bear Markets» (datos de Ned Davis Research, 3/2025)",
+   "enlace": "https://www.hartfordfunds.com/dam/en/docs/pub/whitepapers/CCWP045.pdf"
+  },
+  "firsttrust": {
+   "nombre": "First Trust, «Margin Debt Crosses $1 Trillion» (31-7-2025), con datos de FINRA",
+   "enlace": "https://www.ftportfolios.com/Commentary/EconomicResearch/2025/7/31/margin-debt-crosses-1-trillion"
+  },
+  "gk": {
+   "nombre": "Gabaix y Koijen (2021), «In Search of the Origins of Financial Fluctuations», NBER 28967",
+   "enlace": "https://www.nber.org/papers/w28967"
+  }
+ },
+ "hechos": [
+  {
+   "n": 1,
+   "id": "volIndice",
+   "nombre": "Volatilidad del índice",
+   "medida": "desviación típica anual",
+   "unidad": "%1",
+   "clave": "volIndice",
+   "valor": 0.171,
+   "real": [
+    0.116,
+    0.182
+   ],
+   "aceptable": [
+    0.12,
+    0.22
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true
+  },
+  {
+   "n": 2,
+   "id": "volAccion",
+   "nombre": "Volatilidad de una acción",
+   "medida": "desviación típica anual, mediana de las empresas",
+   "unidad": "%1",
+   "clave": "volAccion",
+   "valor": 0.229,
+   "real": [
+    0.23,
+    0.3
+   ],
+   "aceptable": [
+    0.22,
+    0.45
+   ],
+   "calibra": true,
+   "periodo": "S&P 500, 2013-2018",
+   "rango": "ver la nota",
+   "fuentes": [
+    "acciones",
+    "clmx"
+   ],
+   "contrastado": true,
+   "nota": "0,23 es la mediana de 505 acciones en 5 años tranquilos (percentiles 10-90: 0,17-0,35), y solo de empresas que estaban en el índice al final. 0,30 es la raíz de 0,015 + 0,010 + 0,064, las varianzas medias de mercado, sector y empresa de 1962-1997 de Campbell y otros, ponderadas por tamaño. Las empresas pequeñas tienen bastante más: el techo real es mayor que 0,30."
+  },
+  {
+   "n": 3,
+   "id": "colasIndice",
+   "nombre": "Días extremos del índice",
+   "medida": "curtosis en exceso (0 = campana de Gauss)",
+   "unidad": "",
+   "clave": "curtosis",
+   "valor": 17,
+   "real": [
+    5.1,
+    40
+   ],
+   "aceptable": [
+    4,
+    30
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true,
+   "nota": "Depende casi por completo de unos pocos días: con 1987 dentro, 40 en 1957-1996; sin él, 5 en 1947-1986."
+  },
+  {
+   "n": 4,
+   "id": "exponenteCola",
+   "nombre": "Exponente de cola",
+   "medida": "Hill, 2,5 % de días más movidos (menor = más extremos)",
+   "unidad": "",
+   "clave": "hill",
+   "valor": 2.9,
+   "real": [
+    2.8,
+    3.8
+   ],
+   "aceptable": [
+    2.2,
+    4.5
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true
+  },
+  {
+   "n": 5,
+   "id": "sinMemoria",
+   "nombre": "Lo de ayer no predice lo de hoy",
+   "medida": "autocorrelación de la rentabilidad diaria, 1 día",
+   "unidad": "",
+   "clave": "acf1",
+   "valor": 0.047,
+   "real": [
+    -0.043,
+    0.2
+   ],
+   "aceptable": [
+    -0.1,
+    0.1
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true,
+   "nota": "La bolsa real NO cumple el rango aceptable (±0,10) en las ventanas de 1937 a 2006 (0,12 a 0,20); desde 1977 está entre −0,04 y 0,01. La autocorrelación antigua suele atribuirse a acciones que se negociaban poco (explicación no contrastada aquí)."
+  },
+  {
+   "n": 6,
+   "id": "agrupacion",
+   "nombre": "Los días movidos vienen juntos",
+   "medida": "autocorrelación de |r| a 1, 20 y 60 días",
+   "unidad": "",
+   "clave": "acfAbs1",
+   "valor": 0.3,
+   "real": [
+    0.19,
+    0.35
+   ],
+   "aceptable": [
+    0.15,
+    0.5
+   ],
+   "tambien": [
+    {
+     "clave": "acfAbs20",
+     "real": [
+      0.12,
+      0.25
+     ],
+     "aceptable": [
+      0.08,
+      null
+     ]
+    },
+    {
+     "clave": "acfAbs60",
+     "real": [
+      0.045,
+      0.19
+     ],
+     "aceptable": [
+      0.03,
+      null
+     ]
+    }
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true
+  },
+  {
+   "n": 7,
+   "id": "apalancamiento",
+   "nombre": "Las bajadas traen más nervios que las subidas",
+   "medida": "correlación de r con |r| de los 5 días siguientes, media",
+   "unidad": "",
+   "clave": "palanca",
+   "valor": -0.097,
+   "real": [
+    -0.11,
+    -0.081
+   ],
+   "aceptable": [
+    -0.25,
+    -0.02
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true
+  },
+  {
+   "n": 8,
+   "id": "correlacion",
+   "nombre": "Las acciones se mueven juntas",
+   "medida": "correlación semanal media entre pares de empresas",
+   "unidad": "",
+   "clave": "corrPares",
+   "valor": 0.262,
+   "real": [
+    0.15,
+    0.43
+   ],
+   "aceptable": [
+    0.15,
+    0.5
+   ],
+   "tambien": [
+    {
+     "clave": "corrExtraCaidas",
+     "real": [
+      0.24,
+      0.24
+     ],
+     "aceptable": [
+      0,
+      null
+     ]
+    }
+   ],
+   "calibra": true,
+   "periodo": "S&P 500, 2013-2018",
+   "rango": "ver la nota",
+   "fuentes": [
+    "acciones",
+    "clmx"
+   ],
+   "contrastado": true,
+   "nota": "Semanal, por años: 0,25, 0,36, 0,43, 0,27 y 0,15. En las caídas del 10 % o más, 0,45, y 0,24 más que el resto del tiempo (una sola muestra de 5 años). Campbell y otros, con todas las acciones y datos mensuales: de 0,28 a principios de los sesenta a 0,08 en 1997."
+  },
+  {
+   "n": 9,
+   "id": "per",
+   "nombre": "PER del mercado",
+   "medida": "mediana, y percentil 90 entre percentil 10",
+   "unidad": "veces",
+   "clave": "perMediano",
+   "valor": 16.6,
+   "real": [
+    12.4,
+    21.4
+   ],
+   "aceptable": [
+    12,
+    22
+   ],
+   "tambien": [
+    {
+     "clave": "perAmplitud",
+     "real": [
+      2.1,
+      3.3
+     ],
+     "aceptable": [
+      1.5,
+      null
+     ]
+    }
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1926-2023",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "shiller"
+   ],
+   "contrastado": true,
+   "nota": "Precio entre beneficio de los 12 últimos meses. Percentiles 10 y 90: 9,0 y 24,6."
+  },
+  {
+   "n": 10,
+   "id": "rentReal",
+   "nombre": "Rentabilidad real de la bolsa",
+   "medida": "anual compuesta, con dividendos y sin inflación",
+   "unidad": "%1",
+   "clave": "rentReal",
+   "valor": 0.07,
+   "real": [
+    0.055,
+    0.081
+   ],
+   "aceptable": [
+    0.04,
+    0.09
+   ],
+   "calibra": false,
+   "periodo": "EE. UU., 1926-2023",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "shiller"
+   ],
+   "contrastado": true,
+   "nota": "Es la bolsa de un país al que le fue bien: en otros ha sido menor (no contrastado aquí)."
+  },
+  {
+   "n": 11,
+   "id": "prima",
+   "nombre": "Lo que la bolsa da de más sobre las letras",
+   "medida": "anual compuesta",
+   "unidad": "%1",
+   "clave": "prima",
+   "valor": 0.0655,
+   "real": [
+    0.048,
+    0.08
+   ],
+   "aceptable": [
+    0.02,
+    0.07
+   ],
+   "calibra": false,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true,
+   "nota": "Compuesta, sobre letras a un mes. En 1987-2026 (8,0 %) la bolsa real se sale del rango aceptable."
+  },
+  {
+   "n": 12,
+   "id": "bajistas",
+   "nombre": "Caídas de más del 20 %",
+   "medida": "por siglo, y profundidad media",
+   "unidad": "por siglo",
+   "clave": "bajistasSiglo",
+   "valor": 30.6,
+   "real": [
+    17,
+    38
+   ],
+   "aceptable": [
+    8.333,
+    33.33
+   ],
+   "tambien": [
+    {
+     "clave": "bajistasCaida",
+     "real": [
+      -0.35,
+      -0.29
+     ],
+     "aceptable": [
+      -0.5,
+      -0.25
+     ]
+    }
+   ],
+   "calibra": false,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french",
+    "shiller",
+    "hartford"
+   ],
+   "contrastado": true,
+   "nota": "Nuestro detector encuentra 32 en un siglo, del 33 % de media, sobre todo el mercado de EE. UU.; Hartford Funds, con la misma regla y el S&P 500, 27 desde 1928, del 35 %: 12 hasta 1945 y 15 después, una cada 5,1 años. Coinciden casi todas las fechas."
+  },
+  {
+   "n": 13,
+   "id": "hundimientos",
+   "nombre": "Caídas de más del 50 %",
+   "medida": "por siglo, desde el máximo histórico",
+   "unidad": "por siglo",
+   "clave": "hundimientosSiglo",
+   "valor": 3.8,
+   "real": [
+    2.3,
+    5
+   ],
+   "aceptable": [
+    0,
+    5
+   ],
+   "calibra": false,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french",
+    "shiller"
+   ],
+   "contrastado": true,
+   "nota": "1929 (−87 %), 1973 (−51 %), 2000 (−51 %) y 2007 (−56 %). Dos rozan el 50 %: con dividendos solo quedan 1929 y 2007."
+  },
+  {
+   "n": 14,
+   "id": "volumenVolatilidad",
+   "nombre": "Se negocia más cuando el precio se mueve",
+   "medida": "correlación de |r| con el volumen, mediana de las empresas",
+   "unidad": "",
+   "clave": "corrVolumen",
+   "valor": 0.479,
+   "real": [
+    0.28,
+    0.63
+   ],
+   "aceptable": [
+    0.15,
+    1
+   ],
+   "calibra": false,
+   "periodo": "S&P 500, 2013-2018",
+   "rango": "ver la nota",
+   "fuentes": [
+    "acciones"
+   ],
+   "contrastado": true,
+   "nota": "El rango es de percentil 10 a 90 entre acciones. Volumen entre su media de las 63 sesiones anteriores."
+  },
+  {
+   "n": 15,
+   "id": "rotacion",
+   "nombre": "Rotación",
+   "medida": "negociado al año entre capitalización",
+   "unidad": "veces",
+   "clave": "rotacion",
+   "valor": 1.1,
+   "real": [
+    0.51,
+    4.1
+   ],
+   "aceptable": [
+    0.3,
+    3
+   ],
+   "calibra": true,
+   "periodo": "EE. UU., 1984-2024",
+   "rango": "ver la nota",
+   "fuentes": [
+    "bm"
+   ],
+   "contrastado": true,
+   "nota": "Mínimo y máximo de un año. En el mundo, de 0,45 a 2,5, con mediana 0,95."
+  },
+  {
+   "n": 16,
+   "id": "normalidadAgregada",
+   "nombre": "Al mes, menos extremos que al día",
+   "medida": "curtosis mensual menos diaria",
+   "unidad": "",
+   "clave": "curtosisCambio",
+   "valor": -10.5,
+   "real": [
+    -31,
+    -3.6
+   ],
+   "aceptable": [
+    null,
+    0
+   ],
+   "calibra": false,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true,
+   "nota": "Curtosis mensual 6,5 y diaria 17."
+  },
+  {
+   "n": 17,
+   "id": "asimetria",
+   "nombre": "Las bajadas son más bruscas que las subidas",
+   "medida": "asimetría de la rentabilidad diaria del índice",
+   "unidad": "",
+   "clave": "asimetria",
+   "valor": -0.47,
+   "real": [
+    -1.6,
+    -0.14
+   ],
+   "aceptable": [
+    null,
+    0
+   ],
+   "calibra": false,
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french"
+   ],
+   "contrastado": true
+  }
+ ],
+ "otros": [
+  {
+   "id": "crashesDecada",
+   "nombre": "Crashes (−20 % en 42 sesiones o menos) por década",
+   "valor": 1.8,
+   "real": [
+    0.74,
+    2.3
+   ],
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french",
+    "shiller"
+   ],
+   "contrastado": true,
+   "nota": "19 en un siglo, muy juntos: 8 entre 1929 y 1940. Con dividendos salen 21, porque 1930-1932 se parte en más trozos."
+  },
+  {
+   "id": "desplomesSiglo",
+   "nombre": "Días con una bajada del 7 % o más, por siglo",
+   "valor": 18,
+   "real": [
+    0,
+    23
+   ],
+   "periodo": "EE. UU., 1926-2026",
+   "rango": "mínimo y máximo de 7 ventanas de 40 años (1927-1966, 1937-1976, …, 1987-2026)",
+   "fuentes": [
+    "french",
+    "shiller"
+   ],
+   "contrastado": true
+  },
+  {
+   "id": "credito",
+   "nombre": "Crédito para comprar acciones entre capitalización",
+   "valor": 0.023,
+   "real": null,
+   "periodo": "EE. UU., 1997-2025, media",
+   "fuentes": [
+    "firsttrust"
+   ],
+   "contrastado": true,
+   "nota": "Sobre la capitalización del S&P 500, no de toda la bolsa; en el segundo trimestre de 2025, 1,9 %."
+  },
+  {
+   "id": "multiplicador",
+   "nombre": "Euros que sube la bolsa por cada euro que entra",
+   "valor": 5,
+   "real": null,
+   "periodo": "EE. UU.",
+   "fuentes": [
+    "gk"
+   ],
+   "contrastado": false,
+   "nota": "Lo dice el resumen del artículo, visto en un buscador: la página del NBER no se dejó abrir. Los autores lo presentan como hipótesis."
+  }
+ ]
+}
