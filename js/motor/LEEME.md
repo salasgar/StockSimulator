@@ -32,7 +32,9 @@ cuadre(m)                                                      // { ok, dinero, 
 | `m.banca.beneficio` | `banca/banco` suma cada día | `economia/empresas`: al publicar el banco, lo usa como beneficio y lo pone a 0 |
 | `m.banca.perdidas` | quien deje una deuda sin pagar (`+=`) | banca, registro |
 | `m.banca.qeCompra` (céntimos de hoy) | `banca/central` | `mercado/institucional` |
-| `m.lineaMargen`, `m.diasRojo`, `m.embargado` | `banca/*` | `mercado/*` (un embargado no decide) |
+| `m.lineaMargen` (crédito total), `m.diasRojo`, `m.embargado` (1 embargo, 2 llamada de margen) | `banca/*` | `mercado/*` (con 1 o 2 no decide) |
+| `econ.{recompraQ, ampliacionQ, opvQ}[m.banco]`, `fund` VC del banco, `m.banca.vetoDividendo` | `banca/banco`, cada día | `economia/empresas` no los toca: el beneficio del banco ya está en su caja (`CTA.BANCO` = su capital) y es neto de impuestos |
+| `m.p['contrafactual.*']` | se declaran en `banca/central` | `congelarTipo` y `congelarCredito`, la banca; `anularStops` y `pararFomo`, `mercado` y `moda`; `sinQuiebras`, `economia` |
 | `m.proxima` | `mercado/decisiones`; al nacer, `evolucion` | |
 | `m.entus`, `m.habito`, `m.moda.calor[a]` | `moda/moda` | `mercado/exposicion` |
 | `m.precio[a < M]`, `m.mercado.volumen` | `mercado/subasta` | todos |

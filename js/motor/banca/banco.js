@@ -175,5 +175,5 @@ function capital(m) {
   emitidas[j] += n; pos[CTA.REAL * A + j] += n;
   b.estadoVende = Math.ceil((tiene + n) / (ANIOS_ESTADO * DIAS_ANIO));
   b.rescates += Math.max(falta, n * p); b.diasCorto = 0;
-  anotarSuceso(m, SUCESO.RESCATE, { empresa: m.idEmp[j], casilla: j, valor: Math.max(falta, n * p) });
+  anotarSuceso(m, SUCESO.RESCATE, { empresa: m.idEmp[j], casilla: j, valor: Math.max(falta, n * p), quien: 'estado' });
 }
