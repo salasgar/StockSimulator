@@ -67,9 +67,11 @@ gaussianos (volatilidad del 17 %, sin colas ni memoria: algo que no es una bolsa
   (`b0Propio: true`) y una bolsa siempre cara parece normal.
 - **«Mercado bajista»** es la regla de siempre: acaba al subir un 20 % desde el mínimo. **«Hundimiento»** (> 50 %) se mide desde el máximo histórico, y es uno hasta que se recupera.
 - **φ** compara capitalización y valor el mismo día: ampliaciones, OPV y quiebras no lo descuadran. Puede salir menor que 0 (el valor subió) o mayor que 1.
+- **`valorPrima`** (opcional en la entrada): lo que las noticias de fuera sobre la prima exigida cambian el valor de la bolsa. `descomposicion.prima` es la parte del ánimo que se debe a eso: no la llames
+  «ánimo de los inversores» sin decirlo. **B la incluye**: una burbuja puede venir de que se pide poca prima. Para medir solo lo que nace dentro, `economia.prima` = 0, o restar `valorPrima`.
 - **Ventas**: el grupo `fondos` no se cuenta (ya está en quien pidió el reembolso). Los porcentajes son de ventas **netas**; `forzadas`, de las brutas.
-- **Detonante**: mira de 10 sesiones antes del pico a una después (la noticia que rompe el máximo sale al día siguiente). Solo señala algo que pase en menos del 5 % de las ventanas; como son tres
-  intentos, por azar señalaría algo en 1 de cada 7 crashes. En la entrada no hay resultados de empresas sueltas: su efecto conjunto se ve en `economia`.
+- **Detonante**: mira de 10 sesiones antes del pico a una después (la noticia que rompe el máximo sale al día siguiente). Solo señala algo que pase en menos del 5 % de las ventanas; como son cuatro
+  intentos, por azar señalaría algo en 1 de cada 5 crashes. En la entrada no hay resultados de empresas sueltas: su efecto conjunto se ve en `economia`.
 - **TIR**: es la del fondo de la estrategia, no la media de la de cada inversor (en estas series no está). Sirve igual para ver si el dinero entra a destiempo.
 - **Pocas semillas**: con n semillas la menor p posible es 2/2ⁿ. Con 25 estrategias y Holm hacen falta **10 como mínimo**; con 8 nada puede salir concluyente. El intervalo cubre un 94-95 % desde
   8 semillas y un 91 % con 5.

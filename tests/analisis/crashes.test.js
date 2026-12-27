@@ -71,6 +71,14 @@ function conVentas(mas = {}) {
   return entrada(CAIDA, { grupos: ['momentum', 'apalancado', 'per', 'fondos'], estrategias: [], compras: { momentum: { SENAL: v(301, 310, 20) }, apalancado: {}, per: { SENAL: v(301, 330, 90) }, fondos: {} },
     ventas: { momentum: { SENAL: v(301, 310, 100) }, apalancado: { MARGEN: v(321, 330, 100) }, per: { SENAL: v(301, 330, 10) }, fondos: { FONDO: v(301, 330, 1000) } }, ...mas });
 }
+test('las noticias sobre la prima se cuentan aparte: no son la propia bolsa, y pueden ser el detonante', () => {
+  const plano = cte(n, 1e8), baja = cte(n, 0).map((_, k) => (k >= 301 ? -0.2 : 0)), d = descomponer(entrada(CAIDA, { valorR: plano, valorN: plano, valorPrima: baja }), 300, 330);
+  cerca(d.prima, -0.2, 1e-12); cerca(d.beneficios + d.tipos + d.animo, d.total, 1e-12); assert.equal(d.clase, 'del mercado');
+  const x = explicarCrash({ ...conVentas(), valorR: plano, valorN: plano, valorPrima: baja }, CRASH), texto = x.frases.join(' ');
+  assert.equal(x.detonante.tipo, 'prima'); cerca(x.detonante.valor, 1 - Math.exp(-0.2), 1e-9);
+  assert.ok(/se pidiera más a la bolsa/.test(texto) && !/la caída salió de la propia bolsa/.test(texto));
+  assert.ok(/la caída salió de la propia bolsa/.test(explicarCrash({ ...conVentas(), valorR: plano, valorN: plano }, CRASH).frases.join(' ')));
+});
 test('quién vendió y por qué, en tres tramos', () => {
   const x = explicarCrash(conVentas(), CRASH);
   assert.deepEqual(x.tramos.map((t) => [t.desde, t.hasta]), [[301, 310], [311, 320], [321, 330]]);

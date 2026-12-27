@@ -3,7 +3,8 @@ import { CTA } from '../../contratos.js';
 
 const MACRO = [['tipo', 'Tipo oficial', '%1', 'i'], ['tipoLargo', 'Tipo a largo plazo', '%1', 'iL'], ['tipoNeutral', 'Tipo neutral', '%1', 'iNeutral'],
   ['tipoDeposito', 'Tipo de los depósitos', '%1', 'iDeposito'], ['inflacion', 'Inflación', '%1', 'pi'], ['brecha', 'Brecha de producción', '%1', 'y'],
-  ['precios', 'Nivel de precios', '', 'ipc'], ['pib', 'Producto interior bruto (1 al empezar)', '', 'pib']];
+  ['precios', 'Nivel de precios', '', 'ipc'], ['pib', 'Producto interior bruto (1 al empezar)', '', 'pib'],
+  ['prima', 'Puntos de más que se piden a la bolsa, por las noticias', '%1', 'prima'], ['valorPrima', 'Lo que eso cambia el valor de la bolsa (logaritmo)', '', 'valorPrima'], ['racha', 'Tamaño de las noticias generales (1 = lo normal)', '', 'racha']];
 const CUENTAS = [
   ['credito', 'Lo que deben los inversores al banco', '€', (m, h) => h.credito / 100],
   ['efectivo', 'Efectivo de los inversores', '€', (m, h) => h.efectivo / 100],

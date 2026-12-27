@@ -18,7 +18,7 @@ export function entradaAnalisis(reg, op = {}) {
     global: I('global'), total: I('total'), equi: I('equi'), sectores: Object.fromEntries(SECTORES.map((x) => [x.id, I(`sector:${x.id}`)])),
     capitalizacion: I('capitalizacion'), volumen: I('volumen'), per: I('per'), per10: I('per10'), dividendo: I('dividendo'), amplitud: I('amplitud'), concentracion: I('concentracion'),
     volatilidad: I('volatilidad'), valorR: I('valorR'), valorN: I('valorN'),
-    tipo: B('tipo'), tipoLargo: B('tipoLargo'), tipoDeposito: B('tipoDeposito'), inflacion: B('inflacion'), precios: B('precios'), brecha: B('brecha'), credito: B('credito'), creditoMargen: B('creditoMargen'),
+    tipo: B('tipo'), tipoLargo: B('tipoLargo'), tipoDeposito: B('tipoDeposito'), inflacion: B('inflacion'), precios: B('precios'), brecha: B('brecha'), valorPrima: B('valorPrima'), credito: B('credito'), creditoMargen: B('creditoMargen'),
     grupos: reg.plantel.concat(INSTITUCIONES), motivos: Object.keys(MOTIVO), familias: { ...FAMILIAS },
     estrategias: reg.plantel.map((etiqueta) => ({ etiqueta, familia: FAMILIA.get(etiqueta.split('#')[0]), ...Object.fromEntries(
       ['inversores', 'patrimonio', 'rentNeta', 'rentBruta', 'flujo', 'mutaEntra', 'mutaSale', 'costes', 'nacimientos', 'muertes'].map((c) => [c, s('estrategias', `${c}:${etiqueta}`)])) })),

@@ -11,11 +11,14 @@ const TRAMOS = ['Al principio', 'Hacia la mitad', 'Al final'], ANTES = 10, RARO 
 export const MOTIVOS = Object.freeze({ SENAL: 'su propia estrategia', REBALANCEO: 'reajustar la cartera', GASTO: 'pagar sus gastos', STOP: 'órdenes de stop', MARGEN: 'llamadas de margen',
   EMBARGO: 'embargos', MODA: 'dejarse llevar por los demás', CIERRE: 'cierre', FONDO: 'fondos', RECOMPRA: 'recompras', AMPLIACION: 'ampliaciones de capital', OPV: 'salidas a bolsa', CENTRAL: 'el banco central' });
 
-/** Reparto EXACTO de la caída, en logaritmos: beneficios (el valor con el tipo neutral), tipos y ánimo (lo que cambia el precio respecto al valor). φ = lo merecido. */
+/**
+ * Reparto EXACTO de la caída, en logaritmos: beneficios (el valor con el tipo neutral), tipos y ánimo (lo que cambia el precio respecto al valor). φ = lo merecido.
+ * `prima`: qué parte del ánimo es lo que las noticias de fuera cambiaron la prima exigida (economia/prima.js); lo demás del ánimo sí sale de la propia bolsa.
+ */
 export function descomponer(e, a, b) {
   const total = cambioLn(e.global, a, b), { carestia, T } = seriesValor(e), animo = carestia[b] - carestia[a], tipos = T[b] - T[a];
-  const phi = 1 - animo / total;
-  return { total, animo, tipos, beneficios: total - animo - tipos, phi, clase: phi !== phi ? null : phi > 0.5 ? 'economica' : phi < 0.25 ? 'del mercado' : 'mixta' };
+  const phi = 1 - animo / total, prima = e.valorPrima ? e.valorPrima[b] - e.valorPrima[a] : 0;
+  return { total, animo, prima, tipos, beneficios: total - animo - tipos, phi, clase: phi !== phi ? null : phi > 0.5 ? 'economica' : phi < 0.25 ? 'del mercado' : 'mixta' };
 }
 function sumar(v, a, b) { let s = 0; if (v) for (let t = a; t <= b; t++) s += v[t] || 0; return s; }
 /**
@@ -63,8 +66,8 @@ export function estado(e, t, b0) {
 }
 /**
  * El mayor suceso de fuera de la bolsa entre 10 sesiones antes del pico y la siguiente al pico (la noticia que lo rompe llega al día siguiente): subida de tipos,
- * quiebra o empeoramiento de la economía (bajada del valor con tipo neutral). `rareza`: en qué parte de las ventanas de 12 sesiones de esta simulación pasa algo
- * al menos igual de grande. Con más de un 5 % no se señala nada: tipo 'ninguno'. Son tres intentos: por puro azar saldría uno en 1 de cada 7 crashes.
+ * quiebra, empeoramiento de la economía (bajada del valor con tipo neutral) o noticias que suben la prima exigida. `rareza`: en qué parte de las ventanas de 12 sesiones de esta simulación pasa algo
+ * al menos igual de grande. Con más de un 5 % no se señala nada: tipo 'ninguno'. Son cuatro intentos: por puro azar saldría uno en 1 de cada 5 crashes.
  */
 export function detonante(e, pico) {
   const n = e.global.length, a = Math.max(0, pico - ANTES), b = Math.min(n - 1, pico + 1), largo = ANTES + 1, desde = e.desde || 0, quiebras = new Float64Array(n);
@@ -74,6 +77,7 @@ export function detonante(e, pico) {
     tipos: e.tipo ? (d) => e.tipo[d] - e.tipo[d - largo] : null,
     quiebra: (d) => { let s = 0; for (let k = d - largo; k <= d; k++) s += quiebras[k]; return s; },
     economia: e.valorN ? (d) => 1 - exp(economia(d)) : null,
+    prima: e.valorPrima ? (d) => 1 - exp(e.valorPrima[d] - e.valorPrima[d - largo]) : null,
   };
   let mejor = null;
   const candidatos = [];
@@ -94,10 +98,11 @@ const numero = (x, d = 0) => x.toFixed(d).replace('.', ',').replace(/^-/, '−')
 const pct = (x, d = 0) => `${numero(100 * x, d)} %`;
 function frases(c, d, tramos, antes, det) {
   const s = [`La bolsa cayó un ${pct(-c.caida)} en ${c.duracion} sesiones.`];
-  const merecido = pct(Math.max(0, Math.min(1, d.phi)));
+  const merecido = pct(Math.max(0, Math.min(1, d.phi))), fuera = d.prima / d.total;      // parte que se debe a noticias sobre la prima
+  const resto = fuera > 0.1 ? `las noticias generales hicieron que se pidiera más a la bolsa (${pct(Math.min(1, fuera))} de la caída) y el resto salió de la propia bolsa` : 'el resto salió de la propia bolsa';
   if (d.clase === 'economica') s.push(`Las empresas también pasaron a valer menos: eso explica un ${merecido} de la caída.`);
-  else if (d.clase === 'del mercado') s.push(d.phi <= 0 ? 'Lo que valían las empresas no bajó: la caída salió de la propia bolsa.' : `Lo que valían las empresas casi no cambió (explica un ${merecido}): la caída salió de la propia bolsa.`);
-  else if (d.clase) s.push(`Una parte (${merecido}) se debió a que las empresas valían menos; el resto salió de la propia bolsa.`);
+  else if (d.clase === 'del mercado') s.push(`${d.phi <= 0 ? 'Lo que valían las empresas no bajó' : `Lo que valían las empresas casi no cambió (explica un ${merecido})`}: ${fuera > 0.1 ? resto : 'la caída salió de la propia bolsa'}.`);
+  else if (d.clase) s.push(`Una parte (${merecido}) se debió a que las empresas valían menos; ${resto}.`);
   tramos.forEach((t, k) => {
     const m = t.porMotivo[0], g = t.porGrupo[0];
     if (m) s.push(`${TRAMOS[k]}, el motivo de venta que más pesó fue «${MOTIVOS[m.clave] || m.clave}» (${pct(m.parte)}); quien más vendió, «${g.clave}» (${pct(g.parte)}).`);
@@ -107,7 +112,8 @@ function frases(c, d, tramos, antes, det) {
   alto('credito', (v) => `lo prestado para comprar acciones era un ${pct(v, 1)} de lo que valía la bolsa`);
   alto('fomo', (v) => `el ${pct(v)} del dinero estaba en manos de inversores FOMO`);
   alto('subidaTipos12m', (v) => `el tipo oficial había subido ${numero(100 * v, 2)} puntos en un año`);
-  const T = { tipos: () => `subió el tipo oficial ${numero(100 * det.valor, 2)} puntos`, quiebra: () => `quebraron empresas que pesaban un ${pct(det.valor, 1)}`, economia: () => `las noticias económicas rebajaron el valor de las empresas un ${pct(det.valor, 1)}` }[det.tipo];
+  const T = { tipos: () => `subió el tipo oficial ${numero(100 * det.valor, 2)} puntos`, quiebra: () => `quebraron empresas que pesaban un ${pct(det.valor, 1)}`, economia: () => `las noticias económicas rebajaron el valor de las empresas un ${pct(det.valor, 1)}`,
+    prima: () => `las noticias generales hicieron que se pidiera más a la bolsa, lo que rebaja su valor un ${pct(det.valor, 1)}` }[det.tipo];
   s.push(T ? `En los días del máximo ${T()}, algo que solo pasa en el ${pct(det.rareza, 1)} de las quincenas.` : 'No hubo ninguna noticia fuera de lo normal en los días del máximo.');
   s.push('Esto describe lo que pasó a la vez; no demuestra qué lo causó.');
   return s;
