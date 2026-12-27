@@ -1,1 +1,37 @@
-[]
+[
+ {
+  "carpeta": "01-se-parece-a-una-bolsa",
+  "id": "01-se-parece-a-una-bolsa",
+  "titulo": "E1. ¿Se parece a una bolsa?",
+  "pregunta": "¿Salen en el mercado simulado los 17 hechos típicos de las bolsas reales, con semillas que no se usaron para calibrar? ¿Y salen también si todos los inversores son monos que compran al azar?",
+  "resultados": false
+ },
+ {
+  "carpeta": "02-liga-de-monos",
+  "id": "02-liga-de-monos",
+  "titulo": "E2. La liga de monos",
+  "pregunta": "Si las 25 estrategias fueran la misma (el mono, que compra al azar) con 25 nombres distintos, ¿cuánto ganaría la mejor por pura suerte? ¿Y cuánto se separan dos mitades idénticas de una misma estrategia dentro de la mezcla normal?",
+  "resultados": false
+ },
+ {
+  "carpeta": "03-que-estrategia-es-mejor",
+  "id": "03-que-estrategia-es-mejor",
+  "titulo": "E3. ¿Qué estrategia es mejor?",
+  "pregunta": "Con las 25 estrategias empezando con la misma gente y el mismo dinero, y con selección natural, ¿alguna gana al índice de forma que no se explique por suerte? ¿Value, momentum, indexación, smart beta, growth…? ¿Cambia la respuesta con los costes y con las reglas discutibles del modelo?",
+  "resultados": false
+ },
+ {
+  "carpeta": "07-por-que-hay-crashes",
+  "id": "07-por-que-hay-crashes",
+  "titulo": "E7. ¿Por qué hay crashes?",
+  "pregunta": "Cuando la bolsa simulada cae un 20 % o más en dos meses, ¿es por algo que llega de fuera (noticias) o por algo que hacen los inversores y los bancos: el crédito para comprar acciones, la moda y el FOMO, las ventas automáticas (stops), los cambios de tipos de interés o las quiebras?",
+  "resultados": false
+ },
+ {
+  "carpeta": "08-moda-o-banco-central",
+  "id": "08-moda-o-banco-central",
+  "titulo": "E8. Burbujas: ¿la moda y el FOMO, o el banco central?",
+  "pregunta": "¿Qué hincha más las burbujas de la bolsa: que la gente se contagie el entusiasmo y compre por miedo a quedarse fuera, o que el banco central ponga el dinero barato y salga al rescate cuando la bolsa cae?",
+  "resultados": false
+ }
+]
