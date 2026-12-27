@@ -7,6 +7,9 @@ import { arruinar, pasoEvolucion, vara } from '../../js/motor/evolucion/poblacio
 import { bipartir } from '../../js/motor/evolucion/nacimientos.js';
 import { mutar, rebotar } from '../../js/motor/evolucion/mutacion.js';
 import { genealogia } from '../../js/motor/evolucion/genealogia.js';
+import { pasoCartera } from '../../js/motor/evolucion/cartera.js';
+import { anadirOrden, vaciarLibro } from '../../js/motor/libro.js';
+import { HIST_DIAS, MOTIVO } from '../../js/motor/contratos.js';
 import { mundo, mesAlAzar, azarDePrueba, patrimonioTotal } from './ayuda.js';
 
 test('bipartición: no crea ni destruye nada, parte posiciones, dinero y crédito, y solo la hija muta', () => {
@@ -132,4 +135,28 @@ test('la genealogía y los contadores se guardan y se restauran', () => {
   const otra = restaurar(serializar(m));
   assert.equal(huella(otra), huella(m));
   assert.deepEqual(genealogia(otra), genealogia(m));
+});
+
+test('rentabilidad de la cartera: con las posiciones de antes de la subasta (lo comprado hoy no gana lo de hoy) y con dividendos', () => {
+  const m = mundo(12), { A, hist } = m, a = 1, i = 3, j = 4;
+  vaciarLibro(m.libro);
+  const antes = hist.cierre[a * 2 * HIST_DIAS + hist.k];
+  m.precio[a] = Math.round(antes * 1.1);
+  m.econ.divHoy[a] = 7 * m.emitidas[a];                        // 7 céntimos por acción
+  const o = anadirOrden(m, K + j, a, 100, m.precio[a], 0.01, MOTIVO.SENAL);
+  m.libro.ejec[o] = 100; m.pos[(K + j) * A + a] += 100;        // j ha comprado 100 hoy
+  for (const x of [i, j]) m.evol.wAyer[x] = 1e8;
+  const tenia = m.pos[(K + i) * A + a], dp = m.precio[a] - antes + 7;
+  for (let b = 0; b < A; b++) if (b !== a) { hist.cierre[b * 2 * HIST_DIAS + hist.k] = m.precio[b]; if (b < m.M) m.econ.divHoy[b] = 0; }
+  pasoCartera(m);
+  assert.ok(Math.abs(m.evol.rTrim[i] - tenia * dp / 1e8) < 1e-6);
+  assert.ok(Math.abs(m.evol.rTrim[j] - tenia * dp / 1e8) < 1e-6, 'las 100 de hoy no cuentan');
+  assert.equal(m.evol.wAyer[i], m.patr[i]);
+});
+
+test('con la moda apagada no se mide la cartera', () => {
+  const m = mundo(13, { 'moda.F': 0 });
+  m.evol.wAyer.fill(1e8);
+  pasoCartera(m);
+  assert.ok(m.evol.rTrim.every((x) => x === 0) && m.evol.wAyer[0] === 1e8);
 });

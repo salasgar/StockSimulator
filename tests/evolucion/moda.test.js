@@ -42,8 +42,9 @@ test('el calor es una puntuación típica entre las empresas y los fondos no tie
 test('famosos: los de mayor rentabilidad del año; y el contrafactual «sin FOMO» la detiene', () => {
   const m = mundo(6), r = azarDePrueba(6), ultimos = new Float64Array(m.M * 5);
   for (let d = 0; d < 400; d++) diaDeModa(m, r, ultimos);
-  const d = m.moda, foto = d.rAnio.slice();                   // el día 400 se eligen con las rentabilidades de antes de actualizar
+  const d = m.moda;
   diaDeModa(m, r, ultimos);
+  const foto = m.evol.rAnio;
   const n = d.nFamosos, famosos = new Set(d.famCasilla.subarray(0, n));
   assert.equal(n, Math.round(0.02 * m.vivos));
   let menor = Infinity;

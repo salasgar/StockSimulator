@@ -38,7 +38,8 @@ cuadre(m)                                                      // { ok, dinero, 
 | `m.p['contrafactual.*']` | se declaran en `banca/central` | `congelarTipo` y `congelarCredito`, la banca; `anularStops` y `pararFomo`, `mercado` y `moda`; `sinQuiebras`, `economia` |
 | `m.proxima` | `mercado/decisiones`; al nacer, `evolucion` | |
 | `m.entus`, `m.habito`, `m.moda.calor[a]` | `moda/moda` | `mercado/exposicion` |
-| `m.moda.{famosos, famCasilla, nFamosos}` (el 2 % con más rentabilidad de su cartera en un año) | `moda/moda`, cada 5 sesiones | `evolucion` (oleada) |
+| `m.moda.{famosos, famCasilla, nFamosos}` (el 2 % con más `rAnio`) | `moda/moda`, cada 5 sesiones | `evolucion` (oleada) |
+| `m.evol.{rTrim, rAnio}`: rentabilidad de la cartera (posiciones de antes de la subasta, con dividendos, sin flujos), sumas de ~63 y 252 días; solo con `moda.F` > 0 | `evolucion/cartera` | `moda` |
 | `m.evol.gen` (genealogía: una fila por id, solo crece), `m.cierresAltos`, `m.macro.{L, Wmedio}` | `evolucion/*` | registro, vistas, banca |
 | `m.precio[a < M]`, `m.mercado.volumen` | `mercado/subasta` | todos |
 | `m.precio[a ≥ M]`, `m.patr`, `m.maxCompra`, `m.mercado.{indGlobal, indTotal, indEqui, indSector, capitalizacion}` | `mercado/cierre` | todos |

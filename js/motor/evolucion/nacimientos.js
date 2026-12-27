@@ -7,6 +7,7 @@ import { altaInversor, patrimonio, sembrarGenes, dotar } from '../mundo.js';
 import { nacerInversor } from '../contexto.js';
 import { mutar } from './mutacion.js';
 import { apuntarNacimiento, ORIGEN } from './genealogia.js';
+import { heredarCartera } from './cartera.js';
 
 /** A fin de mes: quien lleva `evolucion.cierres` cierres seguidos con patrimonio ≥ u·W̄ se parte. Sin casillas libres, espera. */
 export function biparticiones(m) {
@@ -47,6 +48,7 @@ export function bipartir(m, i) {
   const muta = mutar(m, h, azarInversor(m, m.idInv[h], USO.GENES));
   if (muta) nacerInversor(m, h);
   m.patr[i] = patrimonio(m, i); m.patr[h] = patrimonio(m, h);
+  heredarCartera(m, h, i);
   apuntarNacimiento(m, h, muta ? ORIGEN.MUTANTE : ORIGEN.NACIMIENTO);
   anotarSuceso(m, SUCESO.NACIMIENTO, { inversor: m.idInv[h], padre: m.idInv[i], casilla: h, estrategia: m.plantel[m.estr[h]], muta });
   return h;
@@ -93,6 +95,7 @@ function entrar(m, via) {
   const L = Math.max(0, Math.round(m.macro.L));
   dotar(m, K + i, L, CONCEPTO.INMIGRACION);
   m.patr[i] = L;
+  heredarCartera(m, i, -1);
   m.proxima[i] = m.dia + 1 + azarInversor(m, id, USO.NACER).entero(Math.max(1, m.genes[i * GEN_N + GEN.periodo]));
   nacerInversor(m, i);
   if (via === 'rescate') m.evol.rescatados++;

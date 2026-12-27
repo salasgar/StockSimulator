@@ -1,10 +1,10 @@
 // La moda (doc. 1, 4): cada inversor mira a 8 (vecinos fijos y algún famoso) y se entusiasma o se desengaña con lo que ve.
 //   e ← (1 − olvido)·e + F·2·f·[ 0,03·tanh(8·(R_vecinos − R_hábito)) + 0,03·(ē_vecinos − h) ]       una vez por semana, escalonado
-// f = gen `gregario`; R_vecinos = rentabilidad de la cartera de los observados en el último trimestre (sin gastos ni aportaciones),
-// recortada a ±40 %; R_hábito = media lenta (1 año) de lo que se suele ver; h = media lenta (1 año) del propio e: el HARTAZGO, que
+// f = gen `gregario`; R_vecinos = rentabilidad de la cartera de los observados en el último trimestre (sin gastos ni aportaciones,
+// la mide evolucion/cartera.js en m.evol.rTrim), recortada a ±40 %; R_hábito = media lenta (1 año) de lo que se suele ver; h = media lenta (1 año) del propio e: el HARTAZGO, que
 // agota las modas (sin él y sin el hábito, el entusiasmo se queda pegado en ±0,7). Con moda.F = 0 no hace nada ni gasta sorteos.
 // Escribe m.entus, m.habito y m.moda.calor (lo usa mercado/exposicion.js); m.moda.famosos lo usa la oleada de evolucion/.
-import { IND, IND_N, K, GEN, GEN_N, FLUJO } from '../contratos.js';
+import { IND, IND_N, GEN, GEN_N, FLUJO } from '../contratos.js';
 import { azar } from '../azar.js';
 import { tanh, acotar } from '../mates.js';
 
@@ -18,7 +18,7 @@ export const PARAMETROS = [
 /** Observados por inversor; días entre actualizaciones; parte de la población que es famosa; recorte de R_vecinos. */
 export const RED = 8;
 const SEMANA = 5, FAMA = 0.02, TOPE_R = 0.4, K_R = 0.03, K_E = 0.03, PENDIENTE = 8;
-const SEMANAS_TRIM = 13, SEMANAS_ANIO = 52, DIAS_CALOR = 10;
+const SEMANAS_ANIO = 52, DIAS_CALOR = 10;
 
 /** m.moda.calor[a]: lo de moda que está cada activo, en puntuación típica entre las empresas (±3). m.entus[i]: entusiasmo, en [−1, 1]. */
 export function crearModa(m) {
@@ -28,7 +28,6 @@ export function crearModa(m) {
     idCalor: new Int32Array(m.M).fill(-1),   // a qué empresa se refiere cada fila
     red: new Int32Array(m.N * RED),          // casilla observada, o −1 = un famoso
     idRed: new Int32Array(m.N).fill(-1),     // inversor para el que se tejió la fila (si cambia, es otro y se teje de nuevo)
-    rTrim: new Float32Array(m.N), rAnio: new Float32Array(m.N),   // rentabilidad de la cartera en un trimestre y en un año (exponenciales)
     rHab: 0,                                 // R_hábito, común a todos
     famosos: new Int32Array(m.N), famCasilla: new Int32Array(m.N), nFamosos: 0,
   });
@@ -57,28 +56,25 @@ function calor(m) {
   for (let a = 0; a < m.A; a++) d.calor[a] = a < M && m.viva[a] && sd > 0 ? acotar((d.racha[a] - media) / sd, -3, 3) : 0;
 }
 
-/** Los de mayor rentabilidad del último año: el 2 % de los vivos (al menos 1). */
+/** Los de mayor rentabilidad de su cartera en el último año (m.evol.rAnio): el 2 % de los vivos (al menos 1). */
 function famosos(m) {
-  const d = m.moda, orden = m.tmp.modaOrden || (m.tmp.modaOrden = new Int32Array(m.N));
+  const d = m.moda, rAnio = m.evol.rAnio, orden = m.tmp.modaOrden || (m.tmp.modaOrden = new Int32Array(m.N));
   let n = 0;
-  for (let i = 0; i < m.N; i++) if (m.vivo[i] && d.idRed[i] === m.idInv[i]) orden[n++] = i;
-  const v = orden.subarray(0, n).sort((x, y) => d.rAnio[y] - d.rAnio[x] || m.idInv[x] - m.idInv[y]);
+  for (let i = 0; i < m.N; i++) if (m.vivo[i]) orden[n++] = i;
+  const v = orden.subarray(0, n).sort((x, y) => rAnio[y] - rAnio[x] || m.idInv[x] - m.idInv[y]);
   d.nFamosos = Math.min(n, Math.max(1, Math.round(FAMA * n)));
   for (let k = 0; k < d.nFamosos; k++) { d.famCasilla[k] = v[k]; d.famosos[k] = m.idInv[v[k]]; }
 }
 
 /** Una semana de cada inversor, escalonada por su id. */
 function contagio(m, F) {
-  const { p, moda: d, entus, habito } = m, r = azar(m, FLUJO.MODA), olvido = 1 - p['moda.olvido'];
+  const { p, moda: d, entus, habito } = m, rTrim = m.evol.rTrim, r = azar(m, FLUJO.MODA), olvido = 1 - p['moda.olvido'];
   const harto = p['moda.hartazgo'] !== false, costumbre = p['moda.habito'] !== false;
   let suma = 0, cuantos = 0;
   for (let i = 0; i < m.N; i++) {
     if (!m.vivo[i]) continue;
     if (d.idRed[i] !== m.idInv[i]) tejer(m, i, r);
     if ((m.dia + m.idInv[i]) % SEMANA !== 0) continue;
-    const g = semana(m, i);
-    d.rTrim[i] = d.rTrim[i] * (1 - 1 / SEMANAS_TRIM) + g;
-    d.rAnio[i] = d.rAnio[i] * (1 - 1 / SEMANAS_ANIO) + g;
     let R = 0, E = 0, n = 0;
     for (let k = 0; k < RED; k++) {
       let c = d.red[i * RED + k];
@@ -89,8 +85,8 @@ function contagio(m, F) {
         if (m.idInv[c] !== d.famosos[q]) continue;
       }
       else if (!m.vivo[c]) c = d.red[i * RED + k] = vecino(m, i, r);    // el vecino se fue: otro en su lugar
-      if (c < 0 || c === i || !m.vivo[c] || d.idRed[c] !== m.idInv[c]) continue;
-      R += acotar(d.rTrim[c], -TOPE_R, TOPE_R); E += entus[c]; n++;
+      if (c < 0 || c === i || !m.vivo[c]) continue;
+      R += acotar(rTrim[c], -TOPE_R, TOPE_R); E += entus[c]; n++;
     }
     if (n === 0) continue;
     R /= n; E /= n;
@@ -103,23 +99,9 @@ function contagio(m, F) {
   if (cuantos) d.rHab += (suma / cuantos - d.rHab) / (SEMANAS_ANIO * SEMANA);
 }
 
-/** Rentabilidad de la cartera de hoy en las 5 últimas sesiones (sin dividendos, gastos ni aportaciones). */
-function semana(m, i) {
-  const { A, pos, precio, ind } = m, b = (K + i) * A, w = m.patr[i];
-  if (!(w > 0)) return 0;
-  let g = 0;
-  for (let a = 0; a < A; a++) {
-    const q = pos[b + a];
-    if (q === 0) continue;
-    const r = ind[a * IND_N + IND.R5];
-    if (r === r) g += q * precio[a] * r;
-  }
-  return g / w;
-}
-
 /**
  * Teje la fila del inversor i: cada uno de los 8 es un vecino fijo (otro inversor vivo al azar; si se va, se busca otro) o, con
- * probabilidad moda.famosos, «un famoso» que se sortea cada semana. Una hija hereda las rentabilidades de su madre.
+ * probabilidad moda.famosos, «un famoso» que se sortea cada semana.
  */
 function tejer(m, i, r) {
   const d = m.moda, pf = m.p['moda.famosos'];
@@ -127,11 +109,6 @@ function tejer(m, i, r) {
     d.red[i * RED + k] = r.uniforme() < pf ? -1 : vecino(m, i, r);
   }
   d.idRed[i] = m.idInv[i];
-  d.rTrim[i] = 0; d.rAnio[i] = 0;
-  if (m.padre[i] < 0) return;
-  for (let c = 0; c < m.N; c++) {
-    if (c !== i && m.vivo[c] && m.idInv[c] === m.padre[i] && d.idRed[c] === m.idInv[c]) { d.rTrim[i] = d.rTrim[c]; d.rAnio[i] = d.rAnio[c]; return; }
-  }
 }
 
 /** Otro inversor vivo al azar (casilla), o −1 si no aparece en 64 intentos. */

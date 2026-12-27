@@ -7,6 +7,7 @@ import { mover, anotarSuceso } from '../libro.js';
 import { altaInversor, bajaInversor, sembrarGenes } from '../mundo.js';
 import { crearGenealogia, apuntarNacimiento, apuntarMuerte, ORIGEN } from './genealogia.js';
 import { biparticiones, entradas } from './nacimientos.js';
+import { crearCartera, pasoCartera } from './cartera.js';
 
 export const PARAMETROS = [
   { clave: 'evolucion.ruina', nombre: 'Ruina', ayuda: 'Desaparece quien se queda sin patrimonio o con menos de un mes de gastos', defecto: true, cambio: 'nada' },
@@ -28,6 +29,7 @@ export const PARAMETROS = [
 export function crearEvolucion(m) {
   controlar(m);
   crearGenealogia(m);
+  crearCartera(m);
   Object.assign(m.evol, { goteoResto: 0, oleadaResto: 0, rescatados: 0 });
   const quedan = m.evol.siembra.slice(), n = m.p['mundo.inversores'];
   for (let k = 0, e = 0; k < n; k++) {
@@ -41,6 +43,7 @@ export function crearEvolucion(m) {
 }
 
 export function pasoEvolucion(m) {
+  pasoCartera(m);
   const rodaje = enRodaje(m);
   if (!rodaje && m.p['evolucion.ruina']) ruinas(m);
   if (m.dia % DIAS_MES !== DIAS_MES - 1) return;

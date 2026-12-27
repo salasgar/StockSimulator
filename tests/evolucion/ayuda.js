@@ -33,9 +33,17 @@ export function mesAlAzar(m, r) {
   m.dia++;
 }
 
-/** Un día de moda con rentabilidades diarias al azar: mercado ± 1 % y cada empresa ± 1,5 %, sin memoria. Pone R1 y R5 en m.ind. */
+/**
+ * Un día de moda con rentabilidades diarias al azar: mercado ± 1,1 % y cada empresa ± 1,5 %, sin memoria. Pone R1 y R5 en m.ind, y
+ * la rentabilidad de cada cartera (m.evol.rTrim y rAnio, que mide evolucion/cartera.js), la del mercado más ± 1 % propio.
+ */
 export function diaDeModa(m, r, ultimos) {
-  const comun = 0.0003 + 0.011 * r.normal();
+  const comun = 0.0003 + 0.011 * r.normal(), v = m.evol;
+  for (let i = 0; i < m.N; i++) {
+    if (!m.vivo[i]) continue;
+    const x = comun + 0.01 * r.normal();
+    v.rTrim[i] = v.rTrim[i] * (1 - 1 / 63) + x; v.rAnio[i] = v.rAnio[i] * (1 - 1 / 252) + x;
+  }
   for (let j = 0; j < m.M; j++) {
     if (!m.viva[j]) continue;
     const x = comun + 0.015 * r.normal();
