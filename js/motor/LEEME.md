@@ -38,6 +38,8 @@ cuadre(m)                                                      // { ok, dinero, 
 | `m.p['contrafactual.*']` | se declaran en `banca/central` | `congelarTipo` y `congelarCredito`, la banca; `anularStops` y `pararFomo`, `mercado` y `moda`; `sinQuiebras`, `economia` |
 | `m.proxima` | `mercado/decisiones`; al nacer, `evolucion` | |
 | `m.entus`, `m.habito`, `m.moda.calor[a]` | `moda/moda` | `mercado/exposicion` |
+| `m.moda.{famosos, famCasilla, nFamosos}` (el 2 % con más rentabilidad de su cartera en un año) | `moda/moda`, cada 5 sesiones | `evolucion` (oleada) |
+| `m.evol.gen` (genealogía: una fila por id, solo crece), `m.cierresAltos`, `m.macro.{L, Wmedio}` | `evolucion/*` | registro, vistas, banca |
 | `m.precio[a < M]`, `m.mercado.volumen` | `mercado/subasta` | todos |
 | `m.precio[a ≥ M]`, `m.patr`, `m.maxCompra`, `m.mercado.{indGlobal, indTotal, indEqui, indSector, capitalizacion}` | `mercado/cierre` | todos |
 | `m.mercado.previo` (cierre anterior) | `mercado/cierre` al acabar; los splits lo ajustan | |
@@ -52,6 +54,7 @@ cuadre(m)                                                      // { ok, dinero, 
 - **OPV.** `j = altaEmpresa(m, sector, nombre, simbolo)` → precio, `emitidas`, `fund`; todas las acciones a `pos[CTA.REAL*A + j]`; `opvQ[j]` = las que se venden; `iniciarHistoria(m, j)`.
 - **Resultados.** `anotarResultados(m, j, beneficio, ventas, dividendo)` con totales del trimestre, **después** de pagar; `repartirPorAcciones(m, cuentaEmpresa(m, j), j, total, CONCEPTO.DIVIDENDO)` paga sin perder un céntimo.
 - **Split.** Cambiar `pos` y `emitidas` (pagando los picos) y `ajustarPorSplit(m, j, factor)`. Con `empresas.splits`, `quiebras`, `opv`, `ampliaciones` y `recompras` en `false` el módulo no toca nada y se puede hacer a mano (pruebas). **Quiebra:** caja a cero y `bajaEmpresa(m, j)`.
+- **Bipartición y ruina de verdad:** `bipartir(m, i)` (`evolucion/nacimientos.js`) y `arruinar(m, i, causa)` (`evolucion/poblacion.js`): las acciones del arruinado se las queda el creador pagándolas al cierre, sin pasar por la subasta; el suceso `ruina` lleva `acciones: 0` porque todo sale como efectivo (`CONCEPTO.RUINA`).
 - **Nace un inversor.** `i = altaInversor(m, estr, casillaPadre)`; copiar o partir saldo, posiciones, `coste`, `maxCompra`, genes y memoria. Si cambia de estrategia: `sembrarGenes(m, i, azar, false)` y `nacerInversor(m, i)` (de `contexto.js`). **Muere:** saldo y posiciones a cero y `bajaInversor(m, i)`.
 - **Genes.** El gen `k` está en `m.genes[i*GEN_N + k]`; `genesDe(m, e)[k]` lo describe; `unidadGen`/`valorGen` pasan a [0, 1] y vuelven. `m.estr[i]` es un índice en `m.plantel` (etiquetas: `mono`, `mono#2`…), no en `INDICE.js`.
 - **Parámetro.** `{ clave: 'banco.x', nombre, ayuda, defecto, min, max, cambio: 'nada' }` (`'reiniciar'` si solo se lee al crear el mundo). Interruptor: `defecto: true`.
