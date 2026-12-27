@@ -11,7 +11,7 @@
   "id": "02-liga-de-monos",
   "titulo": "E2. La liga de monos",
   "pregunta": "Si las 25 estrategias fueran la misma (el mono, que compra al azar) con 25 nombres distintos, ¿cuánto ganaría la mejor por pura suerte? ¿Y cuánto se separan dos mitades idénticas de una misma estrategia dentro de la mezcla normal?",
-  "resultados": false
+  "resultados": true
  },
  {
   "carpeta": "03-que-estrategia-es-mejor",
