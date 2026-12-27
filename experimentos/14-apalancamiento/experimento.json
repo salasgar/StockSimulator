@@ -1,0 +1,243 @@
+{
+ "id": "14-apalancamiento",
+ "titulo": "E14. ¿Compensa endeudarse para invertir? ¿Y provoca crashes?",
+ "pregunta": "La misma estrategia de inversión, con dinero prestado y sin él: ¿gana más después de pagar los intereses, y cuántos se arruinan? ¿La selección natural favorece a quien se endeuda? Y cuando se endeuda mucha gente, ¿hay más crashes, o son más hondos?",
+ "hipotesis": "Escrita antes de lanzar, pero después de probar el programa con dos bolsas (semillas 1491 y 1492, que no se usan para nada más), solo con «todos, hasta 5 veces» y con mucho crédito. En ellas, endeudarse perdía dinero y arruinaba al doble de gente, y las caídas llegaban al 90 %. Se espera por tanto que con 5 y 10 veces no compense, que la selección natural baje el rasgo y que haya más crashes y más hondos. Con 2 veces no se sabe. Con el poco crédito de fábrica no se espera notar nada.",
+ "control": "Hay dos cosas que no hay que confundir: que se endeude más GENTE y que haya más CRÉDITO. Por eso los topes del banco están subidos igual en todos los brazos (crédito hasta el 50 % de la bolsa y 10 veces su capital, en vez del 3 % y 1 vez), y hay uno con esos topes y la regla de fábrica, en que solo se endeuda la estrategia Apalancado (S2, S5, S10). F y FT son lo mismo con los topes de fábrica. Para saber si endeudarse compensa se compara dentro de cada bolsa: el rasgo se reparte al azar, así que en cada estrategia hay gente idéntica con deuda y sin ella. Y para saber cuánto hace la suerte, cada inversor lleva además 200 genes testigo que se heredan y mutan igual que el rasgo, pero no sirven para nada.",
+ "criterio": [
+  "COMPENSA: lo que gana al año, ya pagados los intereses y las comisiones y contando el dinero de los que se arruinan, el grupo que quiere deuda menos lo que gana el que no, con la misma mezcla de estrategias (T2, T5 y T10, cada una por separado). Compensa si el intervalo del 95 % está entero por encima de 0; no compensa si está entero por debajo; si contiene el 0, no se sabe. Quien se arruina pierde lo que tenía, no más: lo que deje a deber lo paga el banco.",
+  "ARRUINADOS: de los que había al acabar el rodaje, qué parte se ha arruinado 25 años después, con deuda y sin ella, en la misma estrategia. La medida secundaria es qué parte de los que se endeudan acaba por delante de uno igual sin deuda.",
+  "SELECCIÓN NATURAL: cuánto cambia en 25 años la media del rasgo menos lo que cambian los 200 testigos, contando personas y contando dinero. La favorece si el intervalo está entero por encima de 0, y la castiga si está entero por debajo.",
+  "CRASHES (medida principal del experimento): caídas de un 20 % o más en dos meses, por siglo. La comparación principal es la media de T2, T5 y T10 menos N, semilla a semilla. HAY MÁS si el intervalo está entero por encima de 0 y la diferencia llega al 20 % de los de N; ALGUNO MÁS si no llega; MENOS si está entero por debajo; NO SE NOTA si contiene el 0 y es más estrecho que ±20 %; si no, NO SE SABE. MÁS HONDOS: lo mismo con la mayor caída del índice en los 25 años.",
+  "GENTE O CRÉDITO: T − S (más gente, con los mismos topes) y S − N (solo Apalancado). VENTAS FORZOSAS: T5 y T10 menos lo mismo sin que el banco pueda obligar a vender (carpeta sin-ventas/).",
+  "DINERO BARATO: lo mismo con los tipos 2 puntos por debajo y 2 por encima, siempre. Depende si la diferencia entre los dos tiene un intervalo que no contiene el 0.",
+  "EL BANCO: cuántas veces se queda sin capital y lo tiene que rescatar el Estado, y cuánto pierde con los arruinados.",
+  "No se añaden semillas después de mirar. La unidad es siempre la bolsa entera, no el inversor."
+ ],
+ "recortes": "Se queda en 16 semillas para lo principal, 12 para la versión sin prima exterior y 8 para los tipos y los derivados, porque cada simulación tarda más de un minuto. No se ha quitado ningún control.",
+ "version": 1,
+ "brazos": [
+  {
+   "id": "N",
+   "nombre": "Nadie puede endeudarse para invertir",
+   "cambios": {
+    "banco.margen": false,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "S2",
+   "nombre": "Solo la estrategia Apalancado, hasta 2 veces",
+   "cambios": {
+    "banco.margen": true,
+    "banco.apalancamiento": 2,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "S5",
+   "nombre": "Solo la estrategia Apalancado, hasta 5 veces",
+   "cambios": {
+    "banco.margen": true,
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "S10",
+   "nombre": "Solo la estrategia Apalancado, hasta 10 veces",
+   "cambios": {
+    "banco.margen": true,
+    "banco.apalancamiento": 10,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "T2",
+   "nombre": "Todos, hasta 2 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 2,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "T5",
+   "nombre": "Todos, hasta 5 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "T10",
+   "nombre": "Todos, hasta 10 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 10,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "sp.N",
+   "nombre": "Sin prima exterior: nadie",
+   "cambios": {
+    "banco.margen": false,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "economia.prima": 0
+   },
+   "semillas": "1401-1412"
+  },
+  {
+   "id": "sp.S5",
+   "nombre": "Sin prima exterior: solo Apalancado, hasta 5 veces",
+   "cambios": {
+    "banco.margen": true,
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "economia.prima": 0
+   },
+   "semillas": "1401-1412"
+  },
+  {
+   "id": "sp.T2",
+   "nombre": "Sin prima exterior: todos, hasta 2 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 2,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "economia.prima": 0
+   },
+   "semillas": "1401-1412"
+  },
+  {
+   "id": "sp.T5",
+   "nombre": "Sin prima exterior: todos, hasta 5 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "economia.prima": 0
+   },
+   "semillas": "1401-1412"
+  },
+  {
+   "id": "sp.T10",
+   "nombre": "Sin prima exterior: todos, hasta 10 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 10,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "economia.prima": 0
+   },
+   "semillas": "1401-1412"
+  },
+  {
+   "id": "F",
+   "nombre": "Reglas de fábrica: solo Apalancado, 2 veces y poco crédito",
+   "cambios": {},
+   "semillas": "1401-1412"
+  },
+  {
+   "id": "FT",
+   "nombre": "Todos, 2 veces, con el poco crédito de fábrica",
+   "cambios": {
+    "banco.margen": "todos"
+   },
+   "semillas": "1401-1412"
+  },
+  {
+   "id": "N.barato",
+   "nombre": "Dinero barato (2 puntos menos): nadie",
+   "cambios": {
+    "banco.margen": false,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "central.sesgo": -0.02
+   },
+   "semillas": "1401-1408"
+  },
+  {
+   "id": "T5.barato",
+   "nombre": "Dinero barato (2 puntos menos): todos, hasta 5 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "central.sesgo": -0.02
+   },
+   "semillas": "1401-1408"
+  },
+  {
+   "id": "N.caro",
+   "nombre": "Dinero caro (2 puntos más): nadie",
+   "cambios": {
+    "banco.margen": false,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "central.sesgo": 0.02
+   },
+   "semillas": "1401-1408"
+  },
+  {
+   "id": "T5.caro",
+   "nombre": "Dinero caro (2 puntos más): todos, hasta 5 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "central.sesgo": 0.02
+   },
+   "semillas": "1401-1408"
+  },
+  {
+   "id": "D.S5",
+   "nombre": "Con opciones y futuros: solo Apalancado, hasta 5 veces",
+   "cambios": {
+    "banco.margen": true,
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "derivados.activo": true
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1},
+   "semillas": "1401-1408"
+  },
+  {
+   "id": "D.T5",
+   "nombre": "Con opciones y futuros: todos, hasta 5 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "derivados.activo": true
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"arbitraje":1,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1},
+   "semillas": "1401-1408"
+  }
+ ],
+ "semillas": "1401-1416",
+ "anios": 25,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}

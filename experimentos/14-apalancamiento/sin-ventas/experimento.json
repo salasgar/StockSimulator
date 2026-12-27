@@ -1,0 +1,38 @@
+{
+ "id": "14-apalancamiento-sin-ventas",
+ "titulo": "E14, brazos sin ventas forzosas",
+ "pregunta": "Los brazos T5 y T10 del experimento 14 con el mismo crédito, pero sin que el banco pueda obligar a vender. Corren en una copia del motor: ver ../sin-ventas.mjs. La ficha es la de ../experimento.json.",
+ "version": 1,
+ "brazos": [
+  {
+   "id": "T5.sv",
+   "nombre": "Todos, hasta 5 veces, y el banco no obliga a vender",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "banco.mantenimiento": 0
+   }
+  },
+  {
+   "id": "T10.sv",
+   "nombre": "Todos, hasta 10 veces, y el banco no obliga a vender",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 10,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "banco.mantenimiento": 0
+   }
+  }
+ ],
+ "semillas": "1401-1412",
+ "anios": 25,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}

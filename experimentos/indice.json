@@ -40,5 +40,12 @@
   "titulo": "E13. ¿Los derivados dan estabilidad o provocan crashes?",
   "pregunta": "Si en la bolsa simulada se abre un mercado de opciones y futuros, ¿hay más crashes o menos? Quien vende los contratos (la mesa) se cubre comprando y vendiendo acciones en la misma bolsa que los demás: ¿eso la frena o la empuja?",
   "resultados": true
+ },
+ {
+  "carpeta": "14-apalancamiento",
+  "id": "14-apalancamiento",
+  "titulo": "E14. ¿Compensa endeudarse para invertir? ¿Y provoca crashes?",
+  "pregunta": "La misma estrategia de inversión, con dinero prestado y sin él: ¿gana más después de pagar los intereses, y cuántos se arruinan? ¿La selección natural favorece a quien se endeuda? Y cuando se endeuda mucha gente, ¿hay más crashes, o son más hondos?",
+  "resultados": false
  }
 ]

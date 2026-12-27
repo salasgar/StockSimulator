@@ -1,0 +1,62 @@
+// El lote del experimento 14 (calcado del 13): como laboratorio/lote.mjs, pero con el obrero de esta carpeta. Reanudable: se repite la misma orden.
+//   node experimentos/14-apalancamiento/lote.mjs [--experimento 14] [--semillas 1401-1405] [--anios 25] [--procesos 2] [--brazos texto] [--salidas carpeta]
+// --brazos: solo los brazos cuyo id contiene ese texto. Cuántos a la vez se puede cambiar sobre la marcha escribiendo un número en laboratorio/salidas/<carpeta>/procesos.
+import { fork } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SALIDAS, argumentos, buscarExperimento, cargarExperimento, congelarMotor, leerJson, libreria, otrasSimulaciones, semillas, trabajos } from '../../laboratorio/comun.mjs';
+import { cerrojo, vigilarProceso } from '../../laboratorio/lote.mjs';
+
+const OBRERO = join(dirname(fileURLToPath(import.meta.url)), 'obrero.mjs'), TOPE = 5;      // tope de simulaciones en todo el ordenador
+const hijos = new Map();
+/** Las semillas de un brazo: las del experimento o, si el brazo lleva las suyas, las que estén en las dos listas. */
+export const semillasDe = (def, b) => (b.semillas ? def.semillas.filter((s) => semillas(b.semillas).includes(s)) : def.semillas);
+/** El segundo argumento no se usa: es para que los demás lotes cuenten este proceso (laboratorio/comun.mjs, otrasSimulaciones). */
+function uno(trabajo, motorDir, destino) {
+  return new Promise((resolver) => {
+    const h = fork(OBRERO, ['laboratorio/obrero.mjs'], { execArgv: [], stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+    let r = null;
+    hijos.set(h.pid, h);
+    h.on('message', (x) => { r = x; });
+    h.on('exit', (codigo, senal) => { hijos.delete(h.pid); resolver(r || { ok: false, error: `el obrero ha muerto (${senal || codigo})` }); });
+    h.send({ trabajo, motorDir, destino });
+  });
+}
+
+async function principal() {
+  const op = argumentos(process.argv.slice(2), ['experimento', 'semillas', 'anios', 'procesos', 'brazos', 'salidas']);
+  const ruta = buscarExperimento(op.experimento || '14'), def = cargarExperimento(ruta, op), salidas = op.salidas || SALIDAS, destino = join(salidas, def.carpeta);
+  const soltar = cerrojo(destino);
+  vigilarProceso(() => { for (const h of hijos.values()) h.kill(); soltar(); });
+  try {
+    const motor = congelarMotor(salidas), lib = await libreria(motor);
+    const todos = def.brazos.map((b) => trabajos({ ...def, semillas: semillasDe(def, b) }, b, motor, lib));          // comprueba todos los parámetros antes de empezar
+    const lista = todos.flat().filter((t) => !op.brazos || t.brazo.includes(op.brazos));
+    lista.sort((a, b) => def.semillas.indexOf(a.semilla) - def.semillas.indexOf(b.semilla));       // por semillas: cortado, quedan parejas completas
+    const cola = lista.filter((t) => { const x = leerJson(join(destino, t.archivo)); return !(x && x.huella === t.huella && x.extra); });
+    console.log(`${lista.length} simulaciones, ${cola.length} por hacer; motor ${motor.codigo}`);
+    const inicio = Date.now(), f = join(destino, 'procesos'), activos = new Set();
+    let hechos = 0, fallos = 0, k = 0;
+    while (k < cola.length || activos.size) {
+      const cuantos = existsSync(f) ? Number(readFileSync(f, 'utf8')) || 1 : Number(op.procesos ?? 2);
+      while (k < cola.length && fallos < 3 && activos.size < Math.min(TOPE, cuantos) && hijos.size + otrasSimulaciones(new Set(hijos.keys())) < TOPE) {
+        const t = cola[k++];
+        const p = uno(t, motor.dir, destino).then((x) => {
+          activos.delete(p);
+          if (!x.ok) { fallos++; console.log(`FALLO ${t.archivo}: ${x.error}`); return; }
+          hechos++;
+          console.log(`[${hechos}/${cola.length}] ${t.archivo} ${x.segundos.toFixed(1)} s · quedan ~${Math.ceil((Date.now() - inicio) / hechos * (cola.length - hechos) / 60000)} min`);
+        });
+        activos.add(p);
+      }
+      if (fallos >= 3 && !activos.size) break;
+      let reloj;
+      await Promise.race([...activos, new Promise((s) => { reloj = setTimeout(s, 3000); })]);
+      clearTimeout(reloj);
+    }
+    console.log(`hechas ${hechos}, fallos ${fallos}, pendientes ${cola.length - hechos - fallos}`);
+    process.exitCode = fallos ? 1 : 0;
+  } finally { soltar(); }
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) principal().catch((e) => { console.error(e.message); process.exitCode = 1; });
