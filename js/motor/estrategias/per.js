@@ -24,7 +24,7 @@ export function carteraConSalida(ctx, yo, salida, regla) {
   }
 }
 
-const per = (ctx, j) => ctx.dato(j, IND.PERV);
+const per = (ctx, j) => ctx.dato(j, IND.PER);
 const REGLA = {
   puntua: (ctx, yo, j) => -per(ctx, j),
   compra: (ctx, yo, j) => per(ctx, j) < yo.g[0],

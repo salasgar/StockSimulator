@@ -119,7 +119,7 @@ test('medias móviles: tiene las suyas que van al alza; la parte de las otras, e
 });
 
 test('PER: compra las baratas, aguanta hasta el PER de venta', () => {
-  const ctx = mercado({ PERV: [8, 25, 15, Infinity] });
+  const ctx = mercado({ PER: [8, 25, 15, Infinity] });
   // compra por debajo de 10, vende por encima de 20. Gamma (15) es suya: la guarda; Beta (25) y Delta (pérdidas) se venden
   const yo = inversor([10, 2], { 1: 10, 2: 10, 3: 10 });
   yo.mem[0] = 0b1110;
@@ -141,7 +141,7 @@ test('esperar la caída: compra lo desplomado y vende al ganar su objetivo', () 
 
 test('valor intrínseco: fórmula de Graham, compra con margen y vende al superarla', () => {
   // BPA = BPA10 = 100, g5 = 0, Y = 3 + 1,4 = 4,4 → vale 100 · 8,5 · 4,4 / 4,4 = 850 céntimos
-  const ctx = mercado({ BPAV: [100, 100, 100, -10], BPA10: [100, 100, 100, -10], G5: [0, 0, 0, 0] }, { precio: [600, 800, 900, 500, 1000, 1000] });
+  const ctx = mercado({ BPA: [100, 100, 100, -10], BPA10: [100, 100, 100, -10], G5: [0, 0, 0, 0] }, { precio: [600, 800, 900, 500, 1000, 1000] });
   const yo = inversor([0.2, 5, 1.4], { 1: 10, 2: 10, 3: 10 });
   yo.mem[0] = 0b1110;
   // Alfa a 600 < 0,8 · 850: compra. Beta a 800: la guarda. Gamma a 900 y Delta (pérdidas): vende
@@ -150,7 +150,7 @@ test('valor intrínseco: fórmula de Graham, compra con margen y vende al supera
 
 test('growth: las que más crecen a precio razonable; vende las que dejan de crecer', () => {
   // PEG = PER / (100 · g5): Alfa 20/20 = 1; Beta 90/30 = 3 (cara); Gamma 10/10 = 1; Delta crece un 1 %
-  const ctx = mercado({ PERV: [20, 90, 10, 10], G5: [0.2, 0.3, 0.1, 0.01] });
+  const ctx = mercado({ PER: [20, 90, 10, 10], G5: [0.2, 0.3, 0.1, 0.01] });
   const yo = inversor([2, 0.05], { 3: 10 });
   yo.mem[0] = 0b1000;
   quiere(decide('growth', ctx, yo), [0.5, 0, 0.5, 0, 0, 0]);

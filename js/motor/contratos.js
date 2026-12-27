@@ -49,7 +49,6 @@ export const IND = enumerar([
   'VOLUMEN63', 'VOLREL',    // acciones al día de media en 63 sesiones; volumen de ayer / esa media
   'DIAS_COTIZA',      // sesiones con precio (tope 1300)
   'PUBLICA_HOY',      // 1 si ha publicado resultados hoy
-  'BPAV', 'PERV',     // beneficio por acción con el que valora quien valora (el esperado; con `atencion.previstos` apagado, el publicado) y precio / BPAV
 ]);
 export const IND_N = Object.keys(IND).length;
 /** Sesiones que guarda el histórico de cierres y trimestres que guarda el de resultados. */

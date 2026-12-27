@@ -4,9 +4,7 @@ import { pot, acotar } from './mates.js';
 import { HV, HR, ventana, anotarCierres, inventarHistoria } from './historia.js';
 
 export { ventana };
-export const PARAMETROS = [
-  { clave: 'atencion.previstos', nombre: 'Valorar con beneficios previstos', ayuda: 'Quien compara el precio con lo que gana la empresa usa el beneficio que se espera, con las noticias ya sabidas. Apagado: solo el de los cuatro últimos trimestres publicados', defecto: true, cambio: 'nada' },
-];
+export const PARAMETROS = [];
 
 /** Se llama con las empresas y los inversores ya creados: inventa la historia y calcula los primeros indicadores. */
 export function crearIndicadores(m) {
@@ -90,8 +88,6 @@ function deResultados(m, j, b) {
   ind[b + IND.PER] = cociente(p, bpa);
   ind[b + IND.DIV] = dpa / p;
   ind[b + IND.BPAE] = fund[f + FUND.BENEF_ESP] / n;
-  ind[b + IND.BPAV] = m.p['atencion.previstos'] ? ind[b + IND.BPAE] : bpa;
-  ind[b + IND.PERV] = cociente(p, ind[b + IND.BPAV]);
   const vc = fund[f + FUND.VC];
   ind[b + IND.PVC] = cociente(p * n, vc);
   ind[b + IND.ROE] = vc > 0 ? bpa * n / vc : NaN;
@@ -116,7 +112,7 @@ function deResultados(m, j, b) {
 /** Los fondos llevan los datos de su cartera: el PER del fondo índice es el PER del mercado. */
 function deFondos(m, cap) {
   const { M, ind, viva } = m, b1 = M * IND_N, b2 = b1 + IND_N;
-  for (const [per, x] of [[IND.PER, IND.BPA], [IND.PERV, IND.BPAV], [IND.PER10, IND.BPA10], [IND.DIV, IND.DPA], [IND.PVC, -1]]) {
+  for (const [per, x] of [[IND.PER, IND.BPA], [IND.PER10, IND.BPA10], [IND.DIV, IND.DPA], [IND.PVC, -1]]) {
     let g = 0, e = 0, n = 0;                               // sumas de (dato / precio): por capitalización y a partes iguales
     for (let j = 0; j < M; j++) {
       if (!viva[j]) continue;
