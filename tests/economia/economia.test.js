@@ -1,6 +1,7 @@
 // Economía y empresas en simulaciones largas, con una bolsa de mentira que siempre cotiza a PER 16 (ver pasos.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { crearMundo, avanzarDia, cuadre, aplicarParametros, clonar, huella } from '../../js/motor/motor.js';
 import { FUND, FUND_N } from '../../js/motor/contratos.js';
 import { mundo, dia, correr, medir, vivas, sumar, F } from './pasos.js';
@@ -41,6 +42,13 @@ test('los valores de referencia solo miden: cambiarlos no mueve ni un céntimo n
   for (let d = 0; d < 260; d++) { avanzarDia(a); avanzarDia(b); }
   assert.notDeepEqual(a.econ.Vr, b.econ.Vr);
   for (const c of ['saldo', 'pos', 'precio', 'emitidas', 'genes', 'memoria', 'proxima']) assert.deepEqual(a[c], b[c], c);
+});
+
+test('ni las estrategias ni ctx nombran los valores de referencia', () => {
+  const raiz = new URL('../../js/motor/', import.meta.url), ficheros = readdirSync(new URL('estrategias/', raiz)).filter((f) => f.endsWith('.js')).map((f) => `estrategias/${f}`);
+  for (const f of [...ficheros, 'contexto.js', 'indicadores.js', 'mercado/decisiones.js', 'mercado/exposicion.js']) {
+    assert.ok(!/\bV[rn]\b|\.econ\b|\becon\s*[,}]/.test(readFileSync(new URL(f, raiz), 'utf8')), f);
+  }
 });
 
 test('sin choques la economía se queda en su sitio y los precios suben un 2 % al año', () => {

@@ -29,6 +29,7 @@ cuadre(m)                                                      // { ok, dinero, 
 | `m.macro.{L, Wmedio}` (céntimos por inversor) | `evolucion/poblacion`, a fin de mes | banca, ejecución |
 | `m.fund`, `m.emitidas`, `m.viva`…, `m.econ.divHoy` | `economia/*` | indicadores, cierre, registro |
 | `m.econ.{recompraQ, ampliacionQ, ampliacionLim, opvQ, opvLim}` | `economia/*` (el banco, su ampliación) los pone | `mercado/institucional` los convierte en órdenes; `liquidacion` descuenta lo ejecutado |
+| `m.econ.opvQ[j]` = todo lo que `CTA.REAL` tenga de la empresa j, cada día; `opvLim[j]` > 0 solo mientras dura la salida a bolsa | `economia/sucesos` (con `empresas.opv` encendido) | quien deje acciones en `CTA.REAL` (ruinas) no tiene que venderlas: salen a mercado solas |
 | `m.banca.beneficio` | `banca/banco` suma cada día | `economia/empresas`: al publicar el banco, lo usa como beneficio y lo pone a 0 |
 | `m.banca.perdidas` | quien deje una deuda sin pagar (`+=`) | banca, registro |
 | `m.banca.qeCompra` (céntimos de hoy) | `banca/central` | `mercado/institucional` |
@@ -50,7 +51,7 @@ cuadre(m)                                                      // { ok, dinero, 
   el signo de `cant`. Si `t = K+N+j`, la empresa opera con sus acciones: vender es **emitir** y comprar, **amortizar** (cambia `emitidas`, no `pos`). En los fondos (`a ≥ M`) es una suscripción o un reembolso, al liquidativo del cierre.
 - **OPV.** `j = altaEmpresa(m, sector, nombre, simbolo)` → precio, `emitidas`, `fund`; todas las acciones a `pos[CTA.REAL*A + j]`; `opvQ[j]` = las que se venden; `iniciarHistoria(m, j)`.
 - **Resultados.** `anotarResultados(m, j, beneficio, ventas, dividendo)` con totales del trimestre, **después** de pagar; `repartirPorAcciones(m, cuentaEmpresa(m, j), j, total, CONCEPTO.DIVIDENDO)` paga sin perder un céntimo.
-- **Split.** Cambiar `pos` y `emitidas` (pagando los picos) y `ajustarPorSplit(m, j, factor)`. **Quiebra:** caja a cero y `bajaEmpresa(m, j)`.
+- **Split.** Cambiar `pos` y `emitidas` (pagando los picos) y `ajustarPorSplit(m, j, factor)`. Con `empresas.splits`, `quiebras`, `opv`, `ampliaciones` y `recompras` en `false` el módulo no toca nada y se puede hacer a mano (pruebas). **Quiebra:** caja a cero y `bajaEmpresa(m, j)`.
 - **Nace un inversor.** `i = altaInversor(m, estr, casillaPadre)`; copiar o partir saldo, posiciones, `coste`, `maxCompra`, genes y memoria. Si cambia de estrategia: `sembrarGenes(m, i, azar, false)` y `nacerInversor(m, i)` (de `contexto.js`). **Muere:** saldo y posiciones a cero y `bajaInversor(m, i)`.
 - **Genes.** El gen `k` está en `m.genes[i*GEN_N + k]`; `genesDe(m, e)[k]` lo describe; `unidadGen`/`valorGen` pasan a [0, 1] y vuelven. `m.estr[i]` es un índice en `m.plantel` (etiquetas: `mono`, `mono#2`…), no en `INDICE.js`.
 - **Parámetro.** `{ clave: 'banco.x', nombre, ayuda, defecto, min, max, cambio: 'nada' }` (`'reiniciar'` si solo se lee al crear el mundo). Interruptor: `defecto: true`.
