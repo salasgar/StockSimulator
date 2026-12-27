@@ -1,0 +1,85 @@
+/* Disposición de la página: cabecera fija, navegación, contenido y pie. Escritorio y, por debajo de 700 px, móvil. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+.cabecera {
+  position: sticky; top: 0; z-index: 20; background: var(--superficie); border-bottom: 1px solid var(--borde);
+  padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 6px;
+}
+.cab-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.cab-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-right: auto; min-width: 0; }
+.cab-titulo h1 { font-size: 1.05rem; margin: 0; }
+.cab-experimento { color: var(--tinta-2); font-size: 13px; }
+.cab-acciones { display: flex; gap: 6px; }
+.cab-datos { gap: 4px 24px; }
+.dato { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.dato-nombre { font-size: 12px; color: var(--tinta-apagada); }
+.dato-valor { font-weight: 650; }
+.mandos { gap: 6px; }
+.mandos-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-left: 12px; }
+.mando { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--tinta-2); }
+.mando-marcha { min-width: 52px; }
+.cab-real { min-width: 76px; font-size: 12px; color: var(--tinta-apagada); }
+.cab-progreso { display: block; width: 100%; height: 4px; border: 0; background: var(--superficie-2); position: absolute; left: 0; bottom: -1px; appearance: none; -webkit-appearance: none; }
+.cab-progreso::-webkit-progress-bar { background: var(--superficie-2); }
+.cab-progreso::-webkit-progress-value { background: var(--acento); }
+.cab-progreso::-moz-progress-bar { background: var(--acento); }
+
+.navegacion { display: flex; gap: 2px; padding: 0 16px; border-bottom: 1px solid var(--borde); background: var(--superficie); overflow-x: auto; }
+.nav-boton {
+  display: flex; align-items: center; gap: 6px; background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer;
+  padding: 8px 10px 6px; min-height: 40px; color: var(--tinta-2); white-space: nowrap;
+}
+.nav-boton svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-boton[aria-current="page"], .nav-boton.activo { color: var(--tinta); border-bottom-color: var(--acento); font-weight: 650; }
+/* En pantalla ancha caben todas las pestañas: «Más» es cosa del móvil. */
+.nav-resto { display: contents; }
+.nav-boton.nav-mas { display: none; }
+
+.principal { flex: 1; width: 100%; max-width: 1500px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.principal > * { min-width: 0; }
+.principal:focus { outline: none; }
+.pie { padding: 12px 16px 16px; font-size: 12px; color: var(--tinta-apagada); text-align: center; }
+/* Dos columnas desde 1.100 px (para las vistas). */
+.rejilla-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 1100px) { .rejilla-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rejilla-2 > .ancha { grid-column: 1 / -1; } }
+
+.saltar { position: absolute; left: -999px; top: 4px; z-index: 50; background: var(--superficie); padding: 6px 10px; }
+.saltar:focus { left: 8px; }
+.boton.solo-movil { display: none; }
+.cab-titulo h1::first-letter { text-transform: uppercase; }
+
+@media (max-width: 700px) {
+  body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .cabecera { padding: 6px 10px; gap: 4px; }
+  .cab-titulo h1 { font-size: .95rem; }
+  .cab-titulo .cab-experimento { display: none; }
+  .cab-titulo .boton { min-height: 30px; }
+  .cab-acciones { gap: 4px; }
+  .cab-acciones .boton { padding: 0 8px; }
+  .cab-datos { gap: 0 14px; font-size: 13px; }
+  .cab-datos .dato:first-child { width: 100%; }
+  .cab-datos .dato-nombre { font-size: 11px; }
+  .cab-datos .dato:first-child .dato-nombre { display: none; }
+  .mandos > .boton { flex: 1; }
+  .solo-ancho { display: none; }
+  .boton.solo-movil { display: inline-flex; }
+  .mandos-extra { display: none; margin: 0; width: 100%; max-height: 40vh; overflow: auto; }
+  .mandos-extra.abierto { display: flex; flex-direction: column; align-items: stretch; }
+  .mandos-extra .mando { flex-wrap: wrap; }
+  .mandos-extra .mando > span:first-child { width: 84px; }
+  .navegacion {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; border-top: 1px solid var(--borde); border-bottom: 0;
+    padding: 0 4px env(safe-area-inset-bottom); overflow: visible; justify-content: space-around;
+  }
+  .nav-boton { flex: 1; flex-direction: column; gap: 2px; min-width: 0; min-height: 56px; padding: 6px 2px; font-size: 11px; border-bottom: 0; border-top: 3px solid transparent; }
+  .nav-boton.nav-mas { display: flex; }
+  .nav-resto { display: none; }
+  .nav-boton span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .nav-boton svg { width: 22px; height: 22px; }
+  .nav-boton[aria-current="page"], .nav-boton.activo { border-top-color: var(--acento); }
+  .nav-resto.abierto { display: flex; position: absolute; bottom: 100%; right: 4px; flex-direction: column; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); min-width: 170px; }
+  .nav-resto .nav-boton { flex-direction: row; font-size: 14px; min-height: 44px; padding: 8px 14px; gap: 10px; }
+  .principal { padding: 10px 8px; gap: 10px; }
+}
+@media (max-width: 400px) { .nav-boton { font-size: 10px; padding-left: 0; padding-right: 0; } }
+/* Pantallas bajas (móvil apaisado): la cabecera no se queda fija, que se comería la vista. */
+@media (max-height: 500px) { .cabecera { position: relative; } }

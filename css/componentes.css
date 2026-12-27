@@ -1,0 +1,77 @@
+/* Piezas comunes: botones, campos, tarjetas, tablas, diálogos y avisos. Las vistas las usan tal cual (ver js/ui/LEEME.md). */
+[hidden] { display: none !important; }
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 12px; cursor: pointer;
+  background: var(--superficie-2); border: 1px solid var(--borde); border-radius: 6px; white-space: nowrap; font-size: 14px;
+}
+.boton:hover { border-color: var(--tinta-apagada); }
+.boton:disabled { opacity: .5; cursor: default; }
+.boton-primario { background: var(--acento-tinta); border-color: var(--acento-tinta); color: var(--superficie); font-weight: 650; }
+.boton-suave { background: transparent; }
+.enlace { background: none; border: 0; padding: 0; color: var(--acento-tinta); text-decoration: underline; cursor: pointer; font-size: 12px; }
+.enlace:disabled { color: var(--tinta-apagada); text-decoration: none; cursor: default; }
+.campo { min-height: 34px; padding: 4px 8px; background: var(--superficie); border: 1px solid var(--borde); border-radius: 6px; font-size: 14px; max-width: 100%; }
+.campo-corto { width: 5.5em; }
+.fila-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.segmentado { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--borde); border-radius: 6px; overflow: hidden; }
+.segmentado button { min-height: 32px; padding: 0 10px; background: var(--superficie); border: 0; cursor: pointer; font-size: 13px; color: var(--tinta-2); }
+.segmentado button[aria-pressed="true"] { background: var(--tinta); color: var(--superficie); }
+
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px; min-width: 0; }
+.tarjeta > :last-child { margin-bottom: 0; }
+.explica { color: var(--tinta-2); font-size: 13px; max-width: 75ch; }
+.cifras { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 0; }
+.cifras > div { background: var(--superficie-2); border-radius: 6px; padding: 6px 8px; }
+.cifras dt { font-size: 12px; color: var(--tinta-2); }
+.cifras dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.desplazable { overflow: auto; max-width: 100%; }
+.tabla { width: 100%; font-size: 13px; }
+.tabla th, .tabla td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+.tabla th:first-child, .tabla td:first-child { text-align: left; }
+.tabla thead th { position: sticky; top: 0; background: var(--superficie); color: var(--tinta-2); }
+.etiqueta { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 99px; border: 1px solid var(--borde); color: var(--tinta-2); white-space: nowrap; }
+.etiqueta-aviso { border-color: var(--serio); color: var(--tinta); }
+.punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+
+.banda { width: min(1468px, calc(100% - 32px)); margin: 12px auto 0; padding: 10px 14px; background: var(--superficie); border: 1px solid var(--borde); border-left: 4px solid var(--acento); border-radius: var(--radio); }
+.banda p { margin-bottom: 8px; max-width: 80ch; }
+.banda-aviso { border-left-color: var(--serio); }
+
+.avisos { position: fixed; right: 12px; bottom: 12px; z-index: 40; display: flex; flex-direction: column; gap: 6px; max-width: min(380px, calc(100% - 24px)); pointer-events: none; }
+.aviso-flotante { background: var(--tinta); color: var(--superficie); border-radius: 8px; padding: 8px 12px; font-size: 13px; box-shadow: var(--sombra); }
+@media (max-width: 700px) { .avisos { bottom: calc(66px + env(safe-area-inset-bottom)); } .banda { width: calc(100% - 16px); margin-top: 8px; font-size: 14px; } }
+
+.dialogo {
+  border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); color: var(--tinta); padding: 0 16px 16px;
+  width: min(560px, calc(100% - 24px)); max-height: 90vh; overflow: auto;
+}
+.dialogo::backdrop { background: rgba(0, 0, 0, .45); }
+.dialogo-cabeza { position: sticky; top: 0; z-index: 2; background: var(--superficie); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0 8px; }
+.dialogo-cabeza h2 { margin: 0; }
+.archivos h3 { margin-top: 14px; }
+.archivos .fila-botones { margin-bottom: 8px; }
+.archivos .boton { white-space: normal; }
+
+/* Panel de reglas: lateral en escritorio y hoja inferior en el móvil. */
+.panel[open] { display: flex; flex-direction: column; margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(420px, 100%); border-radius: 0; padding: 0 14px; overflow: hidden; }
+.panel-arriba { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
+.panel-arriba .campo { flex: 1; min-width: 150px; }
+.panel-lista { flex: 1; overflow: auto; min-height: 0; }
+.panel-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid var(--borde); font-size: 12px; color: var(--tinta-2); }
+.panel-grupo { border-top: 1px solid var(--borde); }
+.panel-grupo > summary { cursor: pointer; font-weight: 650; padding: 9px 0; }
+.panel-campo { padding: 6px 0 10px; }
+.panel-rotulo { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.panel-ayuda { font-size: 12px; color: var(--tinta-2); margin: 2px 0 6px; }
+.panel-numero { display: flex; align-items: center; gap: 8px; }
+.panel-numero input[type="range"] { flex: 1; min-width: 0; }
+.panel-unidad { min-width: 1.4em; font-size: 12px; color: var(--tinta-2); }
+.panel-defecto { display: block; margin-top: 3px; }
+.panel-peso { display: grid; grid-template-columns: minmax(0, 1fr) 110px 2em; align-items: center; gap: 8px; min-height: 30px; font-size: 13px; }
+.panel-peso input { width: 100%; }
+.panel-botones { display: flex; gap: 8px; margin-bottom: 6px; }
+@media (max-width: 700px) {
+  .panel[open] { margin: auto 0 0; width: 100%; max-width: 100%; height: 85vh; max-height: 85vh; border-radius: 14px 14px 0 0; }
+  .boton, .campo, .segmentado button { min-height: 44px; }
+  .cab-acciones .boton { min-height: 36px; }
+}
