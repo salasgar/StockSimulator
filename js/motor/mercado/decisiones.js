@@ -2,7 +2,7 @@
 import { USO, GEN, GEN_N, IND, IND_N, FUND, FUND_N, K, DIAS_ANIO } from '../contratos.js';
 import { azarInversor } from '../azar.js';
 import { ln, exp, acotar } from '../mates.js';
-import { estrategiaDe } from '../mundo.js';
+import { estrategiaDe, recogerPedidos } from '../mundo.js';
 import { prepararEstrategias, cargarYo, crearSalida, limpiarSalida } from '../contexto.js';
 import { prepararExposicion, ajustarExposicion } from './exposicion.js';
 import { crearEjecucion, abrirEjecucion, pesosAEncargos, enviarEncargos } from './ejecucion.js';
@@ -59,6 +59,7 @@ export function pasoDecisiones(m) {
     if (!(yo.patrimonio > 0)) continue;
     limpiarSalida(salida).moda = 0;
     est.decidir(ctx, yo, salida);
+    if (m.deriv && est.derivados) recogerPedidos(m, i, salida);
     if (est.matizable) ajustarExposicion(m, i, yo, salida);
     if (solo >= 0) opinar(m, i, yo, salida, solo);
     pesosAEncargos(m, i, yo, salida, solo);

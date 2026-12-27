@@ -9,7 +9,7 @@ import { crearEmpresas, medirEmpresas, ajustes } from './empresas.js';
 import { crearInversores, medirInversores } from './inversores.js';
 
 const FORMATO = 1;
-/** Canales del modo 'resumen' (laboratorio): lo que hace falta para el análisis, sin lo que solo se mira en la aplicación. */
+/** Canales del modo 'resumen' (laboratorio): lo que hace falta para el análisis, sin lo que solo se mira en la aplicación. Y 'derivados', si los hay. */
 export const RESUMEN = ['indices', 'empresas', 'estrategias', 'flujos', 'banca'];
 
 /**
@@ -17,7 +17,7 @@ export const RESUMEN = ['indices', 'empresas', 'estrategias', 'flujos', 'banca']
  * inversor). op.canales: lista de canales, si se quiere otra. Se puede crear en cualquier momento de la simulación: empieza en m.dia.
  */
 export function crearRegistro(m, op = {}) {
-  const modo = op.modo || 'completo', ids = op.canales || (modo === 'resumen' ? RESUMEN : CANALES.map((c) => c.id));
+  const modo = op.modo || 'completo', ids = op.canales || (modo === 'resumen' ? RESUMEN.concat('derivados') : CANALES.map((c) => c.id)).filter((id) => { const { hay } = CANALES.find((c) => c.id === id); return !hay || hay(m); });
   const d = { formato: FORMATO, modo, desde: m.dia, dias: 0, sucesos: [], empresas: crearEmpresas(m), inversores: crearInversores(m, modo === 'completo'),
     canales: {} };
   for (const id of ids) {
@@ -30,7 +30,7 @@ export function crearRegistro(m, op = {}) {
 /** Lo que en un suceso es dinero pasa a euros. El `valor` lo es siempre, menos en los movimientos de tipos y en los splits. */
 function enEuros(s) {
   const r = { ...s };
-  for (const c of ['valor', 'deuda', 'acciones', 'cartera', 'patrimonio']) if (typeof r[c] === 'number' && !(c === 'valor' && (s.tipo === SUCESO.TIPOS || s.tipo === SUCESO.SPLIT))) r[c] /= 100;
+  for (const c of ['valor', 'deuda', 'acciones', 'cartera', 'patrimonio', 'deudaCamara']) if (typeof r[c] === 'number' && !(c === 'valor' && (s.tipo === SUCESO.TIPOS || s.tipo === SUCESO.SPLIT))) r[c] /= 100;
   return r;
 }
 const finDeMes = (dia) => dia + DIAS_MES - 1 - dia % DIAS_MES;

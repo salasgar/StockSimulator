@@ -7,6 +7,7 @@
 import { IND, IND_N, GEN, GEN_N, FLUJO } from '../contratos.js';
 import { azar } from '../azar.js';
 import { tanh, acotar } from '../mates.js';
+import { nInversores } from '../mundo.js';
 
 export const PARAMETROS = [
   { clave: 'moda.F', nombre: 'Fuerza de la moda', ayuda: 'Cuánto se contagian los inversores unos a otros (0 = nada; 1 = calibrado; 2 = exagerado)', defecto: 1, min: 0, max: 3, cambio: 'nada' },
@@ -113,8 +114,9 @@ function tejer(m, i, r) {
 
 /** Otro inversor vivo al azar (casilla), o −1 si no aparece en 64 intentos. */
 function vecino(m, i, r) {
+  const n = nInversores(m);
   for (let k = 0; k < 64; k++) {
-    const c = r.entero(m.N);
+    const c = r.entero(n);
     if (c !== i && m.vivo[c]) return c;
   }
   return -1;

@@ -54,7 +54,7 @@ export function recordarHoy(m, h) {
   if (h.nacidos.length || h.muertos.length) { h.idAntes.set(m.idInv); h.estrAntes.set(m.estr); }
 }
 
-/** Importes ejecutados hoy por grupo y motivo. */
+/** Importes ejecutados hoy por grupo y motivo. Lo que hace la mesa de derivados para cubrirse va con la economía real, que es quien está detrás de ella. */
 function ordenes(m, h) {
   const { libro: l, precio } = m, E = m.plantel.length, fin = K + m.N;
   h.compras.fill(0); h.ventas.fill(0);
@@ -63,7 +63,7 @@ function ordenes(m, h) {
     const q = l.ejec[o];
     if (q === 0) continue;
     const t = l.t[o], x = l.motivo[o];
-    const g = t >= fin ? E + 1 : t >= K ? h.estrAntes[t - K] : t === CTA.FONDO_INDICE || t === CTA.FONDO_EQUI ? E : t === CTA.CENTRAL ? E + 2 : E + 3;
+    const g = t >= fin ? E + 1 : x === MOTIVO.COBERTURA ? E + 3 : t >= K ? h.estrAntes[t - K] : t === CTA.FONDO_INDICE || t === CTA.FONDO_EQUI ? E : t === CTA.CENTRAL ? E + 2 : E + 3;
     const importe = (q > 0 ? q : -q) * precio[l.a[o]];
     (q > 0 ? h.compras : h.ventas)[g * MOTIVO_N + x] += importe;
     if (q < 0 && (x === MOTIVO.MARGEN || x === MOTIVO.EMBARGO)) forzosas += importe;
@@ -84,6 +84,8 @@ function flujos(m, h) {
   for (const i of h.muertos) { s.muertes[h.estrAntes[i]]++; h.tocada[h.estrAntes[i]] = 1; }
   for (let e = 0; e < m.plantel.length; e++) s.flujo[e] += F[e * CONCEPTO_N + CONCEPTO.RUINA];
   for (const u of m.sucesos) if (u.tipo === SUCESO.RUINA && u.acciones > 0) s.flujo[h.estrAntes[u.casilla]] -= u.acciones;
+  // y la deuda con la cámara que se borra tampoco es una ganancia: con lo que le quedó, pagó parte, y el resto lo pusieron otros
+  for (const u of m.sucesos) if (u.tipo === SUCESO.RUINA && u.deudaCamara > 0) s.flujo[h.estrAntes[u.casilla]] += u.deudaCamara;
   for (const i of h.nacidos) {
     const e = m.estr[i], w = h.w[i], madre = casillaDe(h, m.padre[i]);
     s.nacimientos[e]++; h.tocada[e] = 1;

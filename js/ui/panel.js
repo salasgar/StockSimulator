@@ -1,5 +1,5 @@
 // Panel de reglas: se genera solo de PARAMETROS. Lo que vale en caliente se aplica al momento; lo demás espera a reiniciar.
-import { PARAMETROS, ESTRATEGIAS } from '../motor/motor.js';
+import { PARAMETROS, ESTRATEGIAS, composicionPorDefecto } from '../motor/motor.js';
 import { FAMILIAS } from '../motor/contratos.js';
 import { numero } from './formato.js';
 import { h, boton, seleccion, segmentado, dialogo } from './controles.js';
@@ -10,7 +10,7 @@ const NOTAS = { 'evolucion.rescate': 'En la aplicación viene encendido; los exp
 export const GRUPOS = {
   mundo: 'El mundo', apalancamiento: 'Apalancamiento', economia: 'La economía', empresas: 'Las empresas', valor: 'Valor de referencia', central: 'Banco central',
   banco: 'Banco y crédito', mercado: 'El mercado', creador: 'Creador de mercado', ejecucion: 'Órdenes', atencion: 'Atención',
-  exposicion: 'Cuánto se invierte en bolsa', fondos: 'Fondos', moda: 'La moda', evolucion: 'Selección natural', mutacion: 'Mutaciones',
+  exposicion: 'Cuánto se invierte en bolsa', fondos: 'Fondos', moda: 'La moda', derivados: 'Opciones y futuros', evolucion: 'Selección natural', mutacion: 'Mutaciones',
   contrafactual: '¿Y si…?',
 };
 /** Lo que se cuenta al abrir un grupo, antes y después de sus reglas. */
@@ -48,7 +48,8 @@ export function deDeslizador(q, u) {
  * alReiniciar(cambios, composicion) para lo demás.
  */
 export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = false, alCambiar, alReiniciar }) {
-  const vivos = { ...valores }, pendientes = {};
+  // lo que no está en vigor (los derivados.*, si la simulación nació sin ellos) se enseña con su valor de fábrica y espera a reiniciar
+  const vivos = { ...Object.fromEntries(PARAMETROS.map((q) => [q.clave, q.defecto])), ...valores }, pendientes = {}, espera = (q) => q.cambio === 'reiniciar' || !(q.clave in valores);
   let rodajeNuevo = verRodaje;
   let compo = composicion ? { ...composicion } : null, compoTocada = false, avanzados = false, texto = '';
 
@@ -60,9 +61,9 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
   };
 
   function poner(q, v) {
-    const actual = q.cambio === 'reiniciar' ? (q.clave in pendientes ? pendientes[q.clave] : vivos[q.clave]) : vivos[q.clave];
+    const actual = espera(q) ? (q.clave in pendientes ? pendientes[q.clave] : vivos[q.clave]) : vivos[q.clave];
     if (v === actual) return;
-    if (q.cambio === 'reiniciar') { if (v === vivos[q.clave]) delete pendientes[q.clave]; else pendientes[q.clave] = v; } else { vivos[q.clave] = v; alCambiar(q.clave, v); }
+    if (espera(q)) { if (v === vivos[q.clave]) delete pendientes[q.clave]; else pendientes[q.clave] = v; } else { vivos[q.clave] = v; alCambiar(q.clave, v); }
     pintarPie();
   }
 
@@ -75,7 +76,7 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
       control = segmentado(q.nombre, q.opciones, v, (x) => { poner(q, x); refrescar(); });
       control.id = id; control.classList.add('panel-opciones');
     } else if (typeof q.defecto === 'boolean' && !q.opciones) {
-      control = h('input', { type: 'checkbox', id, checked: !!v, onchange: (e) => { poner(q, e.target.checked); marca(e.target.checked); } });
+      control = h('input', { type: 'checkbox', id, checked: !!v, onchange: (e) => { poner(q, e.target.checked); marca(e.target.checked); if (q.clave === 'derivados.activo') refrescar(); } });
     } else if (q.opciones) {
       const ops = q.opciones.map((o) => (typeof o === 'object' ? o : { valor: o, nombre: o }));
       control = seleccion(q.nombre, ops, v, (x) => { const o = ops.find((y) => String(y.valor) === x); poner(q, o.valor); marca(o.valor); refrescar(); }, { id });
@@ -97,12 +98,12 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
     marca = (x) => { volver.disabled = x === q.defecto; };
     marca(v);
     return h('div', { class: 'panel-campo', 'data-clave': q.clave },
-      h('div', { class: 'panel-rotulo' }, h(q.aLaVista ? 'span' : 'label', q.aLaVista ? {} : { for: id }, q.nombre), q.cambio === 'reiniciar' ? h('span', { class: 'etiqueta' }, 'al reiniciar') : ''),
+      h('div', { class: 'panel-rotulo' }, h(q.aLaVista ? 'span' : 'label', q.aLaVista ? {} : { for: id }, q.nombre), espera(q) ? h('span', { class: 'etiqueta' }, 'al reiniciar') : ''),
       h('p', { class: 'panel-ayuda' }, [q.ayuda || '', NOTAS[q.clave]].filter(Boolean).join('. ')), control, volver);
   }
 
   function composicionPorFamilias() {
-    const pesos = () => compo ?? Object.fromEntries(ESTRATEGIAS.filter((e) => e.porDefecto !== false).map((e) => [e.id, 1]));
+    const pesos = () => compo ?? composicionPorDefecto(({ ...vivos, ...pendientes })['derivados.activo'] === true, ({ ...vivos, ...pendientes })['derivados.peso']);
     const filas = ESTRATEGIAS.map((e) => {
       const salida = h('span', { class: 'cifra panel-unidad' }, numero(pesos()[e.id] ?? 0, 0));
       return h('label', { class: 'panel-peso', title: e.descripcion }, h('span', {}, h('i', { class: 'punto', style: `background:var(--fam-${e.familia})`, title: FAMILIAS[e.familia] }), e.nombre),

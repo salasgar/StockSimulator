@@ -33,12 +33,12 @@ test('los módulos hermanos no se importan entre sí', () => {
   const BASE = new Set(['contratos.js', 'mates.js', 'azar.js', 'libro.js', 'mundo.js']);
   for (const f of ficheros) {
     const [carpeta] = f.split('/');
-    if (!['economia', 'banca', 'mercado', 'moda', 'evolucion', 'estrategias'].includes(carpeta)) continue;
+    if (!['economia', 'banca', 'mercado', 'moda', 'evolucion', 'derivados', 'estrategias'].includes(carpeta)) continue;
     for (const [, r] of leer(f).matchAll(/\bfrom '([^']+)'/g)) {
       if (r.startsWith('./')) continue;
       const b = r.replace('../', '');
       const vale = carpeta === 'estrategias' ? ['contratos.js', 'mates.js'].includes(b)
-        : BASE.has(b) || (['mercado', 'evolucion'].includes(carpeta) && b === 'contexto.js');
+        : BASE.has(b) || (['mercado', 'evolucion', 'derivados'].includes(carpeta) && b === 'contexto.js');
       assert.ok(vale, `${f} importa ${r}`);
     }
   }

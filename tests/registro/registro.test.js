@@ -17,7 +17,7 @@ const cerca = (a, b, rel = 1e-6, msg = '') => assert.ok(Math.abs(a - b) <= rel *
 test('observar no altera: misma huella sin registro, con el completo y con el resumen', () => {
   const h = huella(correr(mundo(3), 300));
   for (const modo of ['completo', 'resumen']) { const m = mundo(3), reg = crearRegistro(m, { modo }); assert.equal(huella(correr(m, 300, reg)), h, modo); assert.equal(reg.dias, 300); }
-  assert.deepEqual(crearRegistro(mundo(3), { modo: 'resumen' }).canales(), RESUMEN);
+  assert.deepEqual(crearRegistro(mundo(3), { modo: 'resumen' }).canales(), RESUMEN);      // sin derivados, sin su canal
 });
 
 test('las series son lo que había cada día', () => {

@@ -29,6 +29,7 @@ export function pasoCartera(m) {
     const b = (K + i) * A, w = v.wAyer[i];
     let s = g[i];
     for (let a = 0; a < A; a++) if (pos[b + a] !== 0) s += pos[b + a] * gana[a];
+    if (m.deriv) s += m.deriv.gana[i];
     const r = w > 0 ? s / w : 0;
     v.rTrim[i] = v.rTrim[i] * (1 - 1 / TRIM) + r;
     v.rAnio[i] = v.rAnio[i] * (1 - 1 / ANIO) + r;

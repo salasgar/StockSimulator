@@ -2,6 +2,7 @@
 // compradores, paga a los vendedores y lo que no casa es suyo (sus acciones las ajusta subasta.js de una vez).
 import { CTA, K, CONCEPTO, MOTIVO } from '../contratos.js';
 import { mover, cuentaEmpresa } from '../libro.js';
+import { nInversores } from '../mundo.js';
 
 export const PARAMETROS = [
   { clave: 'mercado.comision', nombre: 'Comisión', ayuda: 'Parte del importe que cobra el banco por cada operación', defecto: 0.0005, min: 0, max: 0.02, cambio: 'nada' },
@@ -30,9 +31,10 @@ export function liquidar(m, o, a, q, p) {
     return;
   }
   if (l.motivo[o] === MOTIVO.OPV) m.econ.opvQ[a] = Math.max(0, m.econ.opvQ[a] - q);
-  if (compra && t >= K) anotarCompra(m, t - K, a, q, p);
+  const inversor = t >= K && t < K + nInversores(m);
+  if (compra && inversor) anotarCompra(m, t - K, a, q, p);
   m.pos[fila] += compra ? q : -q;
-  if (!compra && t >= K && m.pos[fila] === 0) olvidarCompra(m, t - K, a);
+  if (!compra && inversor && m.pos[fila] === 0) olvidarCompra(m, t - K, a);
 }
 
 /** Precio medio de compra y máximo desde la compra. Se llama ANTES de sumar las acciones. */

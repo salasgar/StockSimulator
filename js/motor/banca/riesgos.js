@@ -37,6 +37,7 @@ export function crearRiesgos(m) {
 export function pasoRiesgos(m) {
   concederMargen(m);
   descubiertos(m);
+  if (m.deriv) camaraDeDerivados(m);
   fotografiar(m);
 }
 
@@ -58,19 +59,22 @@ function concederMargen(m) {
     if (todos) sembrarDeuda(m, i);
     const porRegla = abierto && estrategiaDe(m, m.estr[i]).apalanca === true, veces = porRegla ? maximo : apalancamientoDe(m, i), usa = porRegla || veces > 1;
     if ((!usa && lineaMargen[i] === 0) || embargado[i] === EMBARGO) { lineaMargen[i] = 0; if (embargado[i] === LLAMADA) embargado[i] = 0; continue; }
-    const { deuda, expuesto: cartera, neto } = riesgoTotal(m, i);
-    const cabe = usa && neto > 0 ? Math.floor(neto * (veces - 1)) : 0;
+    const { deuda, expuesto, neto, vendible, prestable } = riesgoTotal(m, i);
+    const cabe = usa && prestable > 0 ? Math.floor(prestable * (veces - 1)) : 0;
     let linea = !usa ? Math.min(lineaMargen[i], deuda) : lineaMargen[i] > 0 || deuda <= cabe ? deuda : 0;
-    if (cartera === 0) linea = 0;                  // sin garantía no hay crédito
+    if (vendible === 0) linea = 0;                  // sin garantía no hay crédito
     if (congelado || linea === 0) { if (embargado[i] === LLAMADA) embargado[i] = 0; }
-    else if (embargado[i] === LLAMADA) { if (neto >= vuelta * cartera) embargado[i] = 0; }
-    else if (neto < minima * cartera) {
+    else if (embargado[i] === LLAMADA) { if (neto >= vuelta * expuesto) embargado[i] = 0; }
+    else if (neto < minima * expuesto) {
       embargado[i] = LLAMADA;
       anotarSuceso(m, SUCESO.MARGEN, { inversor: m.idInv[i], valor: deuda });
     }
-    if (embargado[i] === LLAMADA) vender(m, i, neto > 0 ? cartera - neto / (vuelta + PIZCA) : cartera, RITMO_MARGEN, MOTIVO.MARGEN);
+    if (embargado[i] === LLAMADA) {                  // sus contratos se cierran hoy en la cámara; en la bolsa, solo el resto
+      const falta = (neto > 0 ? expuesto - neto / (vuelta + PIZCA) : expuesto) - (expuesto - vendible);
+      if (falta > 0) vender(m, i, falta, RITMO_MARGEN, MOTIVO.MARGEN);
+    }
     lineaMargen[i] = linea;
-    nuevo[i] = congelado || embargado[i] || cartera === 0 && deuda > 0 ? 0 : Math.max(0, cabe - deuda);
+    nuevo[i] = congelado || embargado[i] || vendible === 0 && deuda > 0 ? 0 : Math.max(0, cabe - deuda);
     quien[n++] = i; debido += linea; pedido += nuevo[i];
   }
   const parte = pedido > 0 ? Math.min(1, Math.max(0, b.topeCredito - debido) / pedido) : 0;
@@ -79,6 +83,20 @@ function concederMargen(m) {
     const i = quien[k];
     if (recorte > 0 && !embargado[i] && lineaMargen[i] > 0) vender(m, i, lineaMargen[i] * recorte, RITMO_MARGEN, MOTIVO.MARGEN);
     lineaMargen[i] += Math.floor(nuevo[i] * parte);
+  }
+}
+
+/**
+ * Con derivados: al embargado o llamado por el banco se le cierran hoy todos los contratos; y a quien no le llega el efectivo para lo que debe a la cámara o
+ * para su garantía se le venden acciones, que las liquidaciones se pagan en dinero.
+ */
+function camaraDeDerivados(m) {
+  const { debe, bloqueo, cuantos, cierra } = m.deriv;
+  for (let i = 0; i < m.N; i++) {
+    if (!m.vivo[i] || (cuantos[i] === 0 && debe[i] === 0)) continue;
+    if (m.embargado[i]) { cierra[i] = 1; continue; }
+    const falta = debe[i] + (bloqueo[i] > 0 ? Math.max(0, bloqueo[i] - m.saldo[K + i]) : 0);
+    if (falta > 0) vender(m, i, falta, RITMO_MARGEN, MOTIVO.MARGEN);
   }
 }
 

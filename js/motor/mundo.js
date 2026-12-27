@@ -5,9 +5,12 @@ import { crearAzar } from './azar.js';
 import { crearLibro, mover, cuentaInversor } from './libro.js';
 import { repartirPlantel } from './plantel.js';
 import { crearHistoria } from './historia.js';
+import { crearDerivados, nInversores } from './derivadosComun.js';
 
 export { ventana, anotarResultados, iniciarHistoria, ajustarPorSplit } from './historia.js';
 export { estrategiaDe, genesDe, sembrarGenes, valorGen, unidadGen } from './plantel.js';
+export { P, Q, VIDA_PEDIDO, INDICE, RECHAZO, FASE, nInversores, mesa, camara, mercadoAbierto, mediaHorquilla, tasa, posicionDe, cambiarPosicion, garantiaDe, medirCliente,
+  cobraCliente, pagaCliente, cobrarDeuda, deshacerCliente, cerrarCliente, partirContratos, recogerPedidos, apartar, limpiarPedidos } from './derivadosComun.js';
 export { apalancamientoDe, describirRasgo, riesgoTotal, sembrarDeuda, todosSeEndeudan } from './apalancamiento.js';
 
 export const PARAMETROS = [
@@ -22,7 +25,7 @@ export const PARAMETROS = [
 
 /** Estado vacío: todos los arrays creados, sin empresas, inversores ni dinero. p: parámetros completos (resolverParametros). */
 export function crearEstado(p, semilla) {
-  const N = Math.max(p['mundo.casillas'], p['mundo.inversores']);
+  const N = Math.max(p['mundo.casillas'], p['mundo.inversores']) + (p['derivados.activo'] === true ? 2 : 0);   // las dos de más, para la mesa y la cámara
   const M = Math.max(p['mundo.casillasEmpresas'], p['mundo.empresas']);
   const A = M + F, T = K + N;
   const m = {
@@ -61,6 +64,7 @@ export function crearEstado(p, semilla) {
   m.mercado.volumen = new Float64Array(A);
   m.mercado.previo = new Float64Array(A);
   crearHistoria(m);
+  crearDerivados(m);
   prepararVolatil(m);
   return m;
 }
@@ -79,9 +83,10 @@ export function dotar(m, cuenta, centimos, concepto = CONCEPTO.INICIAL) { mover(
 // ---------------------------------------------------------------- casillas
 /** Ocupa la primera casilla libre: id nuevo, todo lo demás a cero. Devuelve la casilla, o −1 si no quedan. */
 export function altaInversor(m, estr, padre = -1) {
+  const n = nInversores(m);
   let i = 0;
-  while (i < m.N && m.vivo[i]) i++;
-  if (i === m.N) return -1;
+  while (i < n && m.vivo[i]) i++;
+  if (i === n) return -1;
   limpiarInversor(m, i);
   m.vivo[i] = 1; m.vivos++;
   m.estr[i] = estr;
@@ -97,6 +102,7 @@ export function bajaInversor(m, i) {
   const t = cuentaInversor(i);
   if (m.saldo[t] !== 0) throw new Error(`baja del inversor ${m.idInv[i]} con saldo ${m.saldo[t]}`);
   for (let a = 0; a < m.A; a++) if (m.pos[t * m.A + a] !== 0) throw new Error(`baja del inversor ${m.idInv[i]} con acciones`);
+  if (m.deriv && (m.deriv.cuantos[i] !== 0 || m.deriv.debe[i] !== 0)) throw new Error(`baja del inversor ${m.idInv[i]} con contratos o con deudas en la cámara`);
   limpiarInversor(m, i);
   m.vivo[i] = 0; m.vivos--;
 }
@@ -133,10 +139,11 @@ export function bajaEmpresa(m, j) {
 }
 
 // ---------------------------------------------------------------- ayudas de lectura
-/** Patrimonio neto del inversor i a los precios de m.precio, en céntimos. */
+/** Patrimonio neto del inversor i a los precios de m.precio, en céntimos. Con derivados, también lo que valen sus opciones menos lo que deba a la cámara. */
 export function patrimonio(m, i) {
   const { A, pos, precio } = m, b = (K + i) * A;
   let s = m.saldo[K + i];
+  if (m.deriv) s += m.deriv.valor[i] - m.deriv.debe[i];
   for (let a = 0; a < A; a++) if (pos[b + a]) s += pos[b + a] * precio[a];
   return s;
 }

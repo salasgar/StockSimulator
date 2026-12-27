@@ -56,8 +56,8 @@ function encargar(m, i, a, resto, motivo, limite, delta = 0) {
   c.limite[e] = limite > 0 ? limite : 0;             // el del día y la prisa los pone enviar()
 }
 
-/** Céntimos que el inversor quiere tener siempre en efectivo. */
-function reservaDe(m, i) { return m.genes[i * GEN_N + GEN.colchon] * m.p['banco.gasto'] * m.macro.L / 12; }
+/** Céntimos que el inversor quiere tener siempre en efectivo; con derivados, también su garantía y lo que haya pedido. */
+function reservaDe(m, i) { return m.genes[i * GEN_N + GEN.colchon] * m.p['banco.gasto'] * m.macro.L / 12 + (m.deriv ? m.deriv.bloqueo[i] + m.deriv.aparta[i] : 0); }
 
 /**
  * Convierte salida.peso en encargos, que sustituyen a los que tuviera. solo ≥ 0: solo mira ese activo (le ha llamado la atención)
@@ -65,7 +65,7 @@ function reservaDe(m, i) { return m.genes[i * GEN_N + GEN.colchon] * m.p['banco.
  */
 export function pesosAEncargos(m, i, yo, salida, solo = -1) {
   const { A, M } = m, { gc } = yo, { peso, motivo } = salida, sinStops = m.p['contrafactual.anularStops'] === true, limitadas = m.p['ejecucion.limitadas'];
-  const reserva = reservaDe(m, i), invertible = Math.max(0, yo.patrimonio - reserva), minimo = gc.banda * tipica(m, yo, peso) * invertible;
+  const reserva = reservaDe(m, i), enOpciones = m.deriv ? Math.max(0, m.deriv.valor[i]) : 0, invertible = Math.max(0, yo.patrimonio - reserva - enOpciones), minimo = gc.banda * tipica(m, yo, peso) * invertible;
   m.tmp.ejecucion.tocado[i] = solo < 0 ? 1 : 2 + solo;
   let vende = 0;
   for (let a = solo < 0 ? 0 : solo, fin = solo < 0 ? A : solo + 1; a < fin; a++) {

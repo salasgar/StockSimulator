@@ -21,7 +21,7 @@ export function mover(m, de, a, centimos, concepto = CONCEPTO.OTROS) {
   m.saldo[de] -= centimos;
   m.saldo[a] += centimos;
   m.flujo[concepto] += centimos;
-  const fin = K + m.N;
+  const fin = K + m.N - (m.deriv ? 2 : 0);             // la mesa y la cámara no son de ninguna estrategia
   if (de >= K && de < fin) m.flujoEstr[m.estr[de - K] * CONCEPTO_N + concepto] -= centimos;
   if (a >= K && a < fin) m.flujoEstr[m.estr[a - K] * CONCEPTO_N + concepto] += centimos;
 }
@@ -29,25 +29,29 @@ export function mover(m, de, a, centimos, concepto = CONCEPTO.OTROS) {
 /**
  * Reparte `total` céntimos de la cuenta `de` entre los titulares del activo a, en proporción a sus acciones.
  * Exacto: se asigna por acumulado y no sobra ni falta un céntimo. Devuelve lo repartido.
+ * Si la mesa de derivados está en corto, debe acciones que otros tienen: pone ella lo que les toca de más.
  */
 export function repartirPorAcciones(m, de, a, total, concepto) {
   const { pos, A } = m, T = K + m.N, D = m.emitidas[a];
   if (!(D > 0) || !(total > 0)) return 0;
+  const corto = m.deriv ? Math.max(0, -pos[(T - 2) * A + a]) : 0, pone = corto > 0 ? Math.round(total * corto / D) : 0, titulos = D + corto, reparte = total + pone;
+  if (pone > 0) mover(m, T - 2, de, pone, concepto);
   let acum = 0, dado = 0;
   for (let t = 0, q = a; t < T; t++, q += A) {
     const n = pos[q];
-    if (n === 0) continue;
+    if (n <= 0) continue;
     acum += n;
-    const hasta = acum === D ? total : Math.min(total, Math.floor(acum * total / D));
+    const hasta = acum === titulos ? reparte : Math.min(reparte, Math.floor(acum * reparte / titulos));
     mover(m, de, t, hasta - dado, concepto);
     dado = hasta;
   }
-  return dado;
+  return dado - pone;
 }
 
 /**
  * Comprueba el mundo entero. ok = la suma de saldos es la inicial (===), las acciones de cada activo suman las emitidas (===),
- * todo es entero, no hay cortos y las casillas vacías están a cero.
+ * todo es entero, no hay cortos (salvo los de la mesa de derivados) y las casillas vacías están a cero. Con derivados, además, la cámara tiene justo su fondo
+ * y cada contrato, tantos compradores como vendedores contando a la mesa.
  */
 export function cuadre(m) {
   const { saldo, pos, emitidas, N, M, A } = m, T = K + N, errores = [];
@@ -62,13 +66,13 @@ export function cuadre(m) {
   if (positivos > TOPE) errores.push(`los saldos positivos pasan de 10^15 (${positivos})`);
   const suma = new Float64Array(A);
   for (let t = 0, q = 0; t < T; t++) {
-    const muerto = t >= K && !m.vivo[t - K];
+    const servicio = m.deriv && t >= T - 2, muerto = t >= K && !m.vivo[t - K] && !servicio;
     if (muerto && saldo[t] !== 0) errores.push(`casilla vacía ${t - K} con saldo ${saldo[t]}`);
     for (let a = 0; a < A; a++, q++) {
       const n = pos[q];
       if (n === 0) continue;
       suma[a] += n;
-      if (n < 0) errores.push(`posición negativa: cuenta ${t}, activo ${a}: ${n}`);
+      if (n < 0 && !(servicio && t === T - 2)) errores.push(`posición negativa: cuenta ${t}, activo ${a}: ${n}`);
       if (muerto) errores.push(`casilla vacía ${t - K} con acciones de ${a}`);
     }
   }
@@ -77,7 +81,29 @@ export function cuadre(m) {
     if (a < M && !m.viva[a] && (emitidas[a] !== 0 || saldo[T + a] !== 0)) errores.push(`empresa ${a} cerrada con restos`);
     if ((a >= M || m.viva[a]) && !(m.precio[a] >= 1 && m.precio[a] === Math.floor(m.precio[a]))) errores.push(`precio no válido en ${a}: ${m.precio[a]}`);
   }
+  if (m.deriv) cuadreDerivados(m, errores);
   return { ok: errores.length === 0, dinero, positivos, errores };
+}
+
+function cuadreDerivados(m, errores) {
+  const d = m.deriv, porCliente = d.pc.length / m.N, neto = new Float64Array(d.u.length), largos = new Float64Array(d.u.length), caja = m.saldo[K + m.N - 1];
+  if (caja !== d.fondo || d.fondo < 0) errores.push(`cámara: tiene ${caja} y su fondo es ${d.fondo}`);
+  for (let i = 0; i < m.N; i++) {
+    let n = 0;
+    for (let k = i * porCliente; k < (i + 1) * porCliente; k++) {
+      const c = d.pc[k];
+      if (c < 0) continue;
+      n++; neto[c] += d.pn[k]; largos[c] += Math.max(0, d.pn[k]);
+      if (d.u[c] < 0) errores.push(`el inversor ${i} tiene el contrato ${c}, que ya no existe`);
+    }
+    if (n !== d.cuantos[i]) errores.push(`el inversor ${i} tiene ${n} contratos y constan ${d.cuantos[i]}`);
+    if (!m.vivo[i] && (n || d.debe[i] || d.pedidos[i] || d.valor[i])) errores.push(`casilla vacía ${i} con contratos, pedidos o deudas en la cámara`);
+    if (!(d.debe[i] >= d.debeMesa[i] && d.debeMesa[i] >= 0) || d.debe[i] !== Math.floor(d.debe[i])) errores.push(`deuda mal apuntada en la cámara: ${i}`);
+  }
+  for (let c = 0; c < neto.length; c++) {
+    if (neto[c] !== d.neto[c] || largos[c] !== d.largos[c]) errores.push(`contrato ${c}: los inversores suman ${neto[c]} y constan ${d.neto[c]}`);
+    if (d.w[c] !== Math.floor(d.w[c])) errores.push(`el contrato ${c} no vale céntimos enteros: ${d.w[c]}`);
+  }
 }
 
 // ---------------------------------------------------------------- órdenes del día

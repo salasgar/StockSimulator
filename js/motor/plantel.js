@@ -13,9 +13,13 @@ export function estrategiaPorId(etiqueta) {
   return e;
 }
 
-/** Composición por defecto: todas a partes iguales, menos las que llevan porDefecto: false. */
-export function composicionPorDefecto() {
-  return Object.fromEntries(ESTRATEGIAS.filter((e) => e.porDefecto !== false).map((e) => [e.id, 1]));
+/**
+ * Composición por defecto: todas a partes iguales, menos las que llevan porDefecto: false. Con el mercado de derivados encendido, 2 para cada una de esas
+ * y `peso` para cada estrategia que los usa (derivados: true); con peso 0 no están ni en el plantel.
+ */
+export function composicionPorDefecto(conDerivados = false, peso = 1) {
+  const normales = ESTRATEGIAS.filter((e) => e.porDefecto !== false).map((e) => [e.id, conDerivados ? 2 : 1]);
+  return Object.fromEntries(conDerivados && peso > 0 ? normales.concat(ESTRATEGIAS.filter((e) => e.derivados === true).map((e) => [e.id, peso])) : normales);
 }
 
 /**

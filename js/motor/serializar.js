@@ -66,7 +66,7 @@ export function restaurar(buffer) {
   };
   const m = abrir(JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 8, n))));
   if (m.mercado && m.version !== VERSION_MODELO) throw new Error('esta simulación se guardó con otra versión del motor y no se puede continuar');
-  m.p = { ...defectos(), ...m.p };   // parámetros añadidos después de guardar
+  m.p = { ...defectos(m.p), ...m.p };   // parámetros añadidos después de guardar
   return prepararVolatil(m);
 }
 

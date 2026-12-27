@@ -74,7 +74,7 @@ export const FUND_N = 16;
 
 // ---------------------------------------------------------------- por qué se da una orden
 export const MOTIVO = enumerar(['SENAL', 'REBALANCEO', 'GASTO', 'STOP', 'MARGEN', 'EMBARGO', 'MODA', 'CIERRE',
-  'FONDO', 'RECOMPRA', 'AMPLIACION', 'OPV', 'CENTRAL']);
+  'FONDO', 'RECOMPRA', 'AMPLIACION', 'OPV', 'CENTRAL', 'COBERTURA']);
 export const MOTIVO_N = Object.keys(MOTIVO).length;
 
 // ---------------------------------------------------------------- por qué se mueve el dinero (último argumento de mover)
@@ -90,7 +90,12 @@ export const SUCESO = Object.freeze({
   RESULTADOS: 'resultados', QUIEBRA: 'quiebra', OPV: 'opv', SPLIT: 'split', AMPLIACION: 'ampliacion',
   TIPOS: 'tipos', EMBARGO: 'embargo', MARGEN: 'margen', RUINA: 'ruina', NACIMIENTO: 'nacimiento',
   RESCATE: 'rescate', INMIGRACION: 'inmigracion',
+  VENCIMIENTO: 'vencimiento', IMPAGO: 'impago', MESA: 'mesa',   // solo con derivados. MESA: quien = 'apertura', 'quiebra' o 'reapertura'
 });
+
+// ---------------------------------------------------------------- derivados
+/** Tipos de contrato: futuro, opción de compra y opción de venta. */
+export const DER = enumerar(['FUTURO', 'COMPRA', 'VENTA']);
 
 // ---------------------------------------------------------------- sectores (doc. del modelo, 2.2)
 export const SECTORES = Object.freeze([

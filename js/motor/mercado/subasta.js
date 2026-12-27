@@ -3,6 +3,7 @@
 import { CTA, K, FLUJO } from '../contratos.js';
 import { azar } from '../azar.js';
 import { exp, ln } from '../mates.js';
+import { mesa } from '../mundo.js';
 import { crearCreador, abrirCreador, curva, limites, recordarCruce, aprender } from './creador.js';
 import { liquidar } from './liquidacion.js';
 
@@ -11,6 +12,8 @@ export function crearSubastas(m) { crearCreador(m); }
 
 /** El precio no se mueve más de esto en un día (en logaritmo). */
 export const BANDA = 0.25;
+/** La mesa de derivados puede vender acciones que no tiene, hasta esta parte de la empresa. */
+const CORTO = 0.02;
 const NADA = 0.5;             // un desequilibrio de menos de media acción es equilibrio
 
 /**
@@ -39,9 +42,9 @@ export function cruzar(f, ref, min, max, paso, precision) {
   return fuera;
 }
 
-/** Copia las órdenes de las empresas a trozos seguidos: q (con signo), lim = ln(límite), inv = ±1/δ. Nadie vende más de lo que tiene. */
+/** Copia las órdenes de las empresas a trozos seguidos: q (con signo), lim = ln(límite), inv = ±1/δ. Nadie vende más de lo que tiene, salvo la mesa de derivados. */
 function cargar(m) {
-  const { M, A, pos, libro: l } = m, T = K + m.N;
+  const { M, A, pos, libro: l } = m, T = K + m.N, corta = m.deriv ? mesa(m) : -1;
   let b = m.tmp.ordenes;
   if (!b || b.cap < l.n) {
     const cap = Math.max(1024, 2 * l.n);
@@ -55,7 +58,7 @@ function cargar(m) {
     for (let o = l.cabeza[a]; o >= 0; o = l.sig[o]) {
       const t = l.t[o];
       let q = l.cant[o];
-      if (q < 0 && t < T) { q = -Math.min(-q, pos[t * A + a] - b.vendido[t]); b.vendido[t] -= q; if (q === 0) continue; }
+      if (q < 0 && t < T) { q = -Math.max(0, Math.min(-q, pos[t * A + a] - b.vendido[t] + (t === corta ? Math.floor(CORTO * m.emitidas[a]) : 0))); b.vendido[t] -= q; if (q === 0) continue; }
       b.o[n] = o; b.q[n] = q; b.lim[n] = ln(l.pLim[o]); b.inv[n] = (q > 0 ? 1 : -1) / l.delta[o]; n++;
     }
     for (let k = b.desde[a]; k < n; k++) if (b.q[k] < 0 && l.t[b.o[k]] < T) b.vendido[l.t[b.o[k]]] = 0;

@@ -14,8 +14,10 @@ import { crearInstantaneas, comprimir, descomprimir, estaComprimido } from './in
 import { crearVigia } from './vigia.js';
 
 const TRAMO_MS = 12, ESTADO_MS = 250;
+/** Marca de los ficheros guardados. Con derivados es otra: una versión de la app que no los conozca debe decir que no lo entiende, y no abrirlo a medias. */
+const FORMATO = 'bolsa', CON_DERIVADOS = 'bolsa+derivados';
 /** Sucesos que se mandan a la página según ocurren (los demás se piden con la lista 'sucesos'). */
-const AVISOS = new Set([SUCESO.QUIEBRA, SUCESO.OPV, SUCESO.SPLIT, SUCESO.AMPLIACION, SUCESO.TIPOS, SUCESO.RESCATE, 'crash', 'extincion']);
+const AVISOS = new Set([SUCESO.QUIEBRA, SUCESO.OPV, SUCESO.SPLIT, SUCESO.AMPLIACION, SUCESO.TIPOS, SUCESO.RESCATE, SUCESO.MESA, 'crash', 'extincion']);
 
 /**
  * enviar(mensaje, transferibles); ahora() en ms; programar(fn, ms) llama a fn después de dejar pasar los mensajes pendientes;
@@ -159,13 +161,13 @@ export function crearSimulador({ enviar, ahora = () => performance.now(), progra
     cancelar({ id }) { const t = enCurso.get(id); if (t) { enCurso.delete(id); t.cancelar(); } enviar({ tipo: 'cancelado', id }); },
     async guardar({ id }) {
       const { m, reg, extra } = sim, dia = m.dia;
-      let buffer = serializar({ formato: 'bolsa', version: VERSION, mundo: new Uint8Array(serializar(m)), registro: reg.guardar(), extra });
+      let buffer = serializar({ formato: m.deriv ? CON_DERIVADOS : FORMATO, version: VERSION, mundo: new Uint8Array(serializar(m)), registro: reg.guardar(), extra });
       if (typeof CompressionStream !== 'undefined') buffer = await comprimir(buffer);
       responder(id, 'guardado', { buffer, dia, nombre: `bolsa-semilla-${m.semilla}-dia-${dia}.bolsa` });
     },
     async cargar({ id, buffer }) {
       const g = restaurar(estaComprimido(buffer) ? await descomprimir(buffer) : buffer);
-      if (g.formato !== 'bolsa') throw new Error('esto no es una simulación guardada');
+      if (g.formato !== FORMATO && g.formato !== CON_DERIVADOS) throw new Error('esto no es una simulación guardada');
       const m = restaurar(g.mundo.slice().buffer);
       poner(m, restaurarRegistro(m, g.registro), g.extra);
       responder(id, 'creado', { ...presentar(), cargado: true });

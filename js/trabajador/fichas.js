@@ -5,6 +5,7 @@ import { genesDe, estrategiaDe, riesgoTotal, apalancamientoDe, describirRasgo, t
 import { cuentaEmpresa } from '../motor/libro.js';
 import { ultimasOperaciones } from '../motor/registro/inversores.js';
 import { datosDeActivo, accionistas, vida, listar } from './listas.js';
+import { contratosDe } from './derivados.js';
 
 const FICHAS = { empresa, inversor, estrategia, banco, central };
 const MOTIVOS = Object.keys(MOTIVO);
@@ -60,7 +61,7 @@ function inversor(sim, clave) {
   });
   return { ...r, efectivo: Math.max(0, saldo) / 100, deuda: Math.max(0, -saldo) / 100, lineaMargen: linea / 100, gastoMensual: gasto / 100, sueldoMensual: sueldo / 100,
     mesesDeColchon: saldo > 0 && gasto > 0 ? saldo / gasto : 0, diasEnDescubierto: m.diasRojo[i], embargado: m.embargado[i] === 1, proximaRevision: m.proxima[i], entusiasmo: m.entus[i],
-    apalancamiento: apalancamiento(m, i, est), enLlamada: m.embargado[i] === 2, cartera, genes: genesDeInversor(m, i), puestoPorRiqueza: puesto(m, w) };
+    apalancamiento: apalancamiento(m, i, est), enLlamada: m.embargado[i] === 2, cartera, genes: genesDeInversor(m, i), puestoPorRiqueza: puesto(m, w), ...contratosDe(m, i) };
 }
 /** hoy: cartera / patrimonio (null si no le queda patrimonio). quiere: null si no se endeuda por su cuenta. garantia: patrimonio / cartera. */
 function apalancamiento(m, i, est) {

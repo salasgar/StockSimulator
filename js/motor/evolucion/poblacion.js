@@ -4,7 +4,7 @@
 import { CTA, K, DIAS_ANIO, DIAS_MES, CONCEPTO, SUCESO, USO } from '../contratos.js';
 import { azarInversor } from '../azar.js';
 import { mover, anotarSuceso } from '../libro.js';
-import { altaInversor, bajaInversor, sembrarGenes } from '../mundo.js';
+import { altaInversor, bajaInversor, sembrarGenes, cerrarCliente } from '../mundo.js';
 import { crearGenealogia, apuntarNacimiento, apuntarMuerte, ORIGEN } from './genealogia.js';
 import { biparticiones, entradas } from './nacimientos.js';
 import { crearCartera, pasoCartera } from './cartera.js';
@@ -105,10 +105,11 @@ export function arruinar(m, i, causa) {
     pos[b + a] = 0;
     cartera += q * precio[a];
   }
+  const deudaCamara = m.deriv ? cerrarCliente(m, i) : 0;     // sus contratos, y lo que deba por ellos, con todo su dinero ya junto
   const s = m.saldo[t];
   if (s > 0) mover(m, t, CTA.REAL, s, CONCEPTO.RUINA);
   else if (s < 0) { mover(m, CTA.BANCO, t, -s, CONCEPTO.RUINA); m.banca.perdidas = (m.banca.perdidas || 0) - s; }
-  anotarSuceso(m, SUCESO.RUINA, { inversor: m.idInv[i], casilla: i, estrategia: m.plantel[m.estr[i]], causa, acciones: 0, cartera, valor: s, patrimonio: w });
+  anotarSuceso(m, SUCESO.RUINA, { inversor: m.idInv[i], casilla: i, estrategia: m.plantel[m.estr[i]], causa, acciones: 0, cartera, valor: s, patrimonio: w, ...(deudaCamara > 0 && { deudaCamara }) });
   apuntarMuerte(m, i, causa);
   bajaInversor(m, i);
 }

@@ -1,5 +1,6 @@
 // Vida de cada inversor (por id, que no se reutiliza), su patrimonio a fin de mes, sus últimas operaciones y los «seguidos» con todo detalle.
 import { K, DIAS_MES, SUCESO } from '../contratos.js';
+import { nInversores } from '../mundo.js';
 import { crearLista, anotar } from './tabla.js';
 
 /** Operaciones que se recuerdan de cada casilla. */
@@ -54,7 +55,7 @@ function mes(m, v, hoy) {
 export const codigoActivo = (m, a) => (a < m.M ? m.idEmp[a] : m.M - a - 1);
 
 function operaciones(m, v, hoy) {
-  const { libro: l, precio } = m, fin = K + m.N, o = v.ops, seguido = new Map(v.seguidos.filter((s) => s.fin < 0).map((s) => [s.casilla, s]));
+  const { libro: l, precio } = m, fin = K + nInversores(m), o = v.ops, seguido = new Map(v.seguidos.filter((s) => s.fin < 0).map((s) => [s.casilla, s]));
   for (let k = 0; k < l.n; k++) {
     const t = l.t[k], q = l.ejec[k];
     if (q === 0 || t < K || t >= fin) continue;

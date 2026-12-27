@@ -3,7 +3,7 @@
 import { K, GEN, GEN_N, MEM_N, CONCEPTO, SUCESO, USO, FLUJO } from '../contratos.js';
 import { azar, azarInversor } from '../azar.js';
 import { mover, anotarSuceso } from '../libro.js';
-import { altaInversor, patrimonio, sembrarGenes, dotar } from '../mundo.js';
+import { altaInversor, patrimonio, sembrarGenes, dotar, partirContratos } from '../mundo.js';
 import { nacerInversor } from '../contexto.js';
 import { mutar } from './mutacion.js';
 import { apuntarNacimiento, ORIGEN } from './genealogia.js';
@@ -34,6 +34,7 @@ export function bipartir(m, i) {
     const mitad = (q >> 1) + ((q & 1) && r.uniforme() < 0.5 ? 1 : 0);
     pos[bi + a] -= mitad; pos[bh + a] = mitad;
   }
+  if (m.deriv) partirContratos(m, i, h);
   const curso = m.mercado.curso;                      // con media cartera, medios encargos (la hija decide los suyos)
   for (let e = 0; e < curso.n; e++) if (curso.i[e] === i && curso.id[e] === m.idInv[i]) curso.resto[e] /= 2;
   const s = m.saldo[K + i], c = s >= 0 ? s : -s, x = Math.floor(c / 2) + ((c % 2) && r.uniforme() < 0.5 ? 1 : 0);

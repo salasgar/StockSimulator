@@ -21,4 +21,5 @@ export function avanzarDia(m, reg) { simularDia(m, reg); return m; }
 export { cuadre, serializar, restaurar, clonar, huella, aplicarParametros, resortear, PARAMETROS, defectos };
 export { VERSION_MODELO } from './contratos.js';
 export { ESTRATEGIAS } from './estrategias/INDICE.js';
+export { composicionPorDefecto } from './plantel.js';
 export { explicar } from './contexto.js';

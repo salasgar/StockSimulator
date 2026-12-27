@@ -1,0 +1,26 @@
+// Los mandos del mercado de derivados. Solo están en m.p si derivados.activo es true: en el motor se pregunta por m.deriv, nunca por el interruptor.
+const visible = (p) => p['derivados.activo'] === true, contrato = (clave, nombre, ayuda) => ({ clave, nombre, ayuda: `${ayuda}. Al apagarlo en marcha no salen contratos nuevos y los que hay siguen hasta que vencen`, defecto: true, cambio: 'nada', visible });
+
+export const PARAMETROS = [
+  { clave: 'derivados.activo', nombre: 'Mercado de opciones y futuros', ayuda: 'Contratos que cobran o pagan según lo que haga la bolsa. Abre al acabar los años de rodaje y, con él, entran las estrategias que los usan', defecto: false, cambio: 'reiniciar' },
+  contrato('derivados.futuros', 'Futuros del índice', 'Compromiso de comprar o vender el fondo índice dentro de tres meses al precio de hoy: se cobra o se paga la diferencia'),
+  contrato('derivados.opciones', 'Opciones del índice', 'Derecho a comprar o a vender el fondo índice a un precio pactado: el seguro contra las caídas es una opción de venta'),
+  contrato('derivados.opcionesEmpresas', 'Opciones de empresas', 'Lo mismo, sobre las acciones de las empresas mayores'),
+  contrato('derivados.futurosEmpresas', 'Futuros de empresas', 'La forma de ganar si una empresa baja'),
+  { clave: 'derivados.empresas', nombre: 'Empresas con contratos', ayuda: 'Cuántas empresas, las mayores, tienen opciones y futuros', defecto: 4, min: 0, max: 8, entero: true, cambio: 'reiniciar', visible },
+  { clave: 'derivados.peso', nombre: 'Gente que usa derivados', ayuda: 'Peso de cada estrategia de derivados al empezar, frente a 2 de cada una de las demás (0 = no hay ninguna, pero hay mercado)', defecto: 1, min: 0, max: 10, entero: true, cambio: 'reiniciar', visible },
+  { clave: 'derivados.desde', nombre: 'Año en que abre el mercado', ayuda: 'Nunca antes de acabar el rodaje', defecto: 5, min: 1, max: 20, unidad: 'años', cambio: 'reiniciar', visible, avanzado: true },
+  { clave: 'derivados.capital', nombre: 'Capital del creador de derivados', ayuda: 'Lo que pone al abrir, en partes de lo que vale la bolsa. Es la contrapartida de todos: con menos, encarece antes las opciones y quiebra más', defecto: 0.02, min: 0.002, max: 0.2, escala: 'log', cambio: 'nada', visible },
+  { clave: 'derivados.aguante', nombre: 'Aguante del creador de derivados', ayuda: 'Cuántas opciones le tienen que comprar para que suba el precio: riesgo de volatilidad, en veces su capital, con el que la prima sube un 100 % (en logaritmo)', defecto: 0.2, min: 0.02, max: 5, escala: 'log', cambio: 'nada', visible, avanzado: true },
+  { clave: 'derivados.horizonte', nombre: 'Peso del movimiento mensual', ayuda: 'Al calcular cuánto espera que se mueva la bolsa, cuánto cuenta lo que se mueve en un mes frente a lo que se mueve cada día', defecto: 0.8, min: 0, max: 1, cambio: 'nada', visible, avanzado: true },
+  { clave: 'derivados.colas', nombre: 'Sonrisa de partida', ayuda: 'Cuánto más caras son, de salida, las opciones de precio pactado lejano', defecto: 0.04, min: 0, max: 0.12, cambio: 'nada', visible, avanzado: true },
+  { clave: 'derivados.horquilla', nombre: 'Media horquilla de las opciones', ayuda: 'Lo que cobra de más al comprar y paga de menos al vender, en partes de lo que cuesta la opción', defecto: 0.05, min: 0, max: 0.3, cambio: 'nada', visible },
+  { clave: 'derivados.cobertura', nombre: 'Cómo se cubre el creador', ayuda: 'Para no apostar, el creador compra y vende acciones. En la bolsa: es lo que hace que los derivados la muevan. Fuera: se cubre igual, pero sin tocar los precios (para comparar). No se cubre: apuesta contra sus clientes',
+    defecto: 'subasta', opciones: [{ valor: 'subasta', nombre: 'En la bolsa' }, { valor: 'fuera', nombre: 'Fuera de la bolsa' }, { valor: 'no', nombre: 'No se cubre' }], cambio: 'nada', visible },
+  { clave: 'derivados.topeDelta', nombre: 'Tope de contratos', ayuda: 'Lo que pueden mover los contratos, descontando unos con otros, en partes de lo que vale la bolsa (o la empresa). Uno para los futuros y otro igual para las opciones', defecto: 0.01, min: 0, max: 0.1, cambio: 'nada', visible },
+  { clave: 'derivados.topeGamma', nombre: 'Tope de reajuste', ayuda: 'Lo que el creador tendría que comprar o vender si la bolsa se mueve un 1 %, en partes del volumen de un día', defecto: 0.05, min: 0, max: 1, cambio: 'nada', visible, avanzado: true },
+  { clave: 'derivados.topePendiente', nombre: 'Tope sin cubrir', ayuda: 'Lo que el creador puede tener aún sin cubrir, en partes del volumen de un día (el doble, si son opciones)', defecto: 0.25, min: 0, max: 2, cambio: 'nada', visible, avanzado: true },
+  { clave: 'derivados.garantiaIndice', nombre: 'Garantía (índice)', ayuda: 'La cámara bloquea a cada uno el dinero que perdería si el índice se moviera esto', defecto: 0.12, min: 0.02, max: 0.5, cambio: 'nada', visible },
+  { clave: 'derivados.garantiaEmpresa', nombre: 'Garantía (empresas)', ayuda: 'Lo mismo, si se moviera esto la acción de la empresa', defecto: 0.25, min: 0.05, max: 0.8, cambio: 'nada', visible, avanzado: true },
+  { clave: 'derivados.maxVeces', nombre: 'Apalancamiento con contratos', ayuda: 'Tope de lo que mueven todos los contratos de un inversor, en veces su patrimonio', defecto: 5, min: 1, max: 20, unidad: 'veces', cambio: 'nada', visible },
+];

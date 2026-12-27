@@ -23,12 +23,12 @@ export function sembrarDeuda(m, i) {
 
 /**
  * Con cuántas veces su patrimonio quiere jugar: 1 = solo lo suyo. Con el rasgo g > 0, máximo^g (el máximo es el del banco: con 2×, g = 1 pide 2;
- * con 10×, 10). Las estrategias que ya se endeudan por su propia regla no usan el rasgo: sería endeudarse dos veces.
+ * con 10×, 10). Las estrategias que ya se endeudan por su propia regla, o con derivados, no usan el rasgo: sería endeudarse dos veces.
  */
 export function apalancamientoDe(m, i) {
   if (!todosSeEndeudan(m)) return 1;
   const g = m.genes[i * GEN_N + GEN_DEUDA];
-  if (!(g > 0) || estrategiaDe(m, m.estr[i]).apalanca === true) return 1;
+  if (!(g > 0) || estrategiaDe(m, m.estr[i]).apalanca === true || estrategiaDe(m, m.estr[i]).derivados === true) return 1;
   return Math.max(1, exp(g * ln(m.p['banco.apalancamiento'])));
 }
 
@@ -38,15 +38,18 @@ export function describirRasgo(m) {
 }
 
 /**
- * Riesgo total del inversor i a los precios de m.precio, en céntimos: { expuesto, neto, deuda, veces }. Es LA cuenta con la que el banco mira las
- * garantías. Hoy lo expuesto es la cartera. Los derivados tienen que sumarse AQUÍ: a `expuesto`, lo que mueven (en valor absoluto), y a `neto`, lo que
- * valen hoy, con su signo. Devuelve siempre el mismo objeto: no se guarda.
+ * Riesgo total del inversor i a los precios de m.precio, en céntimos: { expuesto, neto, deuda, veces, vendible, prestable }. Es LA cuenta con la que el
+ * banco mira las garantías. vendible: su cartera. expuesto: la cartera más lo que mueven, en valor absoluto, sus futuros y las opciones que ha vendido (una
+ * comprada no puede perder más que lo que vale, que ya está en neto). neto: patrimonio, con sus opciones y sin lo que deba a la cámara. prestable: neto sin las
+ * opciones compradas, que no sirven de garantía. Sin derivados, vendible = expuesto y prestable = neto. Devuelve siempre el mismo objeto: no se guarda.
  */
 export function riesgoTotal(m, i) {
-  const { A, pos, precio } = m, t = K + i, b = t * A, r = m.tmp.riesgo || (m.tmp.riesgo = { expuesto: 0, neto: 0, deuda: 0, veces: 0 });
+  const { A, pos, precio } = m, t = K + i, b = t * A, r = m.tmp.riesgo || (m.tmp.riesgo = { expuesto: 0, neto: 0, deuda: 0, veces: 0, vendible: 0, prestable: 0 });
   let v = 0;
   for (let a = 0; a < A; a++) if (pos[b + a] !== 0) v += pos[b + a] * precio[a];
-  r.expuesto = v; r.neto = v + m.saldo[t]; r.deuda = Math.max(0, -m.saldo[t]);
-  r.veces = r.neto > 0 ? v / r.neto : v > 0 ? Infinity : 0;
+  const d = m.deriv, opciones = d ? d.valor[i] : 0;
+  r.vendible = v; r.expuesto = d ? v + d.exp[i] : v; r.neto = d ? v + m.saldo[t] + opciones - d.debe[i] : v + m.saldo[t]; r.deuda = Math.max(0, -m.saldo[t]);
+  r.prestable = r.neto - Math.max(0, opciones);
+  r.veces = r.neto > 0 ? r.expuesto / r.neto : r.expuesto > 0 ? Infinity : 0;
   return r;
 }

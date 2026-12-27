@@ -27,7 +27,7 @@ test('cuentas, indicadores, motivos y genes en su orden', () => {
   assert.equal(C.K, 6); assert.equal(C.F, 2);
   assert.deepEqual(Object.keys(C.IND), ('R1 R5 R10 R21 R63 R126 R252 R504 R756 R12_1 MM20 MM50 MM200 CAIDA252 CAIDA_MAX VOL21 VOL252 BETA PER PER10 BPA BPA10 BPAE '
     + 'PVC DIV DPA ANOS_SIN_RECORTE G5 ROE DEUDA VARBPA CAP PESO VOLUMEN63 VOLREL DIAS_COTIZA PUBLICA_HOY').split(' '));
-  assert.deepEqual(Object.keys(C.MOTIVO), 'SENAL REBALANCEO GASTO STOP MARGEN EMBARGO MODA CIERRE FONDO RECOMPRA AMPLIACION OPV CENTRAL'.split(' '));
+  assert.deepEqual(Object.keys(C.MOTIVO), 'SENAL REBALANCEO GASTO STOP MARGEN EMBARGO MODA CIERRE FONDO RECOMPRA AMPLIACION OPV CENTRAL COBERTURA'.split(' '));
   assert.deepEqual(Object.keys(C.GEN), 'colchon periodo banda n prisa nervio sensTipo atencion gregario testigo1 testigo2'.split(' '));
   assert.equal(C.SECTORES.length, 8);
 });

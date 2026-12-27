@@ -1,11 +1,12 @@
 // Tablas (no series): empresas, estrategias, inversores, sucesos, genes de hoy, genealogía. Se piden con { lista: 'empresas', … }.
 import { IND, IND_N, SECTORES, GEN_N, CTA, K, HIST_DIAS } from '../motor/contratos.js';
-import { ventana, genesDe, estrategiaDe, apalancamientoDe, describirRasgo } from '../motor/mundo.js';
+import { ventana, genesDe, estrategiaDe, apalancamientoDe, describirRasgo, mesa } from '../motor/mundo.js';
 import { CAUSAS } from '../motor/registro/inversores.js';
 import { entradaAnalisis } from '../motor/registro/entrada.js';
 import { familiaDe } from './consultas.js';
+import { derivados } from './derivados.js';
 
-const LISTAS = { entrada: ({ reg }, q) => entradaAnalisis(reg, q), empresas, estrategias, inversores, sucesos, genes, genealogia, resultados, instantaneas };
+const LISTAS = { entrada: ({ reg }, q) => entradaAnalisis(reg, q), empresas, estrategias, inversores, sucesos, genes, genealogia, resultados, instantaneas, derivados };
 
 export function listar(sim, q) {
   const f = LISTAS[q.lista];
@@ -91,14 +92,14 @@ export function vida(reg, id, patrimonio) {
   return { id, estrategia: e, familia: familiaDe(e), nace: c.nace[id], muere: c.muere[id], causa: CAUSAS[c.causa[id]], padre: c.padre[id], linaje: c.linaje[id], maximo: c.maximo[id], patrimonio };
 }
 
-/** { tipos?: ['quiebra', …], empresa?, inversor?, desde, hasta, limite: 200 }: los más recientes primero. Sin tipos, no se dan nacimientos ni ruinas. */
+/** { tipos?: ['quiebra', …], empresa?, inversor?, desde, hasta, limite: 200 }: los más recientes primero. Sin tipos, no se dan nacimientos, ruinas ni vencimientos e impagos de derivados. */
 function sucesos({ reg }, q) {
   const r = [], t = reg.d.sucesos, limite = q.limite ?? 200;
   for (let k = t.length - 1; k >= 0 && r.length < limite; k--) {
     const s = t[k];
     if (s.dia > (q.hasta ?? Infinity)) continue;
     if (s.dia < (q.desde ?? 0)) break;
-    if (q.tipos ? !q.tipos.includes(s.tipo) : ['nacimiento', 'ruina', 'margen', 'embargo'].includes(s.tipo) && q.inversor === undefined) continue;
+    if (q.tipos ? !q.tipos.includes(s.tipo) : ['nacimiento', 'ruina', 'margen', 'embargo', 'vencimiento', 'impago'].includes(s.tipo) && q.inversor === undefined) continue;
     if (q.empresa !== undefined && s.empresa !== q.empresa) continue;
     if (q.inversor !== undefined && s.inversor !== q.inversor) continue;
     r.push(ponerNombre(reg, s));
@@ -156,7 +157,7 @@ export function accionistas(m, reg, a, n = 10) {
   const nombres = ['Economía real', 'Banco', 'Banco central', 'Creador de mercado', 'Fondo índice', 'Fondo equiponderado'], r = [];
   for (let t = 0; t < K + m.N; t++) {
     const q = m.pos[t * m.A + a];
-    if (q > 0) r.push(t < K ? { cuenta: Object.keys(CTA)[t], nombre: nombres[t], acciones: q } : { inversor: m.idInv[t - K], nombre: `Inversor ${m.idInv[t - K]}`, estrategia: reg.plantel[m.estr[t - K]], acciones: q });
+    if (q > 0) r.push(m.deriv && t === mesa(m) ? { cuenta: 'MESA', nombre: 'Creador de derivados', acciones: q } : t < K ? { cuenta: Object.keys(CTA)[t], nombre: nombres[t], acciones: q } : { inversor: m.idInv[t - K], nombre: `Inversor ${m.idInv[t - K]}`, estrategia: reg.plantel[m.estr[t - K]], acciones: q });
   }
   r.sort((x, y) => y.acciones - x.acciones);
   return r.slice(0, n).map((x) => ({ ...x, parte: x.acciones / m.emitidas[a] }));

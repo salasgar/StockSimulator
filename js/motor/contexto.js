@@ -4,6 +4,7 @@ import { IND_N, GEN_N, MEM_N, COMUNES_N, PROPIOS_MAX, GENES_COMUNES, GEN, K, USO
 import { azarInversor } from './azar.js';
 import { patrimonio, ventana, estrategiaDe, apalancamientoDe } from './mundo.js';
 import { ranking, z, carterasRicos } from './indicadores.js';
+import { vistaDerivados, cargarContratos, crearContratos } from './derivados/vista.js';
 
 /** El contexto de hoy. Llamar después de pasoIndicadores. */
 export function contexto(m) {
@@ -12,6 +13,7 @@ export function contexto(m) {
   const ctx = t.ctx;
   ctx.dia = m.dia; ctx.vivas = 0;
   for (let j = 0; j < m.M; j++) if (m.viva[j]) ctx.vivas++;
+  ctx.deriv = m.deriv ? vistaDerivados(m) : null;
   return ctx;
 }
 
@@ -48,6 +50,8 @@ function crearContexto(m) {
     bpa: m.hist.bpa, ventas: m.hist.ventas, dpa: m.hist.dpa, publica: m.hist.publica,
     /** Cajón de la estrategia que está decidiendo: lo rellena prepararDia CADA día (no se guarda de un día a otro). */
     comun: null,
+    /** Opciones y futuros (derivados/vista.js), o null si no se puede operar con ellos. */
+    deriv: null,
     /** Borradores de longitud A para puntuar y ordenar dentro de decidir (ver mejores() en estrategias/comunes.js). */
     puntos: new Float64Array(m.A), lista: new Int32Array(m.A),
   };
@@ -81,7 +85,9 @@ export function cargarYo(m, i, uso = USO.DECIDIR) {
   const { A, precio } = m, t = m.tmp;
   if (!t.yo) {
     t.yo = { id: 0, edad: 0, caja: 0, patrimonio: 0, acciones: new Float64Array(A), peso: new Float64Array(A), coste: new Float64Array(A),
-      maxCompra: new Float64Array(A), g: new Float64Array(PROPIOS_MAX), gc: {}, mem: null };
+      maxCompra: new Float64Array(A), g: new Float64Array(PROPIOS_MAX), gc: {}, mem: null, contratos: crearContratos(), valorContratos: 0, tiene: null };
+    /** Contratos c que tiene (> 0 comprados, < 0 vendidos). yo.contratos: { n, c, pos }; yo.valorContratos: lo que valen sus opciones, con signo. */
+    t.yo.tiene = (c) => { const { n, c: cs, pos } = t.yo.contratos; for (let k = 0; k < n; k++) if (cs[k] === c) return pos[k]; return 0; };
     t.memorias = [];
     for (const g of GENES_COMUNES) t.yo.gc[g.clave] = 0;
   }
@@ -90,8 +96,9 @@ export function cargarYo(m, i, uso = USO.DECIDIR) {
   yo.edad = m.dia - m.nace[i];
   yo.caja = m.saldo[K + i] + (w - suyo);
   yo.patrimonio = w;
-  /** Efectivo que la ejecución nunca gasta (su colchón): lo invertible es patrimonio − reserva. */
-  yo.reserva = m.genes[g + GEN.colchon] * m.p['banco.gasto'] * m.macro.L / 12;
+  cargarContratos(m, i, yo);
+  /** Lo que la ejecución nunca gasta: su colchón y, con derivados, la garantía, lo pedido y lo que ya tiene en opciones. Lo invertible es patrimonio − reserva. */
+  yo.reserva = m.genes[g + GEN.colchon] * m.p['banco.gasto'] * m.macro.L / 12 + (m.deriv ? m.deriv.bloqueo[i] + m.deriv.aparta[i] + Math.max(0, m.deriv.valor[i]) : 0);
   for (let a = 0; a < A; a++) {
     const n = m.pos[b + a];
     yo.acciones[a] = n;
@@ -107,9 +114,22 @@ export function cargarYo(m, i, uso = USO.DECIDIR) {
   return yo;
 }
 
-/** Salida de una estrategia, a estrenar: todo NaN («no toco»). */
-export function crearSalida(A) { return { peso: new Float64Array(A), limite: new Float64Array(A), motivo: new Uint8Array(A) }; }
-export function limpiarSalida(s) { s.peso.fill(NaN); s.limite.fill(NaN); s.motivo.fill(0); return s; }
+/** Salida de una estrategia, a estrenar: todo NaN («no toco»). Con derivados, salida.contrato(c, objetivo) dice cuántos contratos c quiere tener. */
+export function crearSalida(A) {
+  return { peso: new Float64Array(A), limite: new Float64Array(A), motivo: new Uint8Array(A), contrato: pedirContrato,
+    nc: 0, cc: new Int16Array(CONTRATOS), cq: new Float64Array(CONTRATOS), cl: new Float64Array(CONTRATOS) };
+}
+/** salida.contrato: `objetivo` es la posición que quiere (< 0, vendidos; 0, ciérralo); volLimite, no comprar a más volatilidad que esa, o no vender a menos. No nombrar un contrato = no lo toco. */
+function pedirContrato(c, objetivo, volLimite = NaN) {
+  let k = 0;
+  while (k < this.nc && this.cc[k] !== c) k++;
+  if (k === CONTRATOS) return;
+  if (k === this.nc) this.nc++;
+  this.cc[k] = c; this.cq[k] = objetivo; this.cl[k] = volLimite;
+}
+/** Contratos que puede nombrar una estrategia en una decisión. */
+const CONTRATOS = 16;
+export function limpiarSalida(s) { s.peso.fill(NaN); s.limite.fill(NaN); s.motivo.fill(0); s.nc = 0; return s; }
 
 /** Inversor recién creado (o recién cambiado de estrategia): memoria a cero y nacer(ctx, yo) de su estrategia, si lo tiene. */
 export function nacerInversor(m, i) {

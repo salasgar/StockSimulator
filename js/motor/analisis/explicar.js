@@ -9,7 +9,7 @@ import { exp } from '../mates.js';
 const FUERA = new Set(['fondos']);
 const TRAMOS = ['Al principio', 'Hacia la mitad', 'Al final'], ANTES = 10, RARO = 0.05;
 export const MOTIVOS = Object.freeze({ SENAL: 'su propia estrategia', REBALANCEO: 'reajustar la cartera', GASTO: 'pagar sus gastos', STOP: 'órdenes de stop', MARGEN: 'llamadas de margen',
-  EMBARGO: 'embargos', MODA: 'dejarse llevar por los demás', CIERRE: 'cierre', FONDO: 'fondos', RECOMPRA: 'recompras', AMPLIACION: 'ampliaciones de capital', OPV: 'salidas a bolsa', CENTRAL: 'el banco central' });
+  EMBARGO: 'embargos', MODA: 'dejarse llevar por los demás', CIERRE: 'cierre', FONDO: 'fondos', RECOMPRA: 'recompras', AMPLIACION: 'ampliaciones de capital', OPV: 'salidas a bolsa', CENTRAL: 'el banco central', COBERTURA: 'la cobertura del creador de derivados' });
 
 /**
  * Reparto EXACTO de la caída, en logaritmos: beneficios (el valor con el tipo neutral), tipos y ánimo (lo que cambia el precio respecto al valor). φ = lo merecido.
