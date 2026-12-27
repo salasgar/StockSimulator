@@ -1,5 +1,6 @@
 // El lote de los experimentos 07 y 08: como laboratorio/lote.mjs, pero con el obrero de esta carpeta. Reanudable: se repite la misma orden.
 //   node experimentos/07-por-que-hay-crashes/lote.mjs --experimento 08 [--semillas 301-305] [--anios 30] [--procesos 3] [--brazos texto] [--salidas carpeta]
+// --simple: da por buenas también las salidas de laboratorio/lote.mjs, que no llevan `extra` (para los experimentos 01, 02 y 03).
 // --brazos: solo los brazos cuyo id contiene ese texto (o lista exacta, con comas). --experimento admite también la ruta a otro fichero de brazos. Cuántos a la vez se puede cambiar sobre la marcha escribiendo un número en laboratorio/salidas/<carpeta>/procesos.
 import { fork } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -24,7 +25,7 @@ function uno(trabajo, motorDir, destino) {
 }
 
 async function principal() {
-  const op = argumentos(process.argv.slice(2), ['experimento', 'semillas', 'anios', 'procesos', 'brazos', 'salidas']);
+  const op = argumentos(process.argv.slice(2), ['experimento', 'semillas', 'anios', 'procesos', 'brazos', 'salidas', 'simple']);
   const ruta = buscarExperimento(op.experimento), def = cargarExperimento(ruta, op), salidas = op.salidas || SALIDAS, destino = join(salidas, def.carpeta);
   const soltar = cerrojo(destino);
   vigilarProceso(() => { for (const h of hijos.values()) h.kill(); soltar(); });
@@ -33,7 +34,7 @@ async function principal() {
     const todos = def.brazos.map((b) => trabajosDe(def, b, motor, lib));          // comprueba todos los parámetros antes de empezar
     const lista = todos.flat().filter((t) => !op.brazos || (op.brazos.includes(',') ? op.brazos.split(',').includes(t.brazo) : t.brazo.includes(op.brazos)));
     lista.sort((a, b) => def.semillas.indexOf(a.semilla) - def.semillas.indexOf(b.semilla));       // por semillas: cortado, quedan parejas completas
-    const cola = lista.filter((t) => { const x = leerJson(join(destino, t.archivo)); return !(x && x.huella === t.huella && x.extra); });
+    const cola = lista.filter((t) => { const x = leerJson(join(destino, t.archivo)); return !(x && x.huella === t.huella && (x.extra || op.simple)); });
     console.log(`${lista.length} simulaciones, ${cola.length} por hacer; motor ${motor.codigo}`);
     const inicio = Date.now(), f = join(destino, 'procesos'), activos = new Set();
     let hechos = 0, fallos = 0, k = 0;
