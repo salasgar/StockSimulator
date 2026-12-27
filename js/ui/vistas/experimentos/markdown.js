@@ -44,5 +44,6 @@ export function pintarMarkdown(md, h) {
     enlace: x.tipo === 'enlace' ? h('a', { href: x.ruta, rel: 'noopener', target: '_blank' }, x.texto) : null }[x.tipo]));
   return bloques(md).map((b) => b.tipo === 'titulo' ? h(b.nivel <= 2 ? 'h4' : 'h5', {}, en(b.texto)) : b.tipo === 'parrafo' ? h('p', {}, en(b.texto))
     : b.tipo === 'lista' ? h(b.orden ? 'ol' : 'ul', {}, b.puntos.map((p) => h('li', {}, en(p))))
-      : h('div', { class: 'desplazable' }, h('table', { class: 'tabla' }, h('thead', {}, h('tr', {}, b.cabeza.map((c) => h('th', { scope: 'col' }, en(c))))), h('tbody', {}, b.filas.map((f) => h('tr', {}, f.map((c) => h('td', {}, en(c)))))))));
+      : h('div', { class: 'desplazable' }, h('table', { class: 'tabla cr-apilada' }, h('thead', {}, h('tr', {}, b.cabeza.map((c) => h('th', { scope: 'col' }, en(c))))),
+        h('tbody', {}, b.filas.map((f) => h('tr', {}, f.map((c, k) => h('td', { 'data-columna': trozos(b.cabeza[k] || '').map((x) => x.texto).join('') || null }, h('span', {}, en(c))))))))));
 }
