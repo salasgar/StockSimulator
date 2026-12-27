@@ -66,14 +66,14 @@ export default {
       g.poner({ x: ejeDias(e).subarray(a, b + 1), series: { v: base(serie).subarray(a, b + 1), ...(sector ? { b: base(e.global).subarray(a, b + 1) } : {}) } });
       caja.append(g.raiz, h('dl', { class: 'cifras' },
         cifra('Caída', porcentaje(c.caida, { signo: true }), 'Del máximo al mínimo'), cifra('Duración', duracion(c.duracion), 'Del máximo al mínimo'),
-        cifra('Mínimo', fechaCorta(c.suelo), 'Punto más bajo'), cifra('Recuperación', c.recuperacion === null || c.recuperacion === undefined ? 'Aún no' : fechaCorta(e.desde + c.recuperacion), 'Volver al máximo anterior')));
+        cifra('Mínimo', fechaCorta(c.suelo), 'Donde acaba esta caída'), cifra('Recuperación', c.recuperacion === null || c.recuperacion === undefined ? 'Aún no' : fechaCorta(e.desde + c.recuperacion), 'Volver al máximo anterior')));
       if (sector) { caja.append(explica('Es la caída de un solo sector: el índice de toda la bolsa no cayó el 20 % a la vez, así que el análisis de «qué pasó» (que es del índice global) no se aplica.')); return; }
 
       const x = explicarCrash(e, { pico: c.picoPos, suelo: c.sueloPos, caida: c.caida, duracion: c.duracion }, { b0: bur.b0 });
       caja.append(seccion('Qué pasó', h('ol', { class: 'cr-frases' }, x.frases.map((f) => h('li', {}, conNombres(f, info.estrategias)))),
         bur.b0Propio ? explica('«Cara» o «barata» se mide contra la propia historia de esta simulación: sirve para mirarla, no para comparar dos.') : null));
       const cas = cascada(x.descomposicion);
-      caja.append(seccion('De dónde sale la caída', explica(`El mercado perdió ${porcentaje(-c.caida)}. Se reparte así, en puntos logarítmicos (se usan porque se pueden sumar: el total es ${numero(100 * x.descomposicion.total, 1)}). Las tres primeras partes llegan de fuera; la última sale de la propia bolsa:`),
+      caja.append(seccion('De dónde sale la caída', explica(`El mercado perdió ${porcentaje(-c.caida)}. Se reparte así, en puntos logarítmicos (se usan porque se pueden sumar: el total es ${numero(100 * x.descomposicion.total, 1)}). Son cuentas, no causas. Los beneficios y las noticias generales llegan de fuera, el tipo lo pone el banco central, y lo último es lo que queda sin explicar:`),
         barras(cas.map((q) => ({ nombre: q.nombre, parte: q.valor, texto: `${numero(q.valor, 1, { signo: true })} puntos`, clase: q.valor < 0 ? 'baja' : 'sube' })), { maximo: Math.max(...cas.map((q) => Math.abs(q.valor)), Math.abs(100 * x.descomposicion.total)) }),
         h('ul', { class: 'cr-ayudas' }, cas.map((q) => h('li', {}, h('strong', {}, `${q.nombre}: `), q.ayuda)))));
       const fam = info.familias || {};
@@ -131,10 +131,10 @@ function contrafactual(c, cliente, s) {
   const salida = h('div', { class: 'cr-bloque', 'aria-live': 'polite' }), caja = seccion('¿Y si…?', rotulo, salida);
   if (!mecs.length || !v) { salida.append(explica(!mecs.length ? 'Esta versión de la simulación no permite quitar mecanismos.' : 'Este crash es demasiado reciente (o está muy al principio) para repetir lo que pasó antes. Avanza unos meses más.')); return caja; }
   let mec = mecs[0], tarea = null;
-  const estado = h('p', { class: 'explica' }), grafica = h('div');
+  const estado = h('p', { class: 'explica' }), grafica = h('div'), cuentas = h('div');
   const cancelar = boton('Cancelar', () => tarea?.cancelar(), { hidden: true, class: 'boton boton-suave' });
   const lanzar = boton('Comprobarlo (10 historias con y 10 sin)', async () => {
-    tarea?.cancelar(); lanzar.disabled = true; cancelar.hidden = false; estado.textContent = 'Preparando… (tarda entre 10 y 30 segundos; la simulación sigue donde está)'; grafica.replaceChildren();
+    tarea?.cancelar(); lanzar.disabled = true; cancelar.hidden = false; estado.textContent = 'Preparando… (tarda entre 10 y 30 segundos; la simulación sigue donde está)'; grafica.replaceChildren(); cuentas.replaceChildren();
     tarea = cliente.contrafactual({ desdeDia: v.desdeDia, hastaDia: v.hastaDia, cambios: { [mec.clave]: true }, replicas: 10 }, (n, t) => { estado.textContent = `Simulando… ${n} de ${t} parejas de historias`; });
     try { const r = await tarea.promesa; if (r && s.vivo) mostrar(r); else if (!r) estado.textContent = 'Cancelado.'; } catch (e) { estado.textContent = `No se ha podido: ${e.message}`; }
     lanzar.disabled = false; cancelar.hidden = true;
@@ -149,12 +149,12 @@ function contrafactual(c, cliente, s) {
       series: [{ id: 'con', panel: 'i', tipo: 'banda', nombre: 'Tal como era' }, { id: 'sin', panel: 'i', tipo: 'banda', nombre: `Si ${mec.nombre}`, color: '--serie-3' }, { id: 'real', panel: 'i', tipo: 'linea', nombre: 'Lo que pasó de verdad', color: '--tinta', discontinua: true }] });
     s.grafs.push(g); grafica.replaceChildren(g.raiz);
     g.poner({ x: r.x, series: { con: bandaDe(r.con), sin: bandaDe(r.sin), real: r.real } });
-    salida.append(h('dl', { class: 'cifras' }, cifra('Crash tal como era', porcentaje(r.p1), `${intervalo(r.intervalo1)}`), cifra(`Crash sin eso`, porcentaje(r.p0), `${intervalo(r.intervalo0)}`),
+    cuentas.replaceChildren(h('dl', { class: 'cifras' }, cifra('Crash tal como era', porcentaje(r.p1), `${intervalo(r.intervalo1)}`), cifra(`Crash sin eso`, porcentaje(r.p0), `${intervalo(r.intervalo0)}`),
       cifra('Parte de los crashes que evita', Number.isFinite(r.atribuible) && !pocas ? porcentaje(r.atribuible) : 'no se puede saber', Number.isFinite(r.atribuible) && !pocas ? intervalo(r.intervaloAtribuible) : `solo hubo crash en ${conCrash} de ${r.crashCon.length} historias`),
-      cifra('Historias sin crash en ninguna', `${r.crashCon.filter((q) => !q).length} de ${r.crashCon.length}`, 'Si hubo pocos crashes, no se puede concluir')));
-    if (r.malaSuerte) salida.append(explica('En este punto casi ninguna historia tiene crash, ni con ni sin el mecanismo: prueba con otro crash o con más réplicas desde el laboratorio.'));
+      cifra('Historias sin crash, tal como era', `${r.crashCon.filter((q) => !q).length} de ${r.crashCon.length}`, 'Si hubo pocos crashes, no se puede concluir')));
+    if (r.malaSuerte) cuentas.append(explica('En este punto casi ninguna historia tiene crash, ni con ni sin el mecanismo: prueba con otro crash o con más réplicas desde el laboratorio.'));
   }
-  salida.append(h('div', { class: 'fila-botones' }, seleccion('Qué mecanismo quitar', mecs.map((m) => ({ valor: m.clave, nombre: m.pregunta })), mec.clave, (k) => { mec = mecs.find((m) => m.clave === k); }), lanzar, cancelar), estado, grafica);
+  salida.append(h('div', { class: 'fila-botones' }, seleccion('Qué mecanismo quitar', mecs.map((m) => ({ valor: m.clave, nombre: m.pregunta })), mec.clave, (k) => { mec = mecs.find((m) => m.clave === k); }), lanzar, cancelar), estado, grafica, cuentas);
   return caja;
 }
 const intervalo = (i) => (Array.isArray(i) ? `${porcentaje(i[0])} a ${porcentaje(i[1])}` : 'sin intervalo');

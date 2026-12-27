@@ -122,7 +122,7 @@ export default {
         cifra('Empresas cotizadas', `${f.length} empresas`, 'Las que se pueden comprar hoy'),
         cifra('Suben hoy', `${suben} de ${f.length} empresas`, 'Las que han subido desde ayer'),
         cifra('Valor de la bolsa', F.eur(f.reduce((a, x) => a + x.capitalizacion, 0)), 'Lo que valen juntas todas'),
-        cifra('Crashes vistos', `${crashes} crash${crashes === 1 ? '' : 'es'}`, 'Caídas de al menos un 20 % en dos meses'))));
+        cifra('Crashes vistos', `${crashes} crash${crashes === 1 ? '' : 'es'}`, 'Caídas del 20 % en dos meses, contadas sobre la marcha. En «Crashes» se repasan y puede salir alguna menos'))));
     };
     cliente.suscribir([{ lista: 'empresas', mini: 40 }, { lista: 'sucesos', tipos: ['crash', 'quiebra', 'opv', 'tipos'], limite: 1500 }], ([emp, suc]) => {
       ultimo = emp;

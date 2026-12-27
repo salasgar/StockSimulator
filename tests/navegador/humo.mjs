@@ -112,10 +112,36 @@ try {
       await p.locator('#velocidad').selectOption('0');
       await p.locator('#mandos-extra input[type="number"]').evaluate((e) => { e.value = 8; });
       await p.locator('#parar').selectOption('dia');
+      ok(await p.locator('#marcha').getAttribute('aria-label') === 'Reproducir', `${nombre}: elegir dónde parar no pone la simulación en marcha`);
+      await p.locator('#marcha').click();
       await llega('año 8');
       await parada();
       ok(true, `${nombre}: para en el año pedido (${await dia()})`);
       if (movil) { await foto('3-mandos-abiertos'); await p.locator('[aria-controls="mandos-extra"]').click(); }
+
+      // «Atrás» después de cambiar una regla en marcha: cambia de pantalla y no vuelve a empezar.
+      const abrir = async (v) => { if (!(await p.locator(`#navegacion [data-vista="${v}"]`).isVisible())) await p.locator('.nav-mas').click(); await p.locator(`#navegacion [data-vista="${v}"]`).click(); await p.waitForTimeout(300); };
+      await abrir('estrategias');
+      await p.locator('#abrir-panel').click();
+      await p.locator('#panel-buscar').fill('comision');
+      await p.locator('[data-clave="mercado.comision"] input.campo').fill('0,003');
+      await p.locator('[data-clave="mercado.comision"] input.campo').press('Tab');
+      await p.waitForFunction(() => location.hash.includes('mercado.comision:0.003'));
+      await p.locator('.dialogo button[aria-label="Cerrar"]').click();
+      await abrir('banca');
+      const antesDeAtras = await dia();
+      for (const v of ['estrategias', '']) {
+        await p.goBack();
+        await p.waitForTimeout(600);
+        ok(await dia() === antesDeAtras && (!v || await p.locator(`#navegacion [data-vista="${v}"]`).getAttribute('aria-current') === 'page') && await p.evaluate(() => location.hash.includes('mercado.comision:0.003')), `${nombre}: «Atrás» tras cambiar una regla no reinicia la simulación`);
+      }
+
+      // Un inversor arruinado: no tiene cartera ni genes, y su ficha tiene que salir igual.
+      await abrir('inversor');
+      await p.locator('button', { hasText: 'El último arruinado' }).click();
+      await p.waitForFunction(() => [...document.querySelectorAll('main h2, main h3')].some((t) => t.textContent.includes('Familia')) || document.querySelector('.aviso-flotante')?.textContent.includes('arruinado nadie'), null, { timeout: 15000 });
+      ok(await p.evaluate(() => [...document.querySelectorAll('main h2, main h3')].some((t) => t.textContent.includes('Familia'))), `${nombre}: la ficha de un inversor arruinado sale entera`);
+      await foto('6-arruinado');
 
       // Guardar y cargar, exportar.
       const guardado = await dia();
@@ -138,6 +164,7 @@ try {
       await p.locator('#cargar-fichero').setInputFiles(ruta);
       await llega(`^${guardado}$`);
       ok(true, `${nombre}: cargar el archivo vuelve a ${guardado}`);
+      ok(await p.evaluate(() => location.hash.includes('mundo.empresas:12') && location.hash.includes('mercado.comision:0.003')) && await p.locator('.cab-titulo .etiqueta-aviso').isVisible(), `${nombre}: el archivo cargado conserva sus reglas en el enlace`);
       await p.locator('#paso-mes').click();
       await cambia(guardado);
       await parada();

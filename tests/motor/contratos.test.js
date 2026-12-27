@@ -1,4 +1,4 @@
-// Los nombres de DISENO §3, §4 y §5 están y son del tipo acordado. Si algo de aquí cambia, se rompen otros módulos.
+// Los nombres acordados del motor están y son del tipo acordado. Si algo de aquí cambia, se rompen otros módulos.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as motor from '../../js/motor/motor.js';

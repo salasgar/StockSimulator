@@ -46,7 +46,7 @@ g.poner({ x: sesiones, series: { cierre: Float64Array, mm200: [...], vol: [...] 
   `apilada` (en el orden de la lista; con `apilado: '100'` en el panel, en proporción), `banda`
   (`{ x?, inf, sup, y? }`: franja entre percentiles y mediana opcional) y `velas` (`{ x, a, max, min, c }`).
 - **Datos**: cada serie es un array alineado con `x` o un objeto con su propio `x` (las velas semanales tienen el suyo).
-  `NaN` = hueco. Crecientes en `x`. Las velas se hacen fuera (DISENO §1: semanales, mensuales o trimestrales con los
+  `NaN` = hueco. Crecientes en `x`. Las velas se hacen fuera (semanales, mensuales o trimestrales con los
   cierres diarios; el registro las da).
 - **Escalas del panel**: `'lineal'` (por defecto; `cero: true` obliga a incluir el 0; `min`, `max` fijos),
   `'log'` y `'porcentaje'` (variación desde el primer valor visible de cada serie: «base 100 en el inicio visible»).

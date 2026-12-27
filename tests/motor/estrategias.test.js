@@ -1,4 +1,4 @@
-// Contrato de una estrategia (DISENO §5): se le exige a TODAS las del índice. Una nueva queda probada sin escribir nada.
+// Contrato de una estrategia: se le exige a TODAS las del índice. Una nueva queda probada sin escribir nada.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';

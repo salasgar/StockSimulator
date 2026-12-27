@@ -39,7 +39,7 @@ before(() => {
   cpSync(join(RAIZ, 'js/motor'), join(tmp, 'motor'), { recursive: true });
   env = { ...process.env, LAB_MOTOR: join(tmp, 'motor') };
   delete env.NODE_TEST_CONTEXT;
-  // Si el Mac ya está simulando, estas pruebas no se suman (tope de procesos).
+  // Si el ordenador ya está simulando, estas pruebas no se suman (tope de procesos).
   ocupado = otrasSimulaciones() >= TOPE_PROCESOS - 1 && 'hay otras simulaciones en marcha';
 });
 after(() => rmSync(tmp, { recursive: true, force: true }));

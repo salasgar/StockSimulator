@@ -47,10 +47,18 @@ export function escribirRuta({ exp, brazo, semilla, propios, composicion, interv
 export const soloConfig = ({ exp = null, brazo = null, semilla = null, propios = {}, composicion = null, intervenciones = [], verRodaje = false } = {}) =>
   ({ exp, brazo, semilla, propios: { ...propios }, composicion, intervenciones: intervenciones.slice(), verRodaje: !!verRodaje });
 
+/** La configuración de una simulación abierta de un archivo: con qué reglas se creó y qué se cambió después, para que el enlace y «Reiniciar» den la misma. r: lo que contesta el worker al cargar. */
+export function configDeCargada(r) {
+  const { 'mundo.composicion': composicion = null, ...propios } = r.elegidos || {};
+  for (const [k, v] of Object.entries(DE_LA_APP)) if (!(k in propios)) propios[k] = r.parametros?.[k] ?? false; else if (propios[k] === v) delete propios[k];
+  const hechos = (r.cambios || []).map(({ dia, clave, valor }) => ({ dia, cambios: { [clave]: valor } })), previstos = (r.intervenciones || []).filter((v) => v.dia >= r.dia);
+  return soloConfig({ semilla: r.semilla, propios, composicion, intervenciones: hechos.concat(previstos), verRodaje: !r.ocultoHasta });
+}
+
 /** Lo que identifica a una simulación: si no cambia, cambiar de dirección solo cambia de vista. */
 export const firmaSimulacion = (r) => escribirRuta({ exp: r.exp, brazo: r.brazo, semilla: r.semilla, propios: r.propios, composicion: r.composicion, intervenciones: r.intervenciones, verRodaje: r.verRodaje });
 
-/** Una ficha de experimento (doc. 2 §6) y uno de sus brazos → lo que hay que dar al motor. */
+/** Una ficha de experimento y uno de sus brazos → lo que hay que dar al motor. */
 export function deExperimento(ficha, brazoId = null) {
   const brazo = (ficha.brazos || []).find((b) => b.id === brazoId) || (ficha.brazos || [])[0] || { id: null, cambios: {} };
   return {
@@ -61,7 +69,7 @@ export function deExperimento(ficha, brazoId = null) {
   };
 }
 
-/** Lo que la aplicación enciende y el motor trae apagado (DISENO §1). Un experimento manda con lo suyo. */
+/** Lo que la aplicación enciende y el motor trae apagado. Un experimento manda con lo suyo. */
 export const DE_LA_APP = Object.freeze({ 'evolucion.rescate': true });
 
 /** Parámetros e intervenciones que se mandan al worker: los de la app o los del experimento y, encima, los propios. */
@@ -74,4 +82,11 @@ export function mensajeCrear(config, experimento = null) {
     parametros, semilla: config.semilla, esconderRodaje: !config.verRodaje, experimento: config.exp || null, brazo: e.brazo ?? null,
     intervenciones: e.intervenciones.concat(config.intervenciones || []),
   };
+}
+
+/** Las reglas en vigor, para volver a empezar con ellas: los cambios hechos a mitad pasan a valer desde el día 0. */
+export function desdeElPrincipio(config) {
+  const propios = { ...config.propios };
+  for (const i of config.intervenciones) Object.assign(propios, i.cambios);
+  return { ...config, propios, intervenciones: [] };
 }

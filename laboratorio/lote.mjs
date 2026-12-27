@@ -10,7 +10,7 @@ import { LABORATORIO, SALIDAS, argumentos, buscarExperimento, cargarExperimento,
 import { agregar, referencia } from './agregar.mjs';
 
 export const PROCESOS_POR_DEFECTO = 2;
-/** Tope de simulaciones a la vez EN TODO EL MAC (reparto/proyecto.md): no se puede subir desde fuera. */
+/** Tope de simulaciones a la vez en todo el ordenador: no se puede subir desde fuera. */
 export const TOPE_PROCESOS = 5;
 const CARGA_MAXIMA = 12;
 const vivos = new Set();
@@ -60,7 +60,7 @@ export async function ejecutar(lista, motor, destino, op = {}) {
     while (k < cola.length && quedan > 0 && seguidos < 3 && activos < procesos) {
       if (activos && os.loadavg()[0] > CARGA_MAXIMA) break;               // cargado: no se añaden, pero uno siempre corre
       if (activos + otrasSimulaciones(vivos) >= TOPE_PROCESOS) {
-        if (!activos && !avisado) { decir(`esperando: ya hay ${TOPE_PROCESOS} simulaciones en el Mac`); avisado = true; }
+        if (!activos && !avisado) { decir(`esperando: ya hay ${TOPE_PROCESOS} simulaciones en el ordenador`); avisado = true; }
         break;
       }
       const t = cola[k++];
@@ -85,7 +85,7 @@ export async function ejecutar(lista, motor, destino, op = {}) {
   return r;
 }
 
-/** Que el Mac no se duerma y que un Ctrl-C no deje obreros ni cerrojo. */
+/** Que el ordenador no se duerma y que un Ctrl-C no deje obreros ni cerrojo. */
 export function vigilarProceso(soltar) {
   if (process.platform === 'darwin') spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => {

@@ -44,11 +44,11 @@ export default {
       detalle.append(seccion(ficha.titulo || ficha.id, h('p', {}, h('strong', {}, 'Pregunta: '), ficha.pregunta || '—'), ficha.hipotesis ? h('p', {}, h('strong', {}, 'Lo que se esperaba: '), ficha.hipotesis) : null,
         explica(`${cuantasSemillas(res?.semillas ?? ficha.semillas)} semillas; en cada una se miden ${ficha.anios ?? '?'} años, después de ${ficha.calentamiento ?? 'unos'} de rodaje que no cuentan.`)));
       if (texto) detalle.append(h('section', { class: 'tarjeta cr-seccion cr-texto' }, pintarMarkdown(texto, h)));
-      const comunes = cambiosEnPalabras(ficha.base, PARAMETROS), control = res?.control ?? (ficha.brazos || [])[0]?.id;
-      detalle.append(seccion('Qué se compara', explica('Cada variante son los mismos mundos con algún cambio en las reglas. «Cargar» la abre en el simulador, con la semilla 1.'),
+      const comunes = cambiosEnPalabras(ficha.base, PARAMETROS), control = res?.control ?? (ficha.brazos || [])[0]?.id, semilla = res?.semillas?.[0] ?? (parseInt(ficha.semillas, 10) || 1);
+      detalle.append(seccion('Qué se compara', explica('Cada variante son los mismos mundos con algún cambio en las reglas. «Cargar» la abre en el simulador, con la primera semilla del experimento.'),
         comunes.length ? explica(`En todas, además: ${comunes.join('; ')}.`) : null,
         enCaja(tablaSimple(['Variante', 'Qué reglas cambia', ''], (ficha.brazos || []).map((b) => [h('strong', {}, b.nombre || b.id), `${cambiosEnPalabras(b.cambios, PARAMETROS).join('; ') || (b.poblacion ? 'quién empieza' : 'nada')}${b.id === control ? ' (es la de comparación)' : ''}`,
-          boton('Cargar', () => cliente.simular({ exp: f.id, brazo: b.id, semilla: 1 }), { title: 'Abre en el simulador esta variante con la semilla 1' })]), { apilada: true }), (ficha.brazos || []).length)));
+          boton('Cargar', () => cliente.simular({ exp: f.id, brazo: b.id, semilla }), { title: `Abre en el simulador esta variante con la semilla ${semilla}` })]), { apilada: true }), (ficha.brazos || []).length)));
       for (const a of avisosDe(res, (k) => medida(k, cliente.info.estrategias).nombre)) detalle.append(h('p', { class: 'cr-rotulo', role: 'note' }, a));
       if (res) resultados(ficha, res);
     }

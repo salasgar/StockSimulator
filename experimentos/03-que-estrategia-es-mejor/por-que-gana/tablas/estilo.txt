@@ -1,0 +1,10 @@
+barata   comprar-mantener   ventaja de sus acciones  0.99; por el grupo  0.96 ± 0.14; resto  0.03 ± 0.14
+barata   aportacion         ventaja de sus acciones  0.70; por el grupo  0.61 ± 0.13; resto  0.09 ± 0.10
+barata   mono               ventaja de sus acciones -0.67; por el grupo -1.20 ± 0.13; resto  0.52 ± 0.11
+barata   per                ventaja de sus acciones  1.68; por el grupo  3.36 ± 0.22; resto -1.68 ± 0.22
+barata   momentum           ventaja de sus acciones -2.27; por el grupo -0.95 ± 0.13; resto -1.31 ± 0.55
+tamano   comprar-mantener   ventaja de sus acciones  0.99; por el grupo -0.13 ± 0.15; resto  1.12 ± 0.17
+tamano   aportacion         ventaja de sus acciones  0.70; por el grupo  0.03 ± 0.10; resto  0.67 ± 0.13
+tamano   mono               ventaja de sus acciones -0.67; por el grupo  0.21 ± 0.12; resto -0.88 ± 0.08
+tamano   per                ventaja de sus acciones  1.68; por el grupo -0.31 ± 0.19; resto  1.99 ± 0.21
+tamano   momentum           ventaja de sus acciones -2.27; por el grupo -0.24 ± 0.12; resto -2.02 ± 0.52

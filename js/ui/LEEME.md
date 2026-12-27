@@ -1,7 +1,7 @@
 # La interfaz y cómo se le añade una vista
 
 `index.html` → `js/ui/app.js` (arranque), `cliente.js` (el worker), `controles.js` (cabecera y piezas), `panel.js` (reglas),
-`archivos.js`, `rutas.js` (dirección), `estado.js` (tema y preferencias). Gráficas: `graficas/LEEME.md`. Datos: `../trabajador/LEEME.md`.
+`archivos.js`, `rutas.js` (dirección), `historial.js` (entradas del navegador), `estado.js` (tema y preferencias). Gráficas: `graficas/LEEME.md`. Datos: `../trabajador/LEEME.md`.
 
 ## Añadir una vista sin tocar ningún fichero compartido
 
@@ -39,7 +39,7 @@ de la simulación. Al desmontar se anulan solas las suscripciones, los `al(…)`
 | `suscribir(consultas, fn, { cadaMs })` | `fn(datos, dia)`; `datos` **siempre es un array**, en el orden de las consultas (series, `{lista}` o `{ficha, clave}`). Devuelve `{ cambiar(consultas), parar() }`. Es la forma normal de pintar: llega al momento y cada vez que avanza |
 | `consultar(c)`, `lista(nombre, ops)`, `ficha(clase, clave)` | promesas, una sola vez |
 | `al(tipo, fn)` | `'estado'`, `'sucesos'`, `'parametros'` |
-| `seguir(id)`, `exportar(que, formato)`, `marcha()`, `pausa()`, `paso(dias)`, `parametros(cambios)` | como en el worker. Para cambios de reglas del usuario, mejor `abrirPanel()`: los que se hagan con `parametros` no quedan en el enlace |
+| `seguir(id)`, `exportar(que, formato)`, `marcha()`, `pausa()`, `paso(dias)`, `parametros(cambios)` | como en el worker. Para cambios de reglas del usuario, `cambiarReglas(cambios)` o `abrirPanel()`: los que se hagan con `parametros` no quedan en el enlace |
 | `contrafactual(op, alProgreso)` | `{ promesa, cancelar() }`; la promesa da `null` si se cancela |
 | `params` | los parámetros de la dirección que son tuyos (`{ e: '3', rango: '20-25' }`), en texto |
 | `fijar({ e: 7 })` | anota el estado de la vista en la dirección (para compartir), sin remontar. No uses las claves `exp, brazo, semilla, p, comp, int, dia, auto, rodaje, vista` |

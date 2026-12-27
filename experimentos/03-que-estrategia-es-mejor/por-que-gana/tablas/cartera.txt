@@ -1,0 +1,12 @@
+comprar-mantener   real   0.99±0.11  cong21   1.00±0.11  cong252   1.01±0.11  cong1260   1.09±0.11
+aportacion         real   0.70±0.09  cong21   0.70±0.09  cong252   0.73±0.09  cong1260   0.78±0.08
+mono               real  -0.67±0.08  cong21  -0.63±0.08  cong252  -0.75±0.08  cong1260  -0.57±0.08
+equiponderada      real  -7.06±0.12  cong21  -0.03±0.03  cong252  -0.00±0.00  cong1260   0.00±0.00
+per                real   1.68±0.11  cong21   2.01±0.10  cong252   2.71±0.09  cong1260   2.30±0.11
+esperar-caida      real   3.46±0.14  cong21   1.51±0.11  cong252  -1.10±0.07  cong1260  -0.93±0.07
+contraria          real  -3.85±0.30  cong21  -2.96±0.27  cong252  -2.66±0.16  cong1260  -1.04±0.10
+momentum           real  -2.28±0.31  cong21  -1.58±0.20  cong252  -0.70±0.09  cong1260  -0.36±0.09
+valor-intrinseco   real   2.80±0.14  cong21   2.69±0.12  cong252   2.67±0.11  cong1260   1.89±0.15
+fondo              real  -0.04±0.01  cong21   0.02±0.01  cong252   0.06±0.01  cong1260   0.18±0.01
+inversores         real   0.55±0.02  cong21   0.18±0.02  cong252   0.20±0.02  cong1260   0.32±0.03
+creador            real -11.23±0.56  cong21  -0.46±0.11  cong252   0.05±0.03  cong1260   0.18±0.03

@@ -1,0 +1,16 @@
+baratas (cuarta parte)               frente al indice, al anio siguiente   5.26 ± 0.30
+caras                                frente al indice, al anio siguiente  -6.57 ± 0.53
+que mas reparten en total            frente al indice, al anio siguiente   3.86 ± 0.25
+que menos                            frente al indice, al anio siguiente  -6.49 ± 0.44
+mas dividendo                        frente al indice, al anio siguiente   2.73 ± 0.29
+menos dividendo                      frente al indice, al anio siguiente  -6.10 ± 0.38
+mas recompran                        frente al indice, al anio siguiente   3.44 ± 0.29
+mas amplian o menos recompran        frente al indice, al anio siguiente  -3.40 ± 0.57
+baratas, comprando un mes despues    frente al indice, al anio siguiente   5.55 ± 0.45
+caras, un mes despues                frente al indice, al anio siguiente  -6.43 ± 0.54
+pendiente conjunta por desviacion: barata 4.21, reparte 0.59
+  de mas en comprar-mantener   baratas  0.26  reparten  0.24 (desviaciones)
+  de mas en aportacion         baratas  0.18  reparten  0.16 (desviaciones)
+  de mas en mono               baratas -0.38  reparten -0.33 (desviaciones)
+  de mas en per                baratas  0.90  reparten  0.79 (desviaciones)
+  de mas en momentum           baratas -0.21  reparten -0.22 (desviaciones)

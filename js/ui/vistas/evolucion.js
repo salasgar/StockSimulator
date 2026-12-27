@@ -56,7 +56,7 @@ export default {
         paneles: [{ id: 'gen', alto: 3, titulo: 'Valor del gen', formato: formatoGen(gen) }, ...(t ? [{ id: 'pos', alto: 2, titulo: 'Posición dentro de lo posible', formato: 'porcentaje' }] : [])],
         series: [
           { id: 'banda', panel: 'gen', tipo: 'banda', nombre: '8 de cada 10 (y la mediana)', color: '--serie-1' },
-          ...(t ? [{ id: 'real', panel: 'pos', nombre: 'Este gen (media)', color: '--serie-1' }, { id: 'testigo', panel: 'pos', nombre: 'Testigo (no sirve para nada)', color: '--tinta-apagada', discontinua: true }] : []),
+          ...(t ? [{ id: 'real', panel: 'pos', nombre: 'Este gen (media)', color: '--serie-2' }, { id: 'testigo', panel: 'pos', nombre: 'Testigo (no sirve para nada)', color: '--tinta-apagada', discontinua: true }] : []),
         ],
       });
       const g = gSerie;
