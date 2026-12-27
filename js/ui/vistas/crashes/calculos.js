@@ -34,18 +34,29 @@ export function ganadoresPerdedores(empresas, n = 5) {
   return { total: filas.length, mejores: filas.slice(0, n), peores: filas.slice(-n).reverse(), sectores };
 }
 
-/** La cascada de la caída: { nombre, valor } en puntos logarítmicos (suman EXACTAMENTE el total). */
+/** La cascada de la caída: { nombre, valor } en puntos logarítmicos (suman EXACTAMENTE el total). Las tres primeras vienen de fuera de la bolsa; la última, de dentro. */
 export function cascada(d) {
+  const prima = d.prima || 0;
   return [
-    { clave: 'beneficios', nombre: 'Lo que ganan las empresas', valor: 100 * d.beneficios, ayuda: 'Lo que valían las empresas, con el tipo de interés normal.' },
+    { clave: 'beneficios', nombre: 'Lo que ganan las empresas', valor: 100 * d.beneficios, ayuda: 'Las noticias sobre sus beneficios cambian lo que valen.' },
     { clave: 'tipos', nombre: 'El tipo de interés', valor: 100 * d.tipos, ayuda: 'Con el dinero más caro, lo mismo vale menos hoy.' },
-    { clave: 'animo', nombre: 'El ánimo de los inversores', valor: 100 * d.animo, ayuda: 'Lo que se paga de más o de menos sobre lo que vale.' },
+    { clave: 'prima', nombre: 'Las noticias generales', valor: 100 * prima, ayuda: 'Vienen puestas de fuera y cambian lo que se le pide a la bolsa a cambio del riesgo (la «prima»): si se le pide más, se paga menos por lo mismo.' },
+    { clave: 'animo', nombre: 'La propia bolsa', valor: 100 * (d.animo - prima), ayuda: 'Lo que queda: lo que se paga de más o de menos por cómo compran y venden los inversores.' },
   ];
 }
 
+/** Quien compra y vende sin ser un inversor con estrategia. */
+const GRUPOS = { fondos: 'Los fondos', empresas: 'Las propias empresas', central: 'El banco central', real: 'La economía real' };
+
 /** Ventas del análisis (explicar.js → vendedores) como filas para barras. `familias`: id → nombre. */
 export function ventasEnFilas(lista, tipo, familias = {}) {
-  return lista.slice(0, 6).map((x) => ({ nombre: tipo === 'motivo' ? MOTIVOS[x.clave] || x.clave : familias[x.clave]?.nombre ?? familias[x.clave] ?? x.clave, parte: x.parte }));
+  return lista.slice(0, 6).map((x) => ({ nombre: tipo === 'motivo' ? MOTIVOS[x.clave] || x.clave : familias[x.clave]?.nombre ?? familias[x.clave] ?? GRUPOS[x.clave] ?? x.clave, parte: x.parte }));
+}
+
+/** Las frases del análisis citan la estrategia por su etiqueta interna («fomo»): aquí se cambia por su nombre. `estrategias`: info.estrategias. */
+export function conNombres(frase, estrategias = []) {
+  const nombre = new Map(estrategias.map((e) => [e.etiqueta, e.nombre]));
+  return frase.replace(/quien más vendió, «([^»]+)»/, (todo, g) => (nombre.has(g) ? `la estrategia que más vendió, «${nombre.get(g)}»` : GRUPOS[g] ? `quien más vendió, ${GRUPOS[g].toLowerCase()}` : todo));
 }
 
 /** Lo que se cuenta del estado previo: { clave, nombre, formato }. */

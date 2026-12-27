@@ -96,6 +96,15 @@ export function porcentaje(v, { decimales, signo = false } = {}) {
   return numero(p, dec, { signo }) + ESPACIO + '%';
 }
 
+/** Clase del color de una variación, según lo que se lee: si con esos decimales queda en 0, ni verde ni rojo. */
+export function claseCambio(v, decimales = 1) {
+  const x = malo(v) ? 0 : Number((v * 100).toFixed(decimales));
+  return x < 0 ? 'baja' : x > 0 ? 'sube' : '';
+}
+
+/** «20 %» y «5 €» no se parten de línea: el espacio entre la cifra y su unidad pasa a ser duro. */
+export const pegarUnidades = (t) => t.replace(/(\d) (?=[%€])/g, `$1${ESPACIO}`);
+
 /** Diferencia de dos tipos, en puntos porcentuales: 0,015 → «1,5 p. p.». */
 export function puntos(v, { decimales = 1, signo = false } = {}) {
   if (malo(v)) return '—';

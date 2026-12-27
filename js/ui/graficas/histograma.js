@@ -67,8 +67,8 @@ export function crearHistograma(contenedor, op = {}) {
         leer(px) {
           const i = Math.floor(((px - area.x) / area.w) * cuentas.length);
           if (i < 0 || i >= cuentas.length) return null;
-          const filas = [{ color, nombre: 'Casos', valor: `${formatear(cuentas[i])} (${formatear(cuentas[i] / n, 'porcentaje')})` }];
-          if (op.curva !== false && desv > 0) filas.push({ nombre: 'Si fuera normal', valor: formatear(normal((bordes[i] + bordes[i + 1]) / 2), 'numero') });
+          const filas = [{ color, nombre: op.nombreY ?? 'Casos', valor: `${formatear(cuentas[i])} (${formatear(cuentas[i] / n, 'porcentaje')})` }];
+          if (op.curva !== false && desv > 0) filas.push({ nombre: 'Según la campana', valor: formatear(normal((bordes[i] + bordes[i + 1]) / 2), 'numero') });
           return { cab: `De ${formatear(bordes[i], op.formato)} a ${formatear(bordes[i + 1], op.formato)}`, filas };
         },
       };
@@ -76,14 +76,14 @@ export function crearHistograma(contenedor, op = {}) {
     tabla() {
       const t = h0 ?? contarHistograma(d.valores, op.cubos ?? 40, d.min, d.max);
       return {
-        cabeceras: ['Desde', 'Hasta', 'Casos'],
+        cabeceras: ['Desde', 'Hasta', op.nombreY ?? 'Casos'],
         filas: [...t.cuentas].map((c, i) => [formatear(t.bordes[i], op.formato), formatear(t.bordes[i + 1], op.formato), formatear(c)]),
       };
     },
   });
   if (op.curva !== false) simple.leyenda([
     { id: 'datos', nombre: op.nombreDatos ?? 'Simulación', color: op.color ? `var(${op.color})` : 'var(--serie-1)', forma: 'cuadro' },
-    { id: 'normal', nombre: 'Normal con la misma media y desviación', color: 'var(--tinta)', forma: 'discontinua' },
+    { id: 'normal', nombre: op.nombreCurva ?? 'Campana de Gauss con la misma media y desviación', color: 'var(--tinta)', forma: 'discontinua' },
   ]);
   return {
     ...simple,

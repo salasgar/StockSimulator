@@ -42,13 +42,13 @@ export function tablaEmpresas(sectores, { alAbrir, alComparar }) {
         return nx || ny ? nx - ny : sentido * (x === y ? 0 : x > y ? 1 : -1);
       });
     cuerpo.replaceChildren(...vistas.map((f) => h('tr', {},
-      h('td', { class: 'vm-fija' },
+      h('td', { class: 'vm-fija' }, h('div', { class: 'vm-quien' },
         h('input', { type: 'checkbox', checked: elegidas.has(f.id), 'aria-label': `Elegir ${f.nombre} para comparar`, onchange: (e) => {
           if (e.target.checked && elegidas.size >= 8) { e.target.checked = false; aviso.textContent = 'Se pueden comparar 8 como mucho.'; return; }
           if (e.target.checked) elegidas.add(f.id); else elegidas.delete(f.id);
           estado();
         } }),
-        h('button', { type: 'button', class: 'vm-empresa', onclick: () => alAbrir(f.id), title: f.nombre }, h('strong', {}, f.simbolo), h('span', {}, f.nombre))),
+        h('button', { type: 'button', class: 'vm-empresa', onclick: () => alAbrir(f.id), title: f.nombre }, h('strong', {}, f.simbolo), h('span', {}, f.nombre)))),
       COLUMNAS.slice(1).map((c) => h('td', {}, c.pinta ? c.pinta(f) : c.valor(f))),
       h('td', {}, f.mini ? minigrafica(f.mini, { ancho: 80, alto: 24, etiqueta: `Precio de ${f.nombre} en el último año` }) : '—'))));
   }
@@ -58,7 +58,7 @@ export function tablaEmpresas(sectores, { alAbrir, alComparar }) {
     aviso.textContent = '';
   }
 
-  const filtro = h('input', { class: 'campo', type: 'search', placeholder: 'Buscar por nombre o símbolo', 'aria-label': 'Buscar empresa', oninput: (e) => { texto = e.target.value; pintar(); } });
+  const filtro = h('input', { class: 'campo', type: 'search', placeholder: 'Buscar empresa', 'aria-label': 'Buscar empresa', oninput: (e) => { texto = e.target.value; pintar(); } });
   const porSector = seleccion('Sector', [{ valor: '', nombre: 'Todos los sectores' }, ...sectores.map((s) => ({ valor: s.id, nombre: s.nombre }))], '', (v) => { sector = v; pintar(); });
   const raiz = tarjeta('Las empresas',
     'Cada fila es una empresa. Pulsa su nombre para ver su ficha, o una cabecera para ordenar. Marca hasta 8 casillas y pulsa «Comparar» para ver sus precios juntos. La última columna es el dibujo del precio en el último año.',

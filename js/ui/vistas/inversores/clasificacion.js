@@ -13,7 +13,7 @@ export function crearClasificacion(est) {
   const COLUMNAS = [
     { id: 'nombre', titulo: 'Estrategia', valor: nombre, sentido: 1 },
     { id: 'rpt', titulo: 'Gana al año', valor: (f) => f.rpt, texto: (f) => porcentaje(f.rpt, { signo: true }),
-      que: 'Lo que crece al año, de media compuesta, el dinero invertido siguiendo la estrategia, ya pagados comisiones y costes.' },
+      que: 'Lo que crece al año, de media compuesta, el dinero invertido siguiendo la estrategia, ya pagados comisiones y costes. No descuenta la inflación (los precios suben alrededor de un 2 % al año): para saber si una estrategia es buena, mira las dos columnas siguientes.' },
     { id: 'mono', titulo: 'Frente al mono', valor: (f) => (f.frenteMono ? f.frenteMono.media : f.esMono ? 0 : NaN),
       texto: (f) => {
         if (f.esMono) return 'es el mono';
@@ -29,12 +29,12 @@ export function crearClasificacion(est) {
     { id: 'volatilidad', titulo: 'Vaivén anual', valor: (f) => f.volatilidad, texto: (f) => porcentaje(f.volatilidad), sentido: 1,
       que: 'Volatilidad: cuánto sube y baja en un año normal. Más alto, más sobresaltos.' },
     { id: 'caida', titulo: 'Peor caída', valor: (f) => f.caidaMaxima, texto: (f) => porcentaje(f.caidaMaxima),
-      que: 'La mayor bajada desde un máximo hasta el suelo siguiente.' },
+      que: 'La mayor bajada desde un máximo hasta el suelo siguiente. Ojo: unas estrategias guardan más dinero en el banco que otras, y las que guardan más caen menos sin que eso quiera decir que elijan mejor.' },
     { id: 'sharpe', titulo: 'Sharpe', valor: (f) => f.sharpe, texto: (f) => `${numero(f.sharpe, 2)}`,
       que: 'Sharpe: lo ganado por encima del interés sin riesgo por cada punto de vaivén. Más alto es mejor; 0 significa que no compensó arriesgar.' },
     { id: 'ruina', titulo: 'Se arruinan', valor: (f) => f.ruinaAnual, texto: (f) => `${porcentaje(f.ruinaAnual)} al año`, sentido: 1,
       que: 'Qué parte de sus inversores desaparece cada año porque no puede pagar sus gastos o sus deudas.' },
-    { id: 'crias', titulo: 'Divisiones', valor: (f) => f.nacidos, texto: (f) => `${numero(f.nacidos, 0)} hijas`,
+    { id: 'crias', titulo: 'Divisiones', valor: (f) => f.nacidos, texto: (f) => `${numero(f.nacidos, 0)} ${f.nacidos === 1 ? 'hija' : 'hijas'}`,
       que: 'Cuántas veces un inversor de la estrategia se hizo tan rico que se dividió en dos.' },
     { id: 'vida', titulo: 'Vida de los arruinados', valor: (f) => vidas[f.etiqueta] ?? NaN, texto: (f) => (vidas[f.etiqueta] === undefined ? 'ninguno' : `${numero(vidas[f.etiqueta], 1)} años`),
       que: 'Cuántos años aguantaron, de media, los que acabaron arruinados.' },
@@ -61,7 +61,7 @@ export function crearClasificacion(est) {
     const antes = cuerpo.querySelector('.vi-clasificacion');
     const e = elegida && est[elegida];
     cuerpo.replaceChildren(...[
-      explica(`Medido desde el ${anio(entrada.desde)} hasta el ${anio(entrada.desde + entrada.dias - 1)} (${numero(anios, 1)} años)${entrada.desde ? '; los primeros años son de rodaje y no cuentan' : ''}. Pulsa un título para ordenar y un nombre para saber qué hace; si no caben todas las columnas, desliza la tabla hacia un lado. La fila marcada es el mono.`),
+      explica(`Medido desde el ${anio(entrada.desde)} hasta el ${anio(entrada.desde + entrada.dias - 1)} (${numero(anios, 1)} años)${entrada.desde ? '; los primeros años son de rodaje y no cuentan' : ''}. Las ganancias no descuentan la inflación. Pulsa un título para ordenar y un nombre para saber qué hace; si no caben todas las columnas, desliza la tabla hacia un lado. La fila marcada es el mono.`),
       e ? h('div', { class: 'vi-ficha' }, h('p', {}, h('strong', {}, `${e.nombre}. `), e.descripcion), h('p', { class: 'explica' }, e.representa)) : null,
       caja,
       h('details', {}, h('summary', {}, 'Qué significa cada columna'), h('dl', { class: 'vi-glosario' }, COLUMNAS.slice(1).map((c) => [h('dt', {}, c.titulo), h('dd', {}, c.que)])))].filter(Boolean));

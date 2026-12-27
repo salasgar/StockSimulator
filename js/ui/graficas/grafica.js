@@ -66,7 +66,8 @@ export function crearGrafica(contenedor, opciones = {}) {
       }
     }
     let lo = Infinity, hi = -Infinity;
-    for (const s of S) if (s.x.length) { lo = Math.min(lo, s.x[0]); hi = Math.max(hi, s.x[s.x.length - 1]); }
+    // Las columnas van centradas en su punto: medio paso más a cada lado para que la primera y la última quepan enteras.
+    for (const s of S) if (s.x.length) { const m = s.barras ? pasoX(s) / 2 : 0; lo = Math.min(lo, s.x[0] - m); hi = Math.max(hi, s.x[s.x.length - 1] + m); }
     ext = lo <= hi ? [lo, hi === lo ? lo + 1 : hi] : [0, 1];
   }
 

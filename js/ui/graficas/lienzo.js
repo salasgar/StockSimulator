@@ -98,7 +98,7 @@ export function el(tag, clase, attrs = {}) {
   const e = document.createElement(tag);
   if (clase) e.className = clase;
   for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'texto') e.textContent = v;
+    if (k === 'texto') e.textContent = typeof v === 'string' ? v.replace(/(\d) (?=[%€])/g, '$1\u00a0') : v;
     else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? '' : v);
   }
   return e;

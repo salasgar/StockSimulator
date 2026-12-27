@@ -31,7 +31,7 @@ export default {
       const series = claves.map((k) => ({
         id: `${medida}:${k}`, panel: 'p', tipo: 'apilada', nombre: dentro ? est[k].nombre : FAMILIA_NOMBRE[k], color: dentro ? est[k].color : `--fam-${k}`,
       }));
-      const formato = modo === '100' ? 'porcentaje' : medida === 'patrimonio' ? 'compacto' : 'numero';
+      const formato = modo === '100' ? 'porcentaje' : medida === 'patrimonio' ? 'euros' : 'numero';
       reparto = crearGrafica(zonaReparto, {
         titulo: medida === 'patrimonio' ? 'Cuánto dinero tiene cada una' : 'Cuántos inversores la siguen',
         descripcion: medida === 'patrimonio' ? (modo === '100' ? 'Parte del dinero de todos los inversores (%).' : 'Suma de lo que tienen sus inversores, descontadas sus deudas (euros).')
@@ -110,7 +110,7 @@ export default {
       const e = entrada, r = e && e.dias > SESIONES_ANIO ? regimenes(e) : null;
       if (!r || !r.columnas.length) zonaCalor.append(nota());
       else {
-        const columnas = r.columnas.map((c) => `${c.nombre} (${numero(c.anios, c.anios < 10 ? 1 : 0)} a)`), filas = r.filas.map((f) => est[f.etiqueta]?.nombre ?? f.etiqueta);
+        const columnas = r.columnas.map((c) => `${c.nombre} (${numero(c.anios, c.anios < 10 ? 1 : 0)} años)`), filas = r.filas.map((f) => est[f.etiqueta]?.nombre ?? f.etiqueta);
         calorG[0] = crearCalor(zonaCalor, { titulo: 'Frente al índice, en puntos al año', alto: 60 + 20 * filas.length, filas, columnas, formato: (v) => numero(v * 100, 1, { signo: true }) });
         calorG[0].poner({ valores: r.filas.flatMap((f) => f.valores), filas, columnas });
       }

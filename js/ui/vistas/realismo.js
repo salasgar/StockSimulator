@@ -1,11 +1,10 @@
 // Vista «Realismo»: los 17 hechos estilizados de esta simulación, uno a uno contra la bolsa real.
 import { h, boton } from '../controles.js';
 import { crearGrafica, crearHistograma } from '../graficas/graficas.js';
-import { numero, porcentaje } from '../formato.js';
 import { hechosEstilizados } from '../../motor/analisis/hechos.js';
 import { rentabilidades, absolutos, autocorrelacion } from '../../motor/analisis/estadistica.js';
 import { explica, seccion, tablaSimple, primerDia, alAvanzar } from './crashes/comun.js';
-import { darFormato, estadoHecho, resumenHechos, textoRango, SIGNIFICADO } from './crashes/realismo-calculos.js';
+import { estadoHecho, resumenHechos, textoRango, etiquetasDe, valoresDe, darFormato, SIGNIFICADO, ETIQUETAS, DE_FUERA } from './crashes/realismo-calculos.js';
 
 let sesion = null;
 
@@ -16,32 +15,44 @@ export default {
   montar(cont, cliente) {
     const s = sesion = { grafs: [], vivo: true };
     const rodaje = cliente.info.parametros['evolucion.rodaje'] ?? 0;
-    const cuerpo = h('div', { class: 'cr-bloque' }); let referencia = null;
-    fetch('datos/referencia-real.json').then((r) => (r.ok ? r.json() : null)).then((d) => { referencia = d; if (s.e && s.vivo) pintar(s.e); }).catch(() => {});
+    const cuerpo = h('div', { class: 'cr-bloque' }); let referencia = null, ocho = null;
+    const leer = (ruta) => fetch(ruta).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([leer('datos/referencia-real.json'), leer('datos/realismo.json')]).then(([a, b]) => { referencia = a; ocho = b?.punto ?? null; if (s.e && s.vivo) pintar(s.e); });
     cont.append(h('div', {}, h('h2', {}, '¿Se parece a una bolsa de verdad?'),
-      explica('Diecisiete cosas que se cumplen en casi todas las bolsas reales, medidas en esta simulación. Un «no se cumple» no es un fallo escondido: es lo que sale, y se publica.')),
+      explica('Diecisiete cosas que se cumplen en casi todas las bolsas reales, medidas en esta simulación. No todas valen lo mismo: unas se usaron para ajustar el simulador, otras vienen puestas desde fuera y solo unas pocas son una prueba de verdad. Cada una lleva su etiqueta.')),
     cuerpo,
-    h('p', { class: 'cr-rotulo', role: 'note' }, h('strong', {}, 'Ojo. '), 'Una sola simulación no basta: el azar mueve estas cifras. Los hechos marcados con «cumplirlo dice poco» también los cumple una bolsa de puro azar. Y la bolsa real tampoco los cumple en todos los periodos.'));
+    h('p', { class: 'cr-rotulo', role: 'note' }, h('strong', {}, 'Ojo. '), 'Una sola simulación no basta: el azar mueve estas cifras, y por eso al lado va lo que sale en ocho. Algunos hechos también los cumple una bolsa de puro azar (se dice al abrir cada uno). Y la bolsa real tampoco los cumple en todos los periodos.'));
 
     const pintar = (e) => {
       s.e = e; s.grafs.forEach((g) => g.destruir()); s.grafs = []; cuerpo.replaceChildren();
       if (e.dias < 504) { cuerpo.append(explica('Hace falta al menos un par de años simulados fuera del rodaje para medir esto. Dale a «reproducir» y vuelve.')); return; }
       const { hechos } = hechosEstilizados(e), r = resumenHechos(hechos), fuentes = referencia?.fuentes || {};
       const nota = (n) => referencia?.hechos?.find((x) => x.n === n);
-      cuerpo.append(seccion('Resumen', explica(`De los ${r.medidos} hechos que se pueden medir con estos datos, se cumplen ${r.cumplen}. De los ${r.calibran} que sirvieron para ajustar el simulador, se cumplen ${r.cumplenCalibran}; los demás son una comprobación independiente.`),
-        boton('Volver a medir', () => repetir.ya())));
-      cuerpo.append(seccion('Los 17 hechos', tablaSimple(['', 'Hecho', 'Esta simulación', 'Rango admitido', 'La bolsa real', 'Es…'], hechos.map((x) => {
-        const est = estadoHecho(x), ref = nota(x.n);
+      const chip = (id) => h('span', { class: `etiqueta cr-et cr-et-${id}` }, ETIQUETAS[id].nombre);
+      const cuales = (id) => hechos.filter((x) => etiquetasDe(x).includes(id)).map((x) => x.n).join(', ');
+      cuerpo.append(seccion('Resumen',
+        h('dl', { class: 'cifras cr-resumen' },
+          h('div', {}, h('dt', {}, 'De calibración'), h('dd', {}, `${r.cumplenCalibran} de ${r.calibran} se cumplen`), h('dd', { class: 'cr-ayuda' }, 'Se ajustó el simulador para que salieran')),
+          h('div', {}, h('dt', {}, 'De comprobación'), h('dd', {}, `${r.cumplenComprueban} de ${r.comprueban} se cumplen`), h('dd', { class: 'cr-ayuda' }, 'No se usaron para ajustar: son la prueba'))),
+        h('div', { class: 'fila-botones' }, boton('Volver a medir', () => repetir.ya()))));
+      cuerpo.append(seccion('Cómo leer las etiquetas', h('dl', { class: 'cr-leyenda' }, Object.keys(ETIQUETAS).map((id) => h('div', {}, h('dt', {}, chip(id)), h('dd', {}, ETIQUETAS[id].que, ` Hechos ${cuales(id)}.`)))),
+        explica('Las noticias de fuera son de dos tipos: las que cambian lo que se le pide a la bolsa a cambio del riesgo, y las rachas (épocas en que las noticias son más grandes). Las inventa el programa al azar; ningún inversor las causa. La columna «Sin noticias de fuera» dice qué sale al apagarlas.')));
+      const lista = (l) => h('ul', { class: 'cr-valores' }, l.map((v) => h('li', {}, v)));
+      cuerpo.append(seccion('Los 17 hechos', tablaSimple(['', 'Hecho', 'Esta simulación', 'Ocho simulaciones (mediana)', 'Sin noticias de fuera (mediana)', 'Rango admitido', 'La bolsa real'], hechos.map((x) => {
+        const est = estadoHecho(x), ref = nota(x.n), fuera = DE_FUERA[x.n], o = ocho && [...ocho.hechos, ...(ocho.comprobacion || [])].find((q) => q.n === x.n);
         return [h('span', { class: `cr-sem cr-sem-${est.clase}`, title: est.texto }, est.simbolo, h('span', { class: 'cr-sr' }, ` ${est.texto}`)),
-          h('details', { class: 'cr-hecho' }, h('summary', {}, h('strong', {}, `${x.n}. ${x.nombre}`)),
-            h('p', {}, SIGNIFICADO[x.id] || x.medida), h('p', { class: 'cr-ayuda' }, `Mide: ${x.medida}.`),
-            ref ? h('p', { class: 'cr-ayuda' }, `${ref.periodo ? `${ref.periodo}. ` : ''}${ref.rango ? `${ref.rango}. ` : ''}${ref.nota || ''}`, (ref.fuentes || []).map((f) => fuentes[f] ? [' ', h('a', { href: fuentes[f].enlace, rel: 'noopener', target: '_blank' }, fuentes[f].nombre.split(',')[0])] : null), ref.contrastado === false ? ' (sin contrastar)' : '') : null,
-            x.azar ? h('p', { class: 'cr-ayuda' }, 'Cumplirlo dice poco: lo cumple también una bolsa de puro azar.') : null),
-          h('span', {}, darFormato(x.unidad, x.valor), ...(x.tambien || []).map((t) => h('span', { class: 'cr-ayuda' }, ` · ${darFormato(x.unidad, t.valor)}`))),
-          textoRango(x.unidad, x.aceptable), textoRango(x.unidad, x.real), `${x.calibra ? 'Calibrado' : 'Comprobación'}${x.fiabilidad ? ` · dato real ${x.fiabilidad}` : ''}`];
-      }))));
+          h('div', { class: 'cr-hecho' }, h('strong', {}, `${x.n}. ${x.nombre}`), h('span', { class: 'cr-ets' }, etiquetasDe(x).map(chip)),
+            h('p', {}, SIGNIFICADO[x.id] || x.medida),
+            h('details', {}, h('summary', {}, 'Más detalles'),
+              fuera?.texto ? h('p', {}, fuera.texto) : null,
+              h('p', { class: 'cr-ayuda' }, `Mide: ${x.medida}. ${{ alta: 'Una sola simulación ya da una idea bastante buena de esta cifra.', media: 'De una simulación a otra, esta cifra cambia algo.', baja: 'De una simulación a otra, esta cifra cambia mucho.' }[x.fiabilidad] ?? ''}`),
+              ref ? h('p', { class: 'cr-ayuda' }, 'La bolsa real: ', `${ref.periodo ? `${ref.periodo}. ` : ''}${ref.rango ? `${ref.rango}. ` : ''}${ref.nota || ''}`, (ref.fuentes || []).map((f) => fuentes[f] ? [' ', h('a', { href: fuentes[f].enlace, rel: 'noopener', target: '_blank' }, fuentes[f].nombre.split(',')[0])] : null), ref.contrastado === false ? ' (sin contrastar)' : '') : null,
+              x.azar ? h('p', { class: 'cr-ayuda' }, 'Cumplirlo dice poco: a menudo lo cumple también una bolsa de puro azar.') : null)),
+          lista(valoresDe(x, [x.valor, ...(x.tambien || []).map((t) => t.valor)])), o ? darFormato(x.unidad, o.valor) : '—', fuera ? lista(valoresDe(x, fuera.sin)) : '—',
+          textoRango(x.unidad, x.aceptable), textoRango(x.unidad, x.real)];
+      }), { apilada: true })));
 
-      const rent = rentabilidades(e.global), g1 = crearHistograma(h('div'), { titulo: 'Rentabilidades diarias del índice', nombreX: 'Rentabilidad de un día', formato: 'porcentaje', cubos: 60, curva: true, logY: true,
+      const rent = rentabilidades(e.global), g1 = crearHistograma(h('div'), { titulo: 'Rentabilidades diarias del índice', nombreX: 'Rentabilidad de un día', formato: 'porcentaje', cubos: 60, curva: true, logY: true, nombreY: 'Días',
         descripcion: 'La línea es la campana de Gauss con la misma media y desviación. Si las colas la superan, hay más días extremos de los que daría el azar sencillo (como en la bolsa real).' });
       s.grafs.push(g1); g1.poner({ valores: Array.from(rent) });
       const caja1 = h('div'); caja1.append(g1.raiz);

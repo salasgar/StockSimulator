@@ -51,7 +51,7 @@ function banco(cont, cliente, ctx, subs) {
   const col = h('div', { class: 'vm-graficas' }), col2 = h('div', { class: 'vm-graficas' });
   const credito = ctx.g(crearGrafica(col, {
     titulo: 'Lo que presta y lo que le han dejado', alto: 260, grupo: 'banca',
-    descripcion: 'En euros, cada día. Si el crédito para comprar acciones crece deprisa, hay más gente comprando con dinero prestado: el mercado sube más, y cae peor.',
+    descripcion: 'En euros, cada día. El crédito para acciones es dinero prestado para comprar en bolsa. Si las acciones bajan mucho, el banco obliga a vender a quien compró así. Las franjas rojas son los crashes.',
     paneles: [{ id: 'e', formato: F.eur }],
     series: [['prestamos', 'Préstamos a la economía'], ['creditoMargen', 'Crédito para acciones'], ['depositos', 'Depósitos'], ['cajaBanco', 'Capital del banco']]
       .map(([id, nombre]) => ({ id, panel: 'e', nombre })),
@@ -119,7 +119,7 @@ function banco(cont, cliente, ctx, subs) {
     if (hay && !precio) {
       precio = ctx.g(crearGrafica(cot, {
         titulo: 'La acción del banco', alto: 220, grupo: 'banca',
-        descripcion: 'Precio de una acción del banco. Cuando los impagos aumentan, suele caer antes que el resto.',
+        descripcion: 'Precio de una acción del banco. Sus beneficios dependen de los intereses que cobra y de los impagos que sufre.',
         paneles: [{ id: 'p', escala: 'log', formato: F.precio }], series: [{ id: 'p', panel: 'p', nombre: f.simbolo }],
       }));
       subs.push(cliente.suscribir([{ serie: 'empresas', claves: [`cierre:${f.empresa}`], puntos: PUNTOS }], ([r]) => precio.poner({ x: r.x, series: { p: r.y[`cierre:${f.empresa}`] } }), { cadaMs: 1000 }));
@@ -140,7 +140,7 @@ function central(cont, cliente, ctx, subs) {
   }));
   const dinero = ctx.g(crearGrafica(col2, {
     titulo: 'El dinero frente a la bolsa', alto: 280, grupo: 'central',
-    descripcion: 'El dinero que los inversores tienen en el banco y el valor de toda la bolsa, en euros (escala logarítmica). Si hay mucho más dinero que hace un tiempo, suele acabar comprando acciones.',
+    descripcion: 'El dinero que los inversores tienen en el banco y el valor de toda la bolsa, en euros (escala logarítmica). Sirve para ver si crecen a la vez; no dice cuál empuja a cuál.',
     paneles: [{ id: 'd', formato: F.eur, escala: 'log' }],
     series: [{ id: 'depositos', panel: 'd', nombre: 'Dinero de los inversores en el banco' },
       { id: 'capitalizacion', panel: 'd', nombre: 'Valor de la bolsa' }, { id: 'carteraCentral', panel: 'd', nombre: 'Cartera del banco central' }],
@@ -192,7 +192,7 @@ function central(cont, cliente, ctx, subs) {
   function pintar(f, b) {
     const m = f.mandos, ultimo = f.ultimoMovimiento;
     cabeza.replaceChildren(tarjeta(null, null, h('h2', {}, 'El banco central'),
-      h('p', { class: 'explica' }, 'No cotiza ni busca ganar dinero. Decide el tipo de interés para que los precios no suban demasiado ni la economía se pare. Cuando el dinero es barato, las acciones y las deudas tienden a crecer.'),
+      h('p', { class: 'explica' }, 'No cotiza ni busca ganar dinero. Decide el tipo de interés para que los precios no suban demasiado ni la economía se pare. Aquí, un tipo más alto hace que lo mismo valga menos hoy, y también encarece las deudas.'),
       cifras(
         cifra('Tipo oficial', porcentaje(f.tipo, { decimales: 2 }), 'Al año'),
         cifra('Tipo a largo plazo', porcentaje(f.tipoLargo, { decimales: 2 }), 'Al año'),

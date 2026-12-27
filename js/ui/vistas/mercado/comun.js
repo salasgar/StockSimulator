@@ -1,13 +1,13 @@
 // Piezas compartidas por las vistas de mercado, empresa y bancos.
 import { h, segmentado } from '../../controles.js';
-import { numero, euros, porcentaje } from '../../formato.js';
+import { numero, euros, porcentaje, claseCambio } from '../../formato.js';
 
 const NADA = (v) => v !== v || v === null || v === undefined;
 
 /** Formatos con su unidad: ninguna cifra va suelta. */
 export const F = {
   puntos: (v) => (NADA(v) ? '—' : `${numero(v, Math.abs(v) >= 100 ? 0 : 1)} pts`),
-  eur: (v) => euros(v, { compacto: true, decimales: Math.abs(v) >= 1000 ? 0 : 2 }).replace('mil€', 'mil\u00a0€'),
+  eur: (v) => (v === 0 ? '0\u00a0€' : euros(v, { compacto: true, decimales: Math.abs(v) >= 1000 ? 0 : 2 }).replace('mil€', 'mil\u00a0€')),
   precio: (v) => euros(v, { decimales: 2 }),
   veces: (v) => (NADA(v) ? '—' : v === Infinity ? 'sin beneficios' : `${numero(v, 1)} veces`),
   pct: (v) => porcentaje(v),
@@ -18,7 +18,7 @@ export const F = {
 
 export function variacion(v) {
   if (NADA(v)) return h('span', {}, '—');
-  return h('span', { class: v < 0 ? 'baja' : v > 0 ? 'sube' : '' }, porcentaje(v, { signo: true }));
+  return h('span', { class: claseCambio(v) }, porcentaje(v, { signo: true }));
 }
 
 /** Gráficas y suscripciones de una vista, para deshacerlo todo de una vez. */

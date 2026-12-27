@@ -2,7 +2,7 @@
 import { h, seleccion } from '../controles.js';
 import { numero, anio, SESIONES_ANIO } from '../formato.js';
 import { crearGrafica, crearHistograma, crearDispersion, crearArbol } from '../graficas/graficas.js';
-import { estrategiasDe, explica, seccion, campo, alDia, FAMILIA_NOMBRE } from './inversores/comun.js';
+import { estrategiasDe, explica, seccion, campo, alDia, formatoGen, valorGen, FAMILIA_NOMBRE } from './inversores/comun.js';
 import { nacimientosYMuertes, dinastias, posicion } from './inversores/calculos.js';
 
 let limpiar = [];
@@ -26,7 +26,7 @@ export default {
     const queEs = h('p', { class: 'explica' });
     const zonaSerie = h('div', {}), zonaHoy = h('div', { class: 'rejilla-2' }), zonaHisto = h('div', {}), zonaNube = h('div', {});
     const selOtro = h('select', { class: 'campo', 'aria-label': 'Segundo gen', onchange: (e) => { otro = e.target.value; pintarHoy(); } });
-    zonaHoy.append(zonaHisto, h('div', {}, campo('Cruzar con', selOtro), zonaNube));
+    zonaHoy.append(zonaHisto, h('div', { class: 'vi-pila' }, campo('Cruzar con', selOtro), zonaNube));
     cont.append(seccion('Los genes, año tras año',
       h('div', { class: 'fila-botones' }, campo('Estrategia', selEstr), campo('Gen', selGen)), queEs, zonaSerie, zonaHoy));
 
@@ -48,12 +48,12 @@ export default {
 
     function cambiarGen() {
       const def = genes.find((g) => g.clave === gen), t = genes.testigo;
-      queEs.textContent = `${def.nombre}: ${def.ayuda}. Al nacer los primeros, se repartió entre ${numero(def.min)} y ${numero(def.max)}.`;
+      queEs.textContent = `${def.nombre}: ${def.ayuda}. Al nacer los primeros, se repartió entre ${valorGen(gen, def.min)} y ${valorGen(gen, def.max)}.`;
       gSerie?.destruir(); sub?.parar(); zonaSerie.replaceChildren();
       gSerie = crearGrafica(zonaSerie, {
         titulo: `${est[cual].nombre}: ${def.nombre}`, alto: 380,
         descripcion: 'Arriba, el valor del gen: la mitad de los inversores está por debajo de la línea, y 8 de cada 10 dentro de la franja. Abajo, dónde cae la media dentro de lo posible (0 % = mínimo, 100 % = máximo), junto a un gen «testigo» que no sirve para nada y solo cambia por azar: si el gen de verdad no se mueve más que el testigo, el cambio puede ser casualidad.',
-        paneles: [{ id: 'gen', alto: 3, titulo: 'Valor del gen' }, ...(t ? [{ id: 'pos', alto: 2, titulo: 'Posición dentro de lo posible', formato: 'porcentaje' }] : [])],
+        paneles: [{ id: 'gen', alto: 3, titulo: 'Valor del gen', formato: formatoGen(gen) }, ...(t ? [{ id: 'pos', alto: 2, titulo: 'Posición dentro de lo posible', formato: 'porcentaje' }] : [])],
         series: [
           { id: 'banda', panel: 'gen', tipo: 'banda', nombre: '8 de cada 10 (y la mediana)', color: '--serie-1' },
           ...(t ? [{ id: 'real', panel: 'pos', nombre: 'Este gen (media)', color: '--serie-1' }, { id: 'testigo', panel: 'pos', nombre: 'Testigo (no sirve para nada)', color: '--tinta-apagada', discontinua: true }] : []),
@@ -79,11 +79,11 @@ export default {
       if (pide !== `${cual}|${gen}|${otro}`) return;
       histo?.destruir(); nube?.destruir(); zonaHisto.replaceChildren(); zonaNube.replaceChildren();
       if (!d.id.length) { zonaHisto.append(explica('No queda ningún inversor vivo con esta estrategia: se ha extinguido.')); histo = nube = null; return; }
-      histo = crearHistograma(zonaHisto, { titulo: `Hoy: cuántos inversores tienen cada valor`, descripcion: `${numero(d.id.length, 0)} inversores vivos. Eje horizontal: ${def.nombre}; vertical: número de inversores.`, alto: 260, nombreX: def.nombre, nombreY: 'Inversores', curva: false });
+      histo = crearHistograma(zonaHisto, { titulo: `Hoy: cuántos inversores tienen cada valor`, descripcion: `${numero(d.id.length, 0)} inversores vivos. Eje horizontal: ${def.nombre}; vertical: número de inversores.`, alto: 260, nombreX: def.nombre, formato: formatoGen(gen), nombreY: 'Inversores', curva: false });
       histo.poner({ valores: d.valores[gen] });
       nube = crearDispersion(zonaNube, {
         titulo: 'Hoy: dos genes a la vez', descripcion: 'Cada punto es un inversor; cuanto más destaca del fondo, más dinero tiene. Al pasar por encima (o tocarlo) se ve su patrimonio.', alto: 260,
-        ejeX: { nombre: def2.nombre }, ejeY: { nombre: def.nombre }, nombreValor: 'Patrimonio', formatoValor: 'euros', alPulsar: (p) => cliente.ir('inversor', { i: d.id[p.indice] }),
+        ejeX: { nombre: def2.nombre, formato: formatoGen(otro) }, ejeY: { nombre: def.nombre, formato: formatoGen(gen) }, nombreValor: 'Patrimonio', formatoValor: 'euros', alPulsar: (p) => cliente.ir('inversor', { i: d.id[p.indice] }),
       });
       nube.poner({ x: d.valores[otro], y: d.valores[gen], valor: d.patrimonio, etiqueta: Array.from(d.id, (i) => `Inversor ${i}`) });
     }

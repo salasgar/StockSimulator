@@ -1,5 +1,6 @@
 // Piezas que comparten las vistas de estrategias, evolución e inversor.
 import { h, boton } from '../../controles.js';
+import { numero, porcentaje } from '../../formato.js';
 
 export const FAMILIA_NOMBRE = Object.freeze({
   azar: 'Azar', indexada: 'Indexada', valor: 'Valor', crecimiento: 'Crecimiento', tendencia: 'Tendencia',
@@ -29,6 +30,11 @@ export function estrategiasDe(info) {
 export const punto = (familia) => h('span', { class: 'punto', style: `background: var(--fam-${familia})`, 'aria-hidden': 'true' });
 export const explica = (...texto) => h('p', { class: 'explica' }, ...texto);
 export const seccion = (titulo, ...hijos) => h('section', { class: 'tarjeta' }, h('h2', { class: 'vi-titulo' }, titulo), ...hijos);
+/** Genes que son una parte (0,2 = 20 %): se leen mejor en tanto por ciento. */
+const EN_PARTES = new Set(['banda', 'prisa', 'caida', 'objetivo', 'miedo', 'stop', 'margen', 'umbral', 'defensa', 'payMax', 'gsal', 'cabeza', 'filtro', 'rotacion', 'suelo', 'hundido', 'accion', 'tolerancia', 'busca']);
+export const formatoGen = (clave) => (EN_PARTES.has(clave) ? 'porcentaje' : 'numero');
+export const valorGen = (clave, v) => (EN_PARTES.has(clave) ? porcentaje(v) : numero(v));
+
 /** Una cifra con su unidad y, debajo, qué significa. */
 export const cifra = (nombre, valor, ayuda) => h('div', {}, h('dt', {}, nombre), h('dd', {}, valor), ayuda ? h('dd', { class: 'vi-ayuda' }, ayuda) : null);
 

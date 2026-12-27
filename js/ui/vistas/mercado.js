@@ -4,7 +4,7 @@ import { crearGrafica, crearMapaMercado } from '../graficas/graficas.js';
 import { F, contexto, tarjeta, cifra, cifras, variacion, selectorRango, aplicarRango, franjasDe, marcasDe, casilla } from './mercado/comun.js';
 import { tablaEmpresas } from './mercado/tabla.js';
 
-const PERIODOS = [{ valor: 'linea', nombre: 'Línea' }, { valor: 'semana', nombre: 'Velas semanales' }, { valor: 'mes', nombre: 'Velas mensuales' }, { valor: 'trimestre', nombre: 'Velas trimestrales' }];
+const PERIODOS = [{ valor: 'linea', nombre: 'Línea' }, { valor: 'semana', nombre: 'Velas semana' }, { valor: 'mes', nombre: 'Velas mes' }, { valor: 'trimestre', nombre: 'Velas trimestre' }];
 const ESCALAS = [{ valor: 'lineal', nombre: 'Lineal' }, { valor: 'log', nombre: 'Logarítmica' }, { valor: 'porcentaje', nombre: 'En %' }];
 const MAPA = [{ valor: 'd1', nombre: 'Día', limite: 0.03 }, { valor: 'd21', nombre: 'Mes', limite: 0.1 }, { valor: 'd252', nombre: 'Año', limite: 0.35 }];
 const PUNTOS = 60000;   // sin reducir: la gráfica aguanta, y al hacer zoom no falta nada
@@ -115,14 +115,14 @@ export default {
 
     const pintarResumen = () => {
       if (!ultimo) return;
-      const f = ultimo.filas, suben = f.filter((x) => x.variacion.d1 > 0).length, e = cliente.estado;
+      const f = ultimo.filas, suben = f.filter((x) => x.variacion.d1 > 0).length, e = cliente.estado, crashes = sucesos.filter((s) => s.tipo === 'crash').length;
       resumen.replaceChildren(tarjeta(null, null, cifras(
         cifra('Índice global', e ? F.puntos(e.indice) : '—', 'La bolsa entera en un número'),
         cifra('Último año', variacion(e?.variacionAnual), 'Cambio del índice en 252 días de bolsa'),
         cifra('Empresas cotizadas', `${f.length} empresas`, 'Las que se pueden comprar hoy'),
         cifra('Suben hoy', `${suben} de ${f.length} empresas`, 'Las que han subido desde ayer'),
         cifra('Valor de la bolsa', F.eur(f.reduce((a, x) => a + x.capitalizacion, 0)), 'Lo que valen juntas todas'),
-        cifra('Crashes vistos', `${sucesos.filter((s) => s.tipo === 'crash').length} crashes`, 'Caídas de al menos un 20 % en dos meses'))));
+        cifra('Crashes vistos', `${crashes} crash${crashes === 1 ? '' : 'es'}`, 'Caídas de al menos un 20 % en dos meses'))));
     };
     cliente.suscribir([{ lista: 'empresas', mini: 40 }, { lista: 'sucesos', tipos: ['crash', 'quiebra', 'opv', 'tipos'], limite: 1500 }], ([emp, suc]) => {
       ultimo = emp;
@@ -135,6 +135,7 @@ export default {
     cont.append(resumen, h('section', { class: 'vm-bloque' }, mandos, cajaIndice), h('div', { class: 'rejilla-2' }, col, col2),
       h('div', { class: 'vm-bloque' }, segmentado('Periodo del color del mapa', MAPA.map(({ valor, nombre }) => ({ valor, nombre })), periodoMapa, (v) => { periodoMapa = v; crearMapa(); }), cajaMapa),
       lista.raiz);
+    cliente.al('estado', () => pintarResumen());   // las cifras de arriba van a la par de la cabecera
     crearIndice();
     crearMapa();
   },

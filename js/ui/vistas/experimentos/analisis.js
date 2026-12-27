@@ -34,14 +34,29 @@ export function semillasDe(res, clave) {
 }
 
 /** Avisos que el lector debe ver antes de fiarse del resultado. */
-export function avisosDe(res) {
+export function avisosDe(res, nombre = (k) => k) {
   const a = [];
   if (!res) return ['Este experimento todavía no tiene resultados: solo se puede leer su planteamiento.'];
   if (res.codigoDistinto) a.push('Los resultados se calcularon con una versión anterior del motor: pueden no coincidir con lo que sale ahora.');
   if (res.faltan && (Array.isArray(res.faltan) ? res.faltan.length : res.faltan)) a.push('Faltan simulaciones por terminar: las cifras usan solo las que hay.');
   if (res.recortado) a.push('El fichero se recortó por tamaño: algunas medidas secundarias no están.');
-  if (res.desconocidas?.length) a.push(`Medidas pedidas que el motor no conoce: ${res.desconocidas.join(', ')}.`);
+  if (res.desconocidas?.length) a.push(`Medidas pedidas que el motor no conoce: ${res.desconocidas.map(nombre).join(', ')}.`);
   return a;
+}
+
+/**
+ * Cómo le fue a cada estrategia en un brazo, de más a menos ventaja: [{ etiqueta, ventaja, bajo, alto, cuota, veredicto }]; [] si el resultado no lo trae.
+ * El veredicto usa la comparación del laboratorio, que ya tiene en cuenta que se comparan muchas a la vez y, si hay liga de monos, lo que gana el mejor por suerte.
+ */
+export function estrategiasDeBrazo(brazo) {
+  const v = brazo?.columnas?.indexOf('ventaja') ?? -1, c = brazo?.columnas?.indexOf('cuotaFinal') ?? -1;
+  if (v < 0 || !brazo.estrategias) return [];
+  const juicio = new Map((brazo.comparacion || []).map((x) => [x.etiqueta, x]));
+  return Object.entries(brazo.estrategias).map(([etiqueta, col]) => {
+    const [ventaja, bajo, alto] = col[v], j = juicio.get(etiqueta), claro = j && j.pHolm !== null && j.pHolm < 0.05;
+    const veredicto = !j ? '' : !claro ? 'puede ser suerte' : ventaja < 0 ? 'pierde con claridad' : j.superaMonos === false ? 'gana, pero no más que un mono con suerte' : 'gana con claridad';
+    return { etiqueta, ventaja, bajo, alto, cuota: c >= 0 ? col[c][0] : null, veredicto };
+  }).filter((f) => Number.isFinite(f.ventaja)).sort((a, b) => b.ventaja - a.ventaja);
 }
 
 /** Busca la ficha en el índice por id, carpeta o prefijo. */

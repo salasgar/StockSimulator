@@ -1,14 +1,14 @@
 // Vista «Crashes»: todas las caídas, qué pasó en cada una (asociaciones) y, con el contrafactual, qué mecanismo las causa de verdad.
 import { h, boton, seleccion, segmentado } from '../controles.js';
 import { crearGrafica } from '../graficas/graficas.js';
-import { fecha, fechaCorta, anio, numero, porcentaje, puntos, veces, duracion } from '../formato.js';
+import { fecha, fechaCorta, anio, numero, porcentaje, puntos, duracion } from '../formato.js';
 import { detectarCaidas } from '../../motor/analisis/crashes.js';
 import { explicarCrash } from '../../motor/analisis/explicar.js';
 import { analizarBurbujas } from '../../motor/analisis/burbujas.js';
 import { explica, seccion, barras, tablaSimple, primerDia, ejeDias, alAvanzar, bandaDe } from './crashes/comun.js';
-import { TIPOS, listaCaidas, ganadoresPerdedores, cascada, ventasEnFilas, ESTADO_PREVIO, mecanismosPosibles, ventanaContrafactual } from './crashes/calculos.js';
+import { TIPOS, listaCaidas, ganadoresPerdedores, cascada, conNombres, ventasEnFilas, ESTADO_PREVIO, mecanismosPosibles, ventanaContrafactual } from './crashes/calculos.js';
 
-const FILTROS = [{ valor: 'crash', nombre: 'Crashes' }, { valor: 'bajista', nombre: '+ mercados bajistas' }, { valor: 'sector', nombre: '+ sectores' }, { valor: 'correccion', nombre: 'Todas, con correcciones' }];
+const FILTROS = [{ valor: 'crash', nombre: 'Crashes' }, { valor: 'bajista', nombre: '+ bajistas' }, { valor: 'sector', nombre: '+ sectores' }, { valor: 'correccion', nombre: 'Todas' }];
 const TIPOS_DE = { crash: ['crash'], bajista: ['crash', 'bajista'], sector: ['crash', 'bajista', 'sector'], correccion: ['crash', 'bajista', 'sector', 'correccion'] };
 const GLOSARIO = [['Crash', 'La bolsa pierde el 20 % o más en 42 sesiones (unos dos meses) o menos.'], ['Mercado bajista', 'Caída del 20 % desde un máximo, hasta que se sube otro 20 % desde el mínimo.'],
   ['Corrección', 'Lo mismo, pero con el 10 %.'], ['Un sector', 'Cae el índice de un sector (por ejemplo, la energía) sin que cayera el de toda la bolsa.']];
@@ -25,7 +25,7 @@ export default {
     let filtro = FILTROS.some((f) => f.valor === cliente.params.f) ? cliente.params.f : 'crash', elegido = cliente.params.c || null;
     const cuerpo = h('div', { class: 'cr-bloque' }), detalle = h('div', { class: 'cr-bloque' });
     cont.append(h('div', {}, h('h2', {}, '¿Por qué se cae la bolsa?'),
-      explica('Una caída fuerte nunca tiene una sola causa. Aquí se ve cuándo ha pasado, qué estaba pasando a la vez y, para comprobar si algo la causó de verdad, se vuelve atrás y se repite el futuro sin ese mecanismo.')),
+      explica('Una caída fuerte puede tener varias causas a la vez. Aquí se ve cuándo ha pasado, qué estaba pasando a la vez y, para comprobar si algo la causó de verdad, se vuelve atrás y se repite el futuro sin ese mecanismo.')),
     h('p', { class: 'cr-rotulo', role: 'note' }, h('strong', {}, 'Asociación, no causa. '), 'Lo que se cuenta debajo de cada crash es lo que ocurrió a la vez. Para saber qué lo provocó, usa «¿Y si…?» al final.'),
     cuerpo, detalle,
     h('details', { class: 'cr-glosario' }, h('summary', {}, 'Qué es cada tipo de caída'), h('dl', {}, GLOSARIO.map(([t, d]) => [h('dt', {}, t), h('dd', {}, d)]))));
@@ -38,7 +38,7 @@ export default {
       const todas = listaCaidas(caidas, e.desde, TIPOS_DE[filtro]), crashes = listaCaidas(caidas, e.desde, ['crash']);
       const sel = todas.find((c) => c.id === elegido) ?? null;
       // línea temporal
-      const g = crearGrafica(h('div'), { titulo: 'El índice de la bolsa', descripcion: `Cada franja es un crash. Se mide desde el ${anio(e.desde)}${e.desde ? ' (los primeros años son de rodaje y no cuentan)' : ''}.`,
+      const g = crearGrafica(h('div'), { titulo: 'El índice de la bolsa', descripcion: `Franjas rojas: crashes. Franjas amarillas: burbujas (la bolsa, mucho más cara de lo normal en esta simulación respecto a lo que valen sus empresas; parte de esa subida puede venir de las noticias generales y no de los inversores). Se mide desde el ${anio(e.desde)}${e.desde ? ' (los primeros años son de rodaje y no cuentan)' : ''}.`,
         paneles: [{ id: 'i', formato: 'numero', escala: 'log', titulo: 'Índice global' }], series: [{ id: 'g', panel: 'i', tipo: 'linea', nombre: 'Índice global' }],
         franjas: [...crashes.map((c) => ({ desde: c.picoAbs, hasta: c.suelo, clase: 'crash', texto: `Crash: ${porcentaje(c.caida, { signo: true })}` })),
           ...bur.episodios.map((b) => ({ desde: e.desde + b.inicio, hasta: e.desde + (b.fin ?? e.dias - 1), clase: 'burbuja', texto: 'Burbuja' }))],
@@ -48,7 +48,7 @@ export default {
       cuerpo.append(seccion('Todas las caídas',
         h('div', { class: 'fila-botones' }, segmentado('Qué caídas ver', FILTROS, filtro, (v) => { filtro = v; cliente.fijar({ f: v }); pintar(s.e); }),
           boton('Actualizar', () => repetir.ya())),
-        caja, resumen(todas, bur), listado(todas, sel, elegir)));
+        caja, resumen(crashes, bur), listado(todas, sel, elegir, info)));
       detalle.replaceChildren();
       if (sel) pintarDetalle(sel, e, bur, caidas);
     };
@@ -70,14 +70,14 @@ export default {
       if (sector) { caja.append(explica('Es la caída de un solo sector: el índice de toda la bolsa no cayó el 20 % a la vez, así que el análisis de «qué pasó» (que es del índice global) no se aplica.')); return; }
 
       const x = explicarCrash(e, { pico: c.picoPos, suelo: c.sueloPos, caida: c.caida, duracion: c.duracion }, { b0: bur.b0 });
-      caja.append(seccion('Qué pasó', h('ol', { class: 'cr-frases' }, x.frases.map((f) => h('li', {}, f))),
+      caja.append(seccion('Qué pasó', h('ol', { class: 'cr-frases' }, x.frases.map((f) => h('li', {}, conNombres(f, info.estrategias)))),
         bur.b0Propio ? explica('«Cara» o «barata» se mide contra la propia historia de esta simulación: sirve para mirarla, no para comparar dos.') : null));
       const cas = cascada(x.descomposicion);
-      caja.append(seccion('De dónde sale la caída', explica(`El mercado perdió ${porcentaje(-c.caida)}. Se reparte así (en puntos logarítmicos, que suman exactamente el total de ${numero(100 * x.descomposicion.total, 1)}):`),
+      caja.append(seccion('De dónde sale la caída', explica(`El mercado perdió ${porcentaje(-c.caida)}. Se reparte así, en puntos logarítmicos (se usan porque se pueden sumar: el total es ${numero(100 * x.descomposicion.total, 1)}). Las tres primeras partes llegan de fuera; la última sale de la propia bolsa:`),
         barras(cas.map((q) => ({ nombre: q.nombre, parte: q.valor, texto: `${numero(q.valor, 1, { signo: true })} puntos`, clase: q.valor < 0 ? 'baja' : 'sube' })), { maximo: Math.max(...cas.map((q) => Math.abs(q.valor)), Math.abs(100 * x.descomposicion.total)) }),
         h('ul', { class: 'cr-ayudas' }, cas.map((q) => h('li', {}, h('strong', {}, `${q.nombre}: `), q.ayuda)))));
       const fam = info.familias || {};
-      caja.append(seccion('Quién vendió', explica(`De todo lo vendido, el ${porcentaje(x.ventas.forzadas)} fueron ventas forzosas (llamadas de margen o embargos). Parte de las ventas netas, entre el máximo y el mínimo:`),
+      caja.append(seccion('Quién vendió', explica(`${x.ventas.forzadas >= 0.0005 ? `De todo lo vendido, el ${porcentaje(x.ventas.forzadas)} fueron ventas forzosas (el banco obliga a vender a quien debe demasiado)` : 'Apenas hubo ventas forzosas (las que impone el banco a quien debe demasiado)'}. Parte de las ventas netas, entre el máximo y el mínimo:`),
         h('div', { class: 'cr-dos' }, h('div', {}, h('h4', {}, 'Por familia de estrategias'), barras(ventasEnFilas(x.ventas.porFamilia, 'familia', fam).map((f) => ({ ...f, texto: porcentaje(f.parte) })))),
           h('div', {}, h('h4', {}, 'Por motivo de la venta'), barras(ventasEnFilas(x.ventas.porMotivo, 'motivo').map((f) => ({ ...f, texto: porcentaje(f.parte) })))))));
       caja.append(seccion('Cómo estaba la bolsa justo antes', estadoPrevio(x.antes)));
@@ -97,31 +97,31 @@ export default {
 function nombreSector(info, id) { return (info.sectores || []).find((x) => x.id === id)?.nombre ?? id; }
 const cifra = (nombre, valor, ayuda) => h('div', {}, h('dt', {}, nombre), h('dd', {}, valor), ayuda ? h('dd', { class: 'cr-ayuda' }, ayuda) : null);
 
-function resumen(todas, bur) {
-  const n = todas.filter((c) => c.tipo === 'crash').length;
-  return explica(n ? `Hay ${n} crash${n === 1 ? '' : 'es'} en esta simulación y ${bur.episodios.length} burbuja${bur.episodios.length === 1 ? '' : 's'} (franjas verdes o rojas en la gráfica). Pulsa una fila o una franja.` : 'Todavía no ha habido ningún crash. Cuantos más años simules, más posibilidades hay.');
+function resumen(crashes, bur) {
+  const n = crashes.length;
+  return explica(n ? `Hay ${n} crash${n === 1 ? '' : 'es'} en esta simulación y ${bur.episodios.length} burbuja${bur.episodios.length === 1 ? '' : 's'}${bur.episodios.length ? ' (en amarillo)' : ''}. Pulsa una fila de la tabla o una franja roja para ver qué pasó.` : 'Todavía no ha habido ningún crash. Cuantos más años simules, más posibilidades hay.');
 }
 
-function listado(todas, sel, elegir) {
+function listado(todas, sel, elegir, info) {
   if (!todas.length) return null;
   return tablaSimple(['Cuándo', 'Tipo', 'Caída', 'Duración', 'Se recuperó'], todas.map((c) => [
-    h('button', { type: 'button', class: 'cr-fila', 'aria-current': sel?.id === c.id ? 'true' : null, onclick: () => elegir(c.id) }, h('strong', {}, fecha(c.picoAbs)), c.sector ? h('span', {}, c.sector) : null),
+    h('button', { type: 'button', class: 'cr-fila', 'aria-current': sel?.id === c.id ? 'true' : null, onclick: () => elegir(c.id) }, h('strong', {}, fecha(c.picoAbs)), c.sector ? h('span', {}, nombreSector(info, c.sector)) : null),
     TIPOS[c.tipo], porcentaje(c.caida, { signo: true }), duracion(c.duracion), c.recuperacion === null || c.recuperacion === undefined ? 'Aún no' : 'Sí']));
 }
 
 function estadoPrevio(antes) {
-  const f = (q, v) => (q === 'exceso' ? porcentaje(Math.exp(v) - 1, { signo: true }) : q === 'veces' ? veces(v) : q === 'puntos' ? puntos(v, { decimales: 2, signo: true }) : q === 'variacion' ? porcentaje(v, { signo: true }) : porcentaje(v));
+  const f = (q, v) => (q === 'exceso' ? porcentaje(Math.exp(v) - 1, { signo: true }) : q === 'veces' ? `${numero(v, 1)} veces` : q === 'puntos' ? puntos(v, { decimales: 2, signo: true }) : q === 'variacion' ? porcentaje(v, { signo: true }) : porcentaje(v));
   const filas = ESTADO_PREVIO.filter((q) => antes[q.clave] && antes[q.clave].valor === antes[q.clave].valor);
   return [explica('Cada cifra, el día antes del máximo, con qué parte de los días anteriores de esta simulación estaba más baja.'),
     tablaSimple(['Qué', 'Valor', 'Más alto que…'], filas.map((q) => { const a = antes[q.clave]; return [h('span', {}, q.nombre, q.ayuda ? h('span', { class: 'cr-ayuda' }, ` (${q.ayuda})`) : null), f(q.formato, a.valor), a.percentil === null ? 'poca historia' : `el ${porcentaje(a.percentil)} de los días`]; }))];
 }
 
-function ganadores({ total, mejores, peores, sectores }) {
+function ganadores({ total, mejores, peores, sectores }, info) {
   if (!total) return explica('No hay datos de empresas para estas fechas.');
   const fila = (f) => ({ nombre: `${f.nombre} (${f.simbolo})`, parte: f.cambio, texto: porcentaje(f.cambio, { signo: true }), clase: f.cambio < 0 ? 'baja' : 'sube' });
   const tope = Math.max(...[...mejores, ...peores].map((f) => Math.abs(f.cambio)), 1e-9);
   return h('div', { class: 'cr-dos' }, h('div', {}, h('h4', {}, 'Las que menos bajaron'), barras(mejores.map(fila), { maximo: tope })), h('div', {}, h('h4', {}, 'Las que más bajaron'), barras(peores.map(fila), { maximo: tope })),
-    h('div', { class: 'cr-ancho' }, h('h4', {}, 'Por sectores (media de sus empresas)'), barras(sectores.map((s) => ({ nombre: `${s.sector} (${s.n})`, parte: s.cambio, texto: porcentaje(s.cambio, { signo: true }), clase: s.cambio < 0 ? 'baja' : 'sube' })), { maximo: Math.max(...sectores.map((s) => Math.abs(s.cambio)), 1e-9) })));
+    h('div', { class: 'cr-ancho' }, h('h4', {}, 'Por sectores (media de sus empresas)'), barras(sectores.map((s) => ({ nombre: `${nombreSector(info, s.sector)} (${s.n})`, parte: s.cambio, texto: porcentaje(s.cambio, { signo: true }), clase: s.cambio < 0 ? 'baja' : 'sube' })), { maximo: Math.max(...sectores.map((s) => Math.abs(s.cambio)), 1e-9) })));
 }
 
 /** «¿Y si…?»: vuelve atrás, repite el futuro con y sin un mecanismo, y da la probabilidad de crash de cada uno. */
@@ -142,11 +142,11 @@ function contrafactual(c, cliente, s) {
   function mostrar(r) {
     estado.textContent = '';
     const conCrash = r.crashCon.filter(Boolean).length, pocas = conCrash < 3;
-    rotulo.replaceChildren(h('strong', {}, `Tal como era: crash en el ${porcentaje(r.p1)} de las historias. ${mec.nombre[0].toUpperCase() + mec.nombre.slice(1)}: en el ${porcentaje(r.p0)}. `),
+    rotulo.replaceChildren(h('strong', {}, `Tal como era: crash en el ${porcentaje(r.p1)} de las historias. Si ${mec.nombre}, en el ${porcentaje(r.p0)}. `),
       `Intervalos del 95 %: ${intervalo(r.intervalo1)} y ${intervalo(r.intervalo0)}. Con 10 historias es una orientación, no una prueba.`);
-    const g = crearGrafica(h('div'), { titulo: 'Las dos futuras posibles, desde el mismo punto', descripcion: 'Cada franja es el rango de las 10 historias; la línea, su mediana. Base 1.000 al empezar.',
+    const g = crearGrafica(h('div'), { titulo: 'Los dos futuros posibles, desde el mismo punto', descripcion: 'Cada franja es el rango de las 10 historias; la línea, su mediana. Base 1.000 al empezar.',
       paneles: [{ id: 'i', formato: 'numero', titulo: 'Índice' }], alto: 240,
-      series: [{ id: 'con', panel: 'i', tipo: 'banda', nombre: 'Tal como era' }, { id: 'sin', panel: 'i', tipo: 'banda', nombre: `Sin: ${mec.nombre}`, color: '--serie-3' }, { id: 'real', panel: 'i', tipo: 'linea', nombre: 'Lo que pasó de verdad', discontinua: true }] });
+      series: [{ id: 'con', panel: 'i', tipo: 'banda', nombre: 'Tal como era' }, { id: 'sin', panel: 'i', tipo: 'banda', nombre: `Si ${mec.nombre}`, color: '--serie-3' }, { id: 'real', panel: 'i', tipo: 'linea', nombre: 'Lo que pasó de verdad', color: '--tinta', discontinua: true }] });
     s.grafs.push(g); grafica.replaceChildren(g.raiz);
     g.poner({ x: r.x, series: { con: bandaDe(r.con), sin: bandaDe(r.sin), real: r.real } });
     salida.append(h('dl', { class: 'cifras' }, cifra('Crash tal como era', porcentaje(r.p1), `${intervalo(r.intervalo1)}`), cifra(`Crash sin eso`, porcentaje(r.p0), `${intervalo(r.intervalo0)}`),

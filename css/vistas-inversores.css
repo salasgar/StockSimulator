@@ -32,4 +32,11 @@
 .vi-cartera li { border-bottom: 1px solid var(--borde); padding: 6px 0; }
 .vi-cartera p { margin: 2px 0 0; }
 .vi-linea { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.vi-linea.explica { max-width: none; }
+/* Aire entre las piezas de una tarjeta y dentro de las columnas. */
+.tarjeta > .fila-botones, .tarjeta > .vi-campo, .tarjeta > .cifras, .tarjeta > .rejilla-2 { margin-top: 10px; }
+.tarjeta > .fila-botones + *, .tarjeta > .vi-campo + * { margin-top: 10px; }
+.vi-pila { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; margin-bottom: 12px; }
+.vi-pila > * { margin: 0; max-width: 100%; }
+.vi-pila > div:not(.fila-botones) { width: 100%; }
 @media (max-width: 700px) { .vi-orden, .vi-nombre { min-height: 36px; } .vi-clasificacion th[scope="row"] { min-width: 112px; max-width: 130px; } }

@@ -12,19 +12,57 @@ export const SIGNIFICADO = {
   normalidadAgregada: 'Al sumar días en meses, los extremos se diluyen.', asimetria: 'Las caídas grandes son más bruscas que las subidas grandes.',
 };
 
+/**
+ * De dónde sale cada hecho, medido apagando las noticias de fuera (ESPECIFICACION.md §13): `sin`, sus medidas sin las noticias generales ni sus rachas
+ * (mediana de ocho simulaciones de 40 años, semillas 101-108). `clase`: 'puesto' (sin ellas desaparece), 'ayuda' (sin ellas se queda corto) o ausente.
+ */
+export const DE_FUERA = {
+  1: { sin: [0.096], clase: 'ayuda', texto: 'Sin las noticias generales la bolsa se mueve demasiado poco (9,6 %) y no llega al mínimo.' },
+  2: { sin: [0.27] },
+  3: { sin: [6.29], texto: 'Una parte viene de fuera: sin las noticias generales hay menos días extremos, aunque sigue habiendo muchos.' },
+  4: { sin: [4.21] },
+  5: { sin: [0.063] },
+  6: { sin: [0.069, 0.001, 0.008], clase: 'puesto', texto: 'No lo explica el simulador: viene puesto. Las noticias llegan en rachas, y sin esas rachas los días movidos dejan de venir juntos.' },
+  7: { sin: [-0.009], clase: 'puesto', texto: 'Viene casi todo puesto: las noticias malas traen más noticias. El nerviosismo de los inversores solo pone una parte pequeña.' },
+  8: { sin: [0.092, 0.019], clase: 'ayuda', texto: 'La mitad la ponen las noticias generales, que llegan a todas las empresas a la vez.' },
+  9: { sin: [14.8, 1.53], texto: 'El nivel depende de un número elegido sin una fuente que lo mida: el sueldo que cobran los inversores.' },
+  10: { sin: [0.044] }, 11: { sin: [0.036] },
+  12: { sin: [15.6, -0.302], clase: 'ayuda', texto: 'Sin las noticias generales hay la mitad de caídas de este tamaño, aunque el hecho se sigue cumpliendo.' },
+  13: { sin: [0.31], clase: 'puesto', texto: 'Casi todas llegan con noticias generales malas: sin ellas pasan de casi 5 por siglo a menos de 1.' },
+  14: { sin: [0.168], texto: 'Se cumple por los pelos, y casi solo por los días en que las empresas publican resultados.' },
+  15: { sin: [0.67] }, 16: { sin: [-4.84] }, 17: { sin: [-0.27] },
+};
+export const ETIQUETAS = {
+  calibra: { nombre: 'Calibración', que: 'Se usó para ajustar el simulador: se movieron sus números hasta que saliera. Que se cumpla no demuestra nada.' },
+  comprueba: { nombre: 'Comprobación', que: 'No se usó para ajustar: es una prueba de verdad, porque podía haber salido mal.' },
+  puesto: { nombre: 'Puesto desde fuera', que: 'Viene todo, o casi todo, de las noticias que el programa inventa al azar. No lo provocan los inversores: el simulador lo enseña, pero no explica por qué pasa.' },
+  ayuda: { nombre: 'Con ayuda de fuera', que: 'Sin las noticias generales se queda en la mitad o se sale del rango; el resto lo ponen los inversores y las empresas.' },
+};
+/** Las etiquetas de un hecho: si sirvió para ajustar o para comprobar y, si es el caso, cuánto viene de fuera. */
+export const etiquetasDe = (x) => [x.calibra ? 'calibra' : 'comprueba', DE_FUERA[x.n]?.clase].filter(Boolean);
+
+/** Qué es cada una de las medidas de un hecho que tiene varias, y su unidad si no es la del hecho. */
+const PARTES = { 6: [['a 1 día'], ['a 20 días'], ['a 60 días']], 8: [['de media'], ['de más en las caídas']], 9: [[''], ['lo caro entre lo barato', 'proporcion']], 12: [[''], ['de caída media', '%1']] };
+/** Todas las medidas de un hecho, escritas: ['31 por siglo', '−34,2 % de caída media']. */
+export const valoresDe = (x, valores) => valores.map((v, k) => {
+  const [que, unidad] = PARTES[x.n]?.[k] ?? [''];
+  return `${darFormato(unidad ?? x.unidad, v)}${que ? ` ${que}` : ''}`;
+});
+
 export function darFormato(unidad, v) {
   if (v === undefined || v === null || v !== v) return 'sin medir';
   if (unidad === '%1') return porcentaje(v, { decimales: 1 });
+  if (unidad === 'proporcion') return numero(v, 1);
   if (unidad === 'veces') return `${numero(v, 1)} veces`;
-  if (unidad === 'por siglo') return `${numero(v, 0)} por siglo`;
+  if (unidad === 'por siglo') return `${numero(v, v > 0 && v < 1 ? 1 : 0)} por siglo`;
   return numero(v, Math.abs(v) < 1 ? 2 : 1);
 }
 
 export function textoRango(unidad, r) {
   if (!r) return '—';
-  const f = (x) => (x === null || !Number.isFinite(x) ? null : darFormato(unidad, x).replace(' por siglo', ''));
+  const f = (x) => (x === null || !Number.isFinite(x) ? null : darFormato(unidad, x).replace(/ (por siglo|veces)$/, ''));
   const [a, b] = [f(r[0]), f(r[1])];
-  const suf = unidad === 'por siglo' ? ' por siglo' : '';
+  const suf = unidad === 'por siglo' || unidad === 'veces' ? ` ${unidad}` : '';
   if (a !== null && b !== null) return `de ${a} a ${b}${suf}`;
   return a !== null ? `${a} o más${suf}` : b !== null ? `${b} o menos${suf}` : '—';
 }
@@ -38,5 +76,6 @@ export function estadoHecho(x) {
 
 export function resumenHechos(hechos) {
   const medidos = hechos.filter((x) => x.cumple !== null), cal = medidos.filter((x) => x.calibra);
-  return { medidos: medidos.length, cumplen: medidos.filter((x) => x.cumple).length, calibran: cal.length, cumplenCalibran: cal.filter((x) => x.cumple).length };
+  const cuantos = (l) => ({ medidos: l.length, cumplen: l.filter((x) => x.cumple).length }), com = cuantos(medidos.filter((x) => !x.calibra));
+  return { comprueban: com.medidos, cumplenComprueban: com.cumplen, medidos: medidos.length, cumplen: medidos.filter((x) => x.cumple).length, calibran: cal.length, cumplenCalibran: cal.filter((x) => x.cumple).length };
 }

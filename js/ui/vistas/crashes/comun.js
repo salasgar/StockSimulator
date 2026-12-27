@@ -14,12 +14,12 @@ export function barras(filas, { maximo } = {}) {
     h('span', { class: 'cr-b-valor' }, f.texto))));
 }
 
-/** Tabla accesible: columnas [{ nombre, alinea? }], filas = arrays de texto o nodos. */
-export function tablaSimple(columnas, filas, { rotulo } = {}) {
-  return h('div', { class: 'desplazable' }, h('table', { class: 'tabla' },
+/** Tabla accesible: columnas (nombres), filas = arrays de texto o nodos. `apilada`: en el móvil cada fila es una ficha con el nombre de la columna delante del dato. */
+export function tablaSimple(columnas, filas, { rotulo, apilada = false } = {}) {
+  return h('div', { class: 'desplazable' }, h('table', { class: apilada ? 'tabla cr-apilada' : 'tabla' },
     rotulo ? h('caption', { class: 'cr-rotulo-tabla' }, rotulo) : null,
     h('thead', {}, h('tr', {}, columnas.map((c) => h('th', { scope: 'col' }, c)))),
-    h('tbody', {}, filas.map((f) => h('tr', {}, f.map((c) => h('td', {}, c)))))));
+    h('tbody', {}, filas.map((f) => h('tr', {}, f.map((c, k) => h('td', { 'data-columna': apilada ? columnas[k] || null : null }, c)))))));
 }
 
 /** Primer día que se mide: los años de rodaje no cuentan, salvo que todavía no haya nada más. */

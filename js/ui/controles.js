@@ -1,5 +1,5 @@
 // Piezas de interfaz (que las vistas también usan) y la cabecera con sus mandos.
-import { fecha, numero, porcentaje, anio, SESIONES_ANIO, SESIONES_MES } from './formato.js';
+import { fecha, numero, porcentaje, anio, claseCambio, pegarUnidades, SESIONES_ANIO, SESIONES_MES } from './formato.js';
 
 /** h('div', { class: 'x', onclick }, hijos…): crea un elemento. Los textos entran como texto, nunca como HTML. */
 export function h(etiqueta, atributos = {}, ...hijos) {
@@ -10,7 +10,7 @@ export function h(etiqueta, atributos = {}, ...hijos) {
     else if (k === 'value' || k === 'checked' || k === 'selected') e[k] = v;
     else e.setAttribute(k, v === true ? '' : v);
   }
-  e.append(...hijos.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false));
+  e.append(...hijos.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false).map((x) => (typeof x === 'string' ? pegarUnidades(x) : x)));
   return e;
 }
 export const boton = (texto, alPulsar, atributos = {}) => h('button', { type: 'button', class: 'boton', onclick: alPulsar, ...atributos }, texto);
@@ -98,7 +98,7 @@ export function crearCabecera(cont, acciones, { velocidad, tema }) {
   return {
     estado(e, objetivo) {
       vFecha.textContent = fecha(Math.max(0, e.dia - 1));
-      vIndice.replaceChildren(numero(e.indice, 0), ' ', h('span', { class: e.variacionAnual < 0 ? 'baja' : 'sube', title: 'Variación en el último año' }, porcentaje(e.variacionAnual, { signo: true })));
+      vIndice.replaceChildren(numero(e.indice, 0), ' ', h('span', { class: claseCambio(e.variacionAnual), title: 'Variación en el último año' }, porcentaje(e.variacionAnual, { signo: true })));
       vTipo.textContent = porcentaje(e.tipoInteres, { decimales: 2 });
       vVivos.textContent = numero(e.vivos, 0);
       marcha.textContent = e.enMarcha ? '❚❚' : '▶';
@@ -158,7 +158,7 @@ export function dialogo(titulo, clase, ...contenido) {
 export function bienvenida({ primera, anios: n, guardada, alCerrar, acciones }) {
   const caja = h('section', { class: 'banda', id: 'bienvenida', 'data-guardada': guardada ? '1' : null, 'aria-label': 'Para empezar' });
   const cerrar = () => { alCerrar(); caja.remove(); };
-  if (primera) caja.append(h('p', {}, `Estás viendo ${n} años de una bolsa inventada: cada inversor sigue su estrategia, quien se arruina desaparece y a quien le va muy bien se divide en dos.`));
+  if (primera) caja.append(h('p', {}, `Estás viendo ${n} años de una bolsa inventada. Ningún precio está escrito de antemano: salen de lo que compran y venden mil inversores simulados, cada uno con su estrategia. Quien se arruina desaparece; a quien le va muy bien se divide en dos. Todo es ficticio y no sirve para decidir en qué invertir.`));
   caja.append(h('div', { class: 'fila-botones' },
     acciones.map(([texto, fn], i) => boton(texto, () => { cerrar(); fn(); }, { class: guardada && i === 0 ? 'boton boton-primario' : 'boton' })),
     boton('Cerrar', cerrar, { class: 'boton boton-suave' })));

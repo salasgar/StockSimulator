@@ -1,12 +1,11 @@
 // Vista «Inversor»: la vida de uno solo, con su cartera, sus deudas, sus genes, su familia y lo que ha hecho.
 import { h, boton, avisar } from '../controles.js';
-import { numero, euros, porcentaje, fechaCorta, fecha, duracion } from '../formato.js';
+import { numero, euros, porcentaje, fechaCorta, fecha, duracion, claseCambio } from '../formato.js';
 import { crearGrafica } from '../graficas/graficas.js';
-import { estrategiasDe, explica, seccion, cifra, punto } from './inversores/comun.js';
+import { estrategiasDe, explica, seccion, cifra, punto, valorGen } from './inversores/comun.js';
 import { MOTIVO_TEXTO, CAUSA_TEXTO } from './inversores/textos.js';
 
 let limpiar = [];
-const nombreGen = (v) => numero(v);
 
 export default {
   id: 'inversor', nombre: 'Inversor', orden: 5,
@@ -44,7 +43,7 @@ export default {
       if (!hay) { cuerpo.replaceChildren(explica(`No existe el inversor ${id}.`)); return; }
       const arriba = h('div', {}), zonaGrafica = h('div', {}), abajo = h('div', { class: 'vi-inversor' });
       cuerpo.replaceChildren(arriba, seccion('Su dinero frente a la bolsa',
-        explica('Patrimonio: lo que tiene menos lo que debe, en euros. La línea discontinua dice qué habría tenido si el día en que empieza la gráfica hubiera puesto todo en el índice (toda la bolsa junta) sin pagar gastos ni cobrar sueldo. Las marcas son sus últimas compras (▲) y ventas (▼).'),
+        explica('Patrimonio: lo que tiene menos lo que debe, en euros. La línea discontinua dice qué habría tenido si el día en que empieza la gráfica hubiera puesto todo en el índice (toda la bolsa junta) sin pagar gastos ni cobrar sueldo. Si su línea cae de golpe a la mitad, no ha perdido nada: ese día se dividió en dos y le dio la mitad a su hija (la línea del índice no lo descuenta). Las marcas son sus últimas compras (▲) y ventas (▼).'),
         zonaGrafica), abajo);
       grafica = crearGrafica(zonaGrafica, {
         titulo: `Patrimonio del inversor ${id}`, alto: 280, paneles: [{ id: 'p', formato: 'euros', cero: true }],
@@ -103,7 +102,7 @@ export default {
       const tablaDe = (cabeceras, filas) => h('div', { class: 'desplazable vi-alta' }, h('table', { class: 'tabla' },
         h('thead', {}, h('tr', {}, cabeceras.map((c) => h('th', { scope: 'col' }, c)))), h('tbody', {}, filas.map((celdas) => h('tr', {}, celdas.map((c, i) => h(i ? 'td' : 'th', i ? {} : { scope: 'row' }, c)))))));
       const pariente = (p) => boton(`${p.id} · ${est[p.estrategia]?.nombre ?? p.estrategia}${p.vive ? '' : ' (arruinado)'}`, () => elegir(p.id));
-      const grupo = (titulo, lista) => h('div', {}, h('h3', {}, titulo), lista.length
+      const grupo = (titulo, lista) => h('div', { class: 'vi-pila' }, h('h3', {}, titulo), lista.length
         ? h('div', { class: 'fila-botones' }, lista.slice(0, 12).map(pariente), lista.length > 12 ? h('span', { class: 'explica' }, `y ${lista.length - 12} más`) : null)
         : explica('Ninguna.'));
       donde.replaceChildren(
@@ -111,12 +110,12 @@ export default {
           f.cartera.length ? h('ul', { class: 'vi-cartera' }, f.cartera.map((c) => h('li', {},
             h('div', { class: 'vi-linea' }, h('strong', {}, c.nombre), h('span', {}, `${porcentaje(c.peso)} de su patrimonio`)),
             h('div', { class: 'vi-linea explica' }, h('span', {}, `${numero(c.acciones, 0)} acciones · ${euros(c.valor)}`),
-              Number.isFinite(c.ganancia) ? h('span', { class: c.ganancia < 0 ? 'baja' : 'sube' }, `${porcentaje(c.ganancia, { signo: true })} sobre lo que pagó (${euros(c.coste)} por acción)`) : null),
+              Number.isFinite(c.ganancia) ? h('span', { class: claseCambio(c.ganancia) }, `${porcentaje(c.ganancia, { signo: true })} sobre lo que pagó (${euros(c.coste)} por acción)`) : null),
             c.porque ? h('p', { class: 'explica' }, c.porque) : null))) : explica('Ahora no tiene ninguna acción: todo está en dinero.')) : null,
         seccion('Sus genes frente a los de su estrategia',
           explica('Los números de su regla, comparados con la media de los inversores vivos que siguen la misma.'),
-          tablaDe(['Gen', 'El suyo', 'Media', 'Qué es'], f.genes.filter((g) => !g.clave.startsWith('testigo')).map((g) => [g.nombre, nombreGen(g.valor), Number.isFinite(g.media) ? nombreGen(g.media) : '—', h('span', { class: 'vi-ajusta' }, g.ayuda)]))),
-        seccion('Familia', f.padre < 0 ? explica('Es uno de los primeros: no tiene madre.') : h('div', {}, h('h3', {}, 'Madre'), boton(`Inversor ${f.padre}`, () => elegir(f.padre))),
+          tablaDe(['Gen', 'El suyo', 'Media', 'Qué es'], f.genes.filter((g) => !g.clave.startsWith('testigo')).map((g) => [g.nombre, valorGen(g.clave, g.valor), Number.isFinite(g.media) ? valorGen(g.clave, g.media) : '—', h('span', { class: 'vi-ajusta' }, g.ayuda)]))),
+        seccion('Familia', f.padre < 0 ? explica('Es uno de los primeros: no tiene madre.') : h('div', { class: 'vi-pila' }, h('h3', {}, 'Madre'), boton(`Inversor ${f.padre}`, () => elegir(f.padre))),
           grupo('Hijas', f.hijas), f.padre < 0 ? null : grupo('Hermanas', f.hermanas)),
         seccion('Diario de operaciones',
           explica(f.seguido ? 'Sus operaciones desde que se le sigue.' : 'Solo se recuerdan las 32 últimas; pulsa «Seguir» para guardarlas todas.'),

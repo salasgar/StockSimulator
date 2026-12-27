@@ -111,15 +111,19 @@ export function cuotaYRentabilidad(e) {
   return r;
 }
 
-/** Nacimientos (por división) y muertes por causa, año a año. */
+/** Nacimientos (por división) y muertes por causa, año a año, desde el primero en que se arruina o se divide alguien. `x`: el centro de cada año. */
 export function nacimientosYMuertes(g, hoy) {
-  const anios = Math.max(1, Math.ceil(hoy / ANIO)), x = Array.from({ length: anios }, (_, k) => k * ANIO);
+  const anios = Math.max(1, Math.ceil(hoy / ANIO));
   const nacen = new Array(anios).fill(0), mueren = g.causas.map(() => new Array(anios).fill(0));
   for (let k = 0; k < g.id.length; k++) {
     if (g.padre[k] >= 0) nacen[Math.min(anios - 1, Math.floor(g.nace[k] / ANIO))]++;
     if (g.muere[k] >= 0) mueren[g.causa[k]][Math.min(anios - 1, Math.floor(g.muere[k] / ANIO))]++;
   }
-  return { x, nacen, mueren };
+  const algo = (k) => nacen[k] > 0 || mueren.some((m) => m[k] > 0);
+  let a = 0;
+  while (a < anios - 1 && !algo(a)) a++;
+  if (!algo(a)) a = 0;
+  return { x: Array.from({ length: anios - a }, (_, k) => (a + k + 0.5) * ANIO), nacen: nacen.slice(a), mueren: mueren.map((m) => m.slice(a)) };
 }
 
 /** Las dinastías de una estrategia que siguen vivas, de la más numerosa a la menos. */

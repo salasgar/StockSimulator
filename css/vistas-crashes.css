@@ -2,6 +2,9 @@
 .cr-bloque { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .cr-seccion { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .cr-seccion > h3, .cr-detalle > h2 { margin: 0; font-size: 1rem; }
+.cr-seccion > p, .cr-bloque > p { margin: 0; }
+.cr-seccion > .campo { align-self: flex-start; }
+.cr-resumen { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .cr-seccion h4 { margin: 4px 0; font-size: 13px; }
 .cr-rotulo { border: 1px solid var(--borde); border-left: 4px solid var(--serio); border-radius: var(--radio); background: var(--superficie); padding: 8px 12px; margin: 0; max-width: 110ch; font-size: 13px; }
 .cr-ayuda { font-size: 11px; font-weight: 400; color: var(--tinta-2); }
@@ -14,9 +17,14 @@
 .cr-frases li { margin-bottom: 4px; }
 .cr-ayudas { margin: 0; padding-left: 18px; font-size: 12px; color: var(--tinta-2); }
 .cr-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cr-alta { max-height: 440px; }
+.cr-texto h4 { margin: 14px 0 4px; font-size: 1rem; }
+.cr-texto h5 { margin: 10px 0 4px; font-size: 13px; }
+.cr-texto p, .cr-texto li { max-width: 100ch; }
+.cr-texto > :first-child { margin-top: 0; }
 .cr-ancho { grid-column: 1 / -1; }
 .cr-barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.cr-barras li { display: grid; grid-template-columns: minmax(80px, 1.3fr) minmax(40px, 2fr) auto; align-items: center; gap: 8px; font-size: 13px; }
+.cr-barras li { display: grid; grid-template-columns: minmax(80px, 1.3fr) minmax(40px, 2fr) minmax(56px, auto); align-items: center; gap: 8px; font-size: 13px; }
 .cr-b-nombre { overflow-wrap: anywhere; }
 .cr-b-pista { height: 10px; background: var(--superficie-2); border-radius: 5px; overflow: hidden; }
 .cr-b-relleno { display: block; height: 100%; background: var(--acento-tinta, var(--tinta-2)); }
@@ -29,7 +37,27 @@
 .cr-sem-si { border-color: var(--sube); }
 .cr-sem-no { border-color: var(--baja); }
 .cr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.cr-hecho summary { cursor: pointer; min-height: 28px; }
+.cr-hecho summary { cursor: pointer; min-height: 24px; font-size: 12px; color: var(--tinta-2); }
+.cr-ets { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.cr-et-calibra { border-style: dashed; }
+.cr-et-comprueba { border-color: var(--sube); color: var(--tinta); }
+.cr-et-puesto { border-color: var(--serio); background: var(--franja-burbuja); color: var(--tinta); }
+.cr-et-ayuda { border-color: var(--serio); color: var(--tinta); }
+.cr-leyenda { display: grid; gap: 6px; margin: 0; font-size: 13px; }
+.cr-leyenda > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.cr-leyenda dd { margin: 0; max-width: 100ch; }
+.cr-valores { list-style: none; margin: 0; padding: 0; }
 .cr-hecho p { margin: 4px 0; max-width: 90ch; white-space: normal; font-size: 13px; }
 .cr-seccion .tabla td, .cr-seccion .tabla th { white-space: normal; text-align: left; vertical-align: top; }
+@media (max-width: 700px) {
+  .cr-leyenda > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .cr-apilada, .cr-apilada tbody, .cr-apilada tr { display: block; width: 100%; }
+  .cr-apilada thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .cr-apilada tr { border-bottom: 1px solid var(--borde); padding: 8px 0; }
+  .cr-seccion .cr-apilada td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; }
+  .cr-apilada td::before { content: attr(data-columna); color: var(--tinta-2); text-align: left; flex: none; max-width: 48%; }
+  .cr-seccion .cr-apilada td:not([data-columna]) { float: left; margin-right: 10px; }
+  .cr-seccion .cr-apilada td:nth-child(2) { display: block; text-align: left; padding-bottom: 6px; }
+  .cr-apilada td:nth-child(2)::before { content: none; }
+}
 @media (max-width: 700px) { .cr-dos { grid-template-columns: minmax(0, 1fr); } .cr-fila { min-height: 40px; } }
