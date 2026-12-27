@@ -70,6 +70,10 @@ for (const g of ['', 'sp.', 'sn.', 'cn.', 'om.', 'v05.', 'v2.']) for (const k of
   (analisis.nucleo[g || 'todo'] ||= {})[k.replace('_', '')] = veredicto(F, M, mas(de(k, c('F2', 'M2'), c('F2', 'M0')), de(k, c('F0', 'M2'), c('F0', 'M0')), -1), k === 'crashesSiglo' ? MINIMO_CRASH : MINIMO);
 }
 if (process.argv.includes('--ver')) console.log(JSON.stringify(analisis, (k, v) => (k === 'valores' ? undefined : v && typeof v === 'object' && 'aFavor' in v ? `${v.media} [${v.bajo}; ${v.alto}] ${v.aFavor}/${v.n}` : v), 1));
-const limpio = JSON.parse(JSON.stringify(analisis, (k, v) => (k === 'valores' ? undefined : v)));
+// Cuánto mueve cada mando lo suyo: parte del dinero en manos de los FOMO y tipo de interés medio.
+analisis.mandos = { cuotaFomo: Object.fromEntries(['F0', 'F1', 'Fh', 'F2', 'F3', 'Fd'].map((f) => [f, R(media(y(`${f}-M0-A1`, 'cuotaFomo')))])), tipoMedio: Object.fromEntries(['M0', 'M1', 'Mh', 'M2', 'Md', 'Mp'].map((m) => [m, R(media(y(`F1-${m}-A1`, 'tipoMedio')))])) };
+// Lo que no se publica por tamaño: las curvas de dos medidas que repiten a otras.
+const limpio = JSON.parse(JSON.stringify(analisis, (k, v) => (k === 'valores' || k === 'aFavor' ? undefined : v)));
+for (const c of Object.values(limpio.curvas)) { delete c.burbujaSinPrima; delete c.crashesDentroSiglo; }
 for (const v of valores.values()) for (const k of Object.keys(v)) if (k[0] === '_') delete v[k];
-escribir(d, valores, 'F1-M0-A1', limpio);
+escribir(d, valores, 'F1-M0-A1', limpio, { brazos: ['burbujaMedia', 'carestiaMedia', 'oscilacion', 'crashesSiglo'], diferencias: ['burbujaMedia', 'crashesSiglo'] });

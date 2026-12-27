@@ -5,7 +5,7 @@ import { SALIDAS, cargarExperimento, buscarExperimento, congelarMotor, escribirA
 
 export const media = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 export function mediana(v) { const o = v.filter(Number.isFinite).sort((a, b) => a - b), n = o.length; return n ? (o[(n - 1) >> 1] + o[n >> 1]) / 2 : NaN; }
-export const R = (x, c = 4) => (Number.isFinite(x) ? Number(x.toFixed(c)) : null);
+export const R = (x, c = Math.abs(x) >= 1 ? 2 : 4) => (Number.isFinite(x) ? Number(x.toFixed(c)) : null);
 
 /** Las semillas de un brazo: las del experimento o, si el brazo lleva las suyas, las que estén en las dos listas. */
 export const semillasDe = (def, b) => (b.semillas ? def.semillas.filter((s) => semillas(b.semillas).includes(s)) : def.semillas);
@@ -33,22 +33,22 @@ export function deCrashes(x) {
 /** Un efecto: { media, bajo, alto, aFavor (semillas en que es > 0), valores }. */
 export function efecto(inf, v) { const i = inf.intervalo(v); return { media: R(i.valor), bajo: R(i.bajo), alto: R(i.alto), aFavor: v.filter((x) => x > 0).length, n: v.length, valores: v.map((x) => R(x)) }; }
 
-/** resultados.json: brazos con sus medidas y diferencias con el control, más `analisis`. valores: Map(id → { medida: [por semilla] }). */
-export function escribir(d, valores, control, analisis) {
-  const { def, S, inf, motor } = d, claves = Object.keys(valores.get(control));
+/** resultados.json (≤ 100 KB): brazos con sus medidas y diferencias con el control, más `analisis`. valores: Map(id → { medida: [por semilla] }). Con muchos brazos no caben todas: `solo` dice qué medidas van en cada parte. */
+export function escribir(d, valores, control, analisis, solo = {}) {
+  const { def, S, inf, motor } = d, todas = Object.keys(valores.get(control)), claves = solo.brazos || todas, enDif = solo.diferencias || claves;
   const cuenta = (v) => { const i = inf.intervalo(v); return { media: R(i.valor), mediana: R(mediana(v)), bajo: R(i.bajo), alto: R(i.alto) }; };
   const montar = (conTodo) => {
     const r = { formato: 1, id: def.id, titulo: def.titulo, pregunta: def.pregunta, version: def.version, codigo: motor.codigo, codigoDistinto: false, modelo: d.modelo, anios: def.anios, calentamiento: def.calentamiento,
-      semillas: S, control, principal: def.principal, faltan: [], desconocidas: [], recortado: 0, analisis };
+      semillas: S, control, principal: def.principal, faltan: [], desconocidas: [], recortado: claves.length < todas.length ? 1 : 0, analisis };
     r.brazos = def.brazos.map((b) => { const v = valores.get(b.id); return { id: b.id, nombre: b.nombre, n: v[claves[0]].length, medidas: Object.fromEntries(claves.map((k) => [k, { ...cuenta(v[k]), ...(conTodo || k === def.principal ? { valores: v[k].map((x) => R(x, 3)) } : {}) }])) }; });
     r.diferencias = def.brazos.filter((b) => b.id !== control).map((b) => {
       const v = valores.get(b.id), a = valores.get(control);
-      return { brazo: b.id, contra: control, n: v[claves[0]].length, medidas: Object.fromEntries(claves.map((k) => { const x = inf.emparejar(a[k], v[k]); return [k, { n: x.n, media: R(x.valor), bajo: R(x.bajo), alto: R(x.alto), p: R(x.p), aFavor: x.aFavor }]; })) };
+      return { brazo: b.id, contra: control, n: v[claves[0]].length, medidas: Object.fromEntries(enDif.map((k) => { const x = inf.emparejar(a[k], v[k]); return [k, { n: x.n, media: R(x.valor), bajo: R(x.bajo), alto: R(x.alto), p: R(x.p), aFavor: x.aFavor }]; })) };
     });
     return JSON.stringify(r) + '\n';
   };
   let texto = montar(true);
-  if (Buffer.byteLength(texto) > 200000) texto = montar(false);
+  if (Buffer.byteLength(texto) > 100000) texto = montar(false);
   escribirAtomico(join(d.carpeta, 'resultados.json'), texto);
   console.log(`resultados.json: ${Buffer.byteLength(texto)} bytes`);
 }
