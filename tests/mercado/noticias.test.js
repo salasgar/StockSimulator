@@ -1,7 +1,7 @@
 // Las noticias llegan al precio: al creador, a quien ya tiene órdenes puestas y a quien se fija en la empresa. Y cómo empieza el mundo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crearMundo, avanzarDia, cuadre, serializar, restaurar } from '../../js/motor/motor.js';
+import { crearMundo, avanzarDia, cuadre, serializar, restaurar, clonar, aplicarParametros } from '../../js/motor/motor.js';
 import { pasoDecisiones } from '../../js/motor/mercado/decisiones.js';
 import { abrirCreador } from '../../js/motor/mercado/creador.js';
 import { pesosAEncargos, abrirEjecucion, enviarEncargos } from '../../js/motor/mercado/ejecucion.js';
@@ -42,9 +42,9 @@ test('el creador mueve su cotización con la noticia, y con el mando a 0 no', ()
   }
 });
 
-test('quien tiene una orden puesta cambia su límite con la noticia tanto como atento esté', () => {
-  for (const atencion of [0, 0.5, 1]) {
-    const m = crearMundo({ ...P, 'ejecucion.parteVolumen': 0.01, 'atencion.dispersion': 0, 'atencion.memoria': 0 }, 1);
+test('una orden puesta sigue a la cotización de la noticia; si no se ve la cotización, solo tanto como atento esté su dueño', () => {
+  for (const [ve, atencion] of [[true, 0], [true, 1], [false, 0], [false, 0.5], [false, 1]]) {
+    const m = crearMundo({ ...P, 'ejecucion.parteVolumen': 0.01, 'atencion.dispersion': 0, 'atencion.memoria': 0, 'ejecucion.cotizacion': ve }, 1);
     vaciarLibro(m.libro); m.mercado.curso.n = 0; m.mercado.noticia.fill(0);
     m.genes[GEN.atencion] = atencion; m.genes[GEN.colchon] = 6; m.genes[GEN.banda] = 0.1;
     abrirEjecucion(m); contexto(m);
@@ -53,7 +53,7 @@ test('quien tiene una orden puesta cambia su límite con la noticia tanto como a
     const antes = m.mercado.curso.limite[0];
     m.dia++; vaciarLibro(m.libro); abrirEjecucion(m); m.mercado.noticia[3] = 0.1;
     enviarEncargos(m);
-    cerca(Math.log(m.mercado.curso.limite[0] / antes), atencion * 0.1, 1e-9, `atención ${atencion}`);
+    cerca(Math.log(m.mercado.curso.limite[0] / antes), (ve ? 1 : atencion) * 0.1, 1e-9, `ve la cotización: ${ve}; atención ${atencion}`);
   }
 });
 
@@ -75,4 +75,14 @@ test('las primeras decisiones se reparten por el plazo de llegada, y hasta la su
 test('una simulación guardada con otra versión del motor no se continúa: le faltarían datos', () => {
   const m = crearMundo(P, 1); m.version--;
   assert.throws(() => restaurar(serializar(m)), /otra versión/);
+});
+
+test('una bajada de tipos por sorpresa sube la bolsa el mismo día, y con el mando a 0, no', () => {
+  for (const [mando, min, max] of [[1, 0.02, 0.08], [0, -0.01, 0.01]]) {
+    const m = correr(crearMundo({ 'mundo.inversores': 300, 'mundo.casillas': 600, 'central.noticias': mando, 'central.modo': 'fijo', 'central.tipoFijo': 0.03 }, 3), 300), baja = clonar(m);
+    aplicarParametros(baja, { 'central.tipoFijo': 0.02 });
+    avanzarDia(m); avanzarDia(baja);
+    const sube = Math.log(baja.mercado.indGlobal / m.mercado.indGlobal);
+    assert.ok(sube >= min && sube <= max, `mando ${mando}: ${sube}`);
+  }
 });

@@ -19,6 +19,7 @@ const GRUPOS = {
     acfAbs1: ['Días movidos seguidos: a 1 día', '', 'Correlación entre el tamaño del movimiento de un día y el del siguiente. Positiva: los días movidos vienen juntos.'],
     acfAbs20: ['Días movidos seguidos: a 20 días', '', 'Lo mismo, con el de un mes después.'],
     acfAbs60: ['Días movidos seguidos: a 60 días', '', 'Lo mismo, con el de tres meses después.'],
+    acfMes: ['Inercia de un mes a otro', '', 'Cuánto se parece lo que gana la bolsa un mes a lo que ganó el anterior. 0 = nada.'],
     palanca: ['Nervios tras las bajadas', '', 'Negativa: tras una bajada la bolsa se mueve más que tras una subida.'],
     corrPares: ['Cuánto se mueven juntas las acciones', '', 'Correlación semanal media entre parejas de empresas: 0, cada una a lo suyo; 1, todas a la vez.'],
     corrCaidas: ['Cuánto se mueven juntas en las caídas', '', 'Lo mismo, solo mientras la bolsa cae.'],

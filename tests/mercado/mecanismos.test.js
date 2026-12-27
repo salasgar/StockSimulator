@@ -36,7 +36,7 @@ test('la prima exigida: baja el valor de todas según su beta y no toca los bene
   let suma = 0;
   const n = 252 * 400;
   for (let d = 0; d < n; d++) { m.dia++; pasoEconomia(m); suma += c.noticiaPrima ** 2; }
-  cerca(Math.sqrt(suma / n * 252), 0.021 * POR_PUNTO, 0.01, 'agitación anual que trae');
+  cerca(Math.sqrt(suma / n * 252), m.p['economia.prima'] * POR_PUNTO, 0.01, 'agitación anual que trae');
 });
 
 test('apagar la prima a media simulación, o cambiar su memoria, no da un golpe; y no cambia las rachas', () => {
@@ -74,7 +74,7 @@ test('la racha de hoy es la misma para la prima y para los beneficios', () => {
   const X = (m, j) => m.fund[j * FUND_N + FUND.X], dif = (j) => (X(dos, j) - X(uno, j)) / uno.beta[j];
   assert.ok(dos.macro.racha > 2 * uno.macro.racha && Math.abs(dif(1)) > 1e-6);
   for (const j of [2, 5, 6]) cerca(dif(j), dif(1), 1e-9, 'solo cambia la noticia común, según la beta');
-  cerca((dos.macro.noticiaPrima - uno.macro.noticiaPrima) / (dos.macro.racha - uno.macro.racha), -0.021 / Math.sqrt(252) * uno.macro.mala * POR_PUNTO, 1e-9, 'prima');
+  cerca((dos.macro.noticiaPrima - uno.macro.noticiaPrima) / (dos.macro.racha - uno.macro.racha), -uno.p['economia.prima'] / Math.sqrt(252) * uno.macro.mala * POR_PUNTO, 1e-9, 'prima');
 });
 
 test('diferencias de opinión: la lectura media es la noticia, y quien la lee mejor que el mercado compra y quien peor, vende', () => {

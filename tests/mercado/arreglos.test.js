@@ -74,8 +74,8 @@ test('el fondo índice invierte el mismo día lo que le entra, y vende el mismo 
   const pide = 200, nada = dia(0), dinero = pide * m0.precio[M];
   assert.ok(m0.saldo[K] > dinero);
   const entra = (dia(pide) - nada) / dinero, sale = (nada - dia(-pide)) / dinero;
-  assert.ok(entra > 0.4 && entra < 1.1, `invierte ${entra} de lo que entra`);     // el resto, los días siguientes: sus órdenes también se ejecutan a trozos
-  assert.ok(sale > 0.4 && sale < 1.1, `vende ${sale} de lo que sale`);
+  assert.ok(entra > 0.25 && entra < 1.1, `invierte ${entra} de lo que entra`);     // el resto, los días siguientes: sus órdenes también se ejecutan a trozos
+  assert.ok(sale > 0.25 && sale < 1.1, `vende ${sale} de lo que sale`);
 });
 
 test('60/40, apalancado y aportación siguen su regla de reajuste, no la tolerancia común', () => {

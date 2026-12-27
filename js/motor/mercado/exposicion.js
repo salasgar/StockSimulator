@@ -8,7 +8,7 @@ export const PARAMETROS = [
   { clave: 'exposicion.v', nombre: 'Aversión a la volatilidad', ayuda: 'Cuánto se retiran los nerviosos cuando la bolsa se agita', defecto: 0.4, min: 0, max: 1, cambio: 'nada' },
   { clave: 'exposicion.a', nombre: 'Sensibilidad a la prima', ayuda: 'Cuánto cambia la parte en bolsa por cada punto de prima frente al tipo de interés', defecto: 3, min: 0, max: 10, cambio: 'nada' },
   { clave: 'exposicion.base', nombre: 'Parte en bolsa en calma', ayuda: 'Parte del dinero invertible que se destina a la estrategia cuando nada empuja ni a más ni a menos', defecto: 0.85, min: 0.3, max: 1, cambio: 'nada', avanzado: true },
-  { clave: 'exposicion.moda', nombre: 'Efecto de la moda en la parte en bolsa', ayuda: 'Cuánto sube la parte en bolsa de quien está entusiasmado del todo', defecto: 0.35, min: 0, max: 1, cambio: 'nada', avanzado: true },
+  { clave: 'exposicion.moda', nombre: 'Efecto de la moda en la parte en bolsa', ayuda: 'Cuánto sube la parte en bolsa de quien está entusiasmado del todo', defecto: 0.2, min: 0, max: 1, cambio: 'nada', avanzado: true },
   { clave: 'exposicion.calor', nombre: 'Efecto de la moda en la elección', ayuda: 'Cuánto carga el entusiasmado las empresas de moda, de entre las que ya quería', defecto: 0.5, min: 0, max: 3, cambio: 'nada', avanzado: true },
 ];
 const PRIMA_NORMAL = 0.035, CRECIMIENTO = 0.02, TIPO_NORMAL = 0.045, SIGMA_REF = 0.01;

@@ -78,3 +78,21 @@ test('congelar el tipo: ni el oficial ni el largo se mueven, y al soltarlo sigue
   aplicarParametros(m, { 'contrafactual.congelarTipo': false });
   assert.ok(correr(m, 40).macro.i > i);
 });
+
+test('es noticia lo que el banco central decide por su cuenta, no lo que su regla ya anunciaba', () => {
+  const suma = (m, dias) => { let x = 0; for (let d = 0; d < dias; d++) { correr(m, 1); x += m.macro.noticiaTipo; } return x; };
+  // con la regla, los tipos suben despacio y nadie se sorprende
+  const regla = mundo(); regla.macro.pi = 0.04;
+  assert.equal(suma(regla, 252), 0); assert.ok(regla.macro.i > 0.05);
+  // imponer un punto más: un 5 % menos ese día, y el tipo largo, medio punto más; después, nada
+  const m = correr(mundo({ 'central.modo': 'fijo' }), 5), largo = m.macro.iL;
+  aplicarParametros(m, { 'central.tipoFijo': 0.04 });
+  correr(m, 1); cerca(m.macro.noticiaTipo, -0.05); cerca(m.macro.iL - largo, 0.005, 1e-6);
+  assert.equal(suma(m, 200), 0); cerca(m.macro.iL - largo, 0.005, 1e-6);
+  // el sesgo por fases es noticia el día que empieza y el que acaba, aunque el tipo tarde en llegar
+  const f = mundo({ 'central.sesgo': -0.02, 'central.faseSesgo': 1 }); cerca(suma(f, 252), 0); correr(f, 1); cerca(f.macro.noticiaTipo, 0.1); cerca(suma(f, 251), 0);
+  // apagado, o con el tipo congelado, no
+  assert.equal(suma(mundo({ 'central.noticias': 0, 'central.sesgo': -0.02, 'central.faseSesgo': 1 }), 300), 0);
+  const c = correr(mundo({ 'central.modo': 'fijo' }), 5); aplicarParametros(c, { 'contrafactual.congelarTipo': true, 'central.tipoFijo': 0.01 });
+  assert.equal(suma(c, 50), 0);
+});

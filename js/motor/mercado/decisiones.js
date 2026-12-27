@@ -80,7 +80,7 @@ function llamativas(m) {
     const b = j * IND_N, E = fund[j * FUND_N + FUND.BENEF_ESP] / m.emitidas[j], r = ind[b + IND.R1];
     recordarNoticia(m, j, misma ? ayer : 0, misma && r === r ? ln(1 + r) : 0, misma);
     const antes = misma ? k.esperado[j] * m.precio[j] / k.cierre[j] : E;
-    const nueva = (E > 0 && antes > 0 ? ln(E / antes) : 0) + m.beta[j] * m.macro.noticiaPrima, x = k.noticia[j] = acotar(nueva, -NOTICIA_MAX, NOTICIA_MAX);
+    const nueva = (E > 0 && antes > 0 ? ln(E / antes) : 0) + m.beta[j] * (m.macro.noticiaPrima + m.macro.noticiaTipo), x = k.noticia[j] = acotar(nueva, -NOTICIA_MAX, NOTICIA_MAX);
     v[j] = Math.min(1, (ind[b + IND.PUBLICA_HOY] ? PUBLICAR : 0) + COSTUMBRE * (Math.abs(x) + (r === r ? Math.abs(ln(1 + r) - ayer) : 0)) / s0);
     k.esperado[j] = E * exp(x - nueva); k.idEsperado[j] = m.idEmp[j];
   }

@@ -8,11 +8,11 @@ import { crearMundo, avanzarDia, cuadre, huella, defectos, VERSION_MODELO } from
 
 const CONGELADO = {
   version: 5,
-  valores: '20a06588',
+  valores: 'f0451aa3',
   casos: [
-    { nombre: 'de fábrica, 1000 inversores, 1 año', p: {}, semilla: 1, dias: 252, huella: 'a0b86b1d8cf0737b' },
-    { nombre: 'pequeño, 7 años (con ruinas, nacimientos y crédito)', p: { 'mundo.inversores': 200, 'mundo.casillas': 600 }, semilla: 7, dias: 1764, huella: 'ab72135f9586d977' },
-    { nombre: 'sin nada de fuera sobre la prima ni rachas', p: { 'mundo.inversores': 200, 'mundo.casillas': 600, 'economia.prima': 0, 'economia.rachas': 0 }, semilla: 7, dias: 756, huella: 'cdfd24aff3190261' },
+    { nombre: 'de fábrica, 1000 inversores, 1 año', p: {}, semilla: 1, dias: 252, huella: 'a410f997f2efab8a' },
+    { nombre: 'pequeño, 7 años (con ruinas, nacimientos y crédito)', p: { 'mundo.inversores': 200, 'mundo.casillas': 600 }, semilla: 7, dias: 1764, huella: 'daa1a714aed12466' },
+    { nombre: 'sin nada de fuera sobre la prima ni rachas', p: { 'mundo.inversores': 200, 'mundo.casillas': 600, 'economia.prima': 0, 'economia.rachas': 0 }, semilla: 7, dias: 756, huella: '1d6b4111d3f71a25' },
   ],
 };
 /** FNV-1a de 32 bits de los valores de fábrica, por orden alfabético. */

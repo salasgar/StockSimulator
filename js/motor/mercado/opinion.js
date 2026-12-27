@@ -65,10 +65,15 @@ export function opinar(m, i, yo, salida, a, comprando = 0) {
   salida.motivo[a] = MOTIVO.SENAL;
 }
 
-/** Con una noticia, el límite de una orden que ya estaba puesta cambia tanto como atento esté su dueño: el todo atento la recoge como la lee; el que no, no se entera. */
+/**
+ * Con una noticia, el límite de una orden que ya estaba puesta sigue a la cotización, como la orden de quien la pone hoy: nadie deja un encargo de semanas al precio
+ * de antes de la noticia para que se lo lleve el primero que la lea. A eso, el atento le suma lo que él lee de más o de menos. (Sin `ejecucion.cotizacion`, o si el
+ * creador no cotiza las noticias, solo se mueve lo que diga la atención de su dueño.)
+ */
 export function segunNoticia(m, i, a) {
   if (a >= m.M || m.mercado.noticia[a] === 0) return 1;
-  return exp(m.genes[i * GEN_N + GEN.atencion] * lectura(m, i, a));
+  const c = m.p['ejecucion.cotizacion'] ? cotizacion(m, a) : 0;
+  return exp(c + m.genes[i * GEN_N + GEN.atencion] * (lectura(m, i, a) - c));
 }
 /** Precio del que parte quien pone una orden hoy: el que él cree justo si la pone por esa empresa en concreto; si no, la cotización del día. */
 export function precioDeHoy(m, i, a, porLaNoticia) {

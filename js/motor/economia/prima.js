@@ -9,7 +9,7 @@ import { acotar, ln, exp } from '../mates.js';
 import { azarEmpresa, PARA } from './comun.js';
 
 export const PARAMETROS = [
-  { clave: 'economia.prima', nombre: 'Noticias sobre lo que se pide a la bolsa', ayuda: 'Cuánto cambia en un año, por las noticias generales, lo que se pide ganar en bolsa por encima del dinero seguro (0 = no hay noticias de esas)', defecto: 0.021, min: 0, max: 0.06, unidad: 'puntos', cambio: 'nada' },
+  { clave: 'economia.prima', nombre: 'Noticias sobre lo que se pide a la bolsa', ayuda: 'Cuánto cambia en un año, por las noticias generales, lo que se pide ganar en bolsa por encima del dinero seguro (0 = no hay noticias de esas)', defecto: 0.016, min: 0, max: 0.06, unidad: 'puntos', cambio: 'nada' },
   { clave: 'economia.primaMemoria', nombre: 'Duración de esos cambios', ayuda: 'Años que tarda en deshacerse la mitad de un cambio en lo que se pide a la bolsa', defecto: 6, min: 0.25, max: 20, unidad: 'años', cambio: 'nada', avanzado: true },
   { clave: 'economia.rachas', nombre: 'Rachas de noticias', ayuda: 'Cuánto cambia de unas épocas a otras el tamaño de las noticias generales, sin que cambie su tamaño medio (0 = apagado: siempre igual de grandes)', defecto: 0.5, min: 0, max: 1, cambio: 'nada' },
   { clave: 'economia.rachasMemoria', nombre: 'Duración de una racha', ayuda: 'Sesiones que tarda en pasarse la mitad de una racha', defecto: 50, min: 2, max: 504, unidad: 'sesiones', cambio: 'nada', avanzado: true },
