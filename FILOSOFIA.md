@@ -161,6 +161,7 @@ Van sin número porque el programa todavía no puede estudiarlas. Si alguna se h
 
 ## Dónde está cada una
 
+- Lo que se ha visto hasta ahora, con las respuestas a las preguntas de partida, en [experimentos/HALLAZGOS.md](experimentos/HALLAZGOS.md).
 - Los experimentos que faltan y las ampliaciones, en [experimentos/IDEAS.md](experimentos/IDEAS.md).
 - Las fichas y los resultados de los que están en marcha o hechos, en [experimentos/](experimentos/), y también en la pantalla «Experimentos»
   de la aplicación.

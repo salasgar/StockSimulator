@@ -8,7 +8,8 @@ su estrategia. **Ningún precio está escrito de antemano:** salen de lo que uno
 ![Pantalla del mercado: el índice de una bolsa simulada durante 30 años, con varios crashes marcados en rojo](docs/mercado.jpg)
 
 Sirve para hacerse preguntas y probarlas: ¿es mejor comprar lo barato, lo que sube o todo el índice? ¿Por qué hay crashes? ¿Qué
-hincha más una burbuja, la moda o el banco central?
+hincha más una burbuja, la moda o el banco central? Lo que se ha visto hasta ahora, con sus límites, está en
+**[HALLAZGOS](experimentos/HALLAZGOS.md)**.
 
 > **Es un juguete para aprender, no un consejo de inversión.** Las empresas, los inversores y los bancos son inventados. Lo que gana
 > aquí gana entre estos inversores y con estas reglas.
@@ -27,7 +28,7 @@ hincha más una burbuja, la moda o el banco central?
 En la pantalla **Crashes** se ve de dónde salió cada caída, y con «¿Y si…?» se vuelve atrás y se repite el futuro sin ese
 mecanismo.
 
-![Pantalla de un crash: cuánto de la caída vino de las noticias y cuánto de la propia bolsa](docs/crash.jpg)
+![Pantalla de un crash: cuánto de la caída encaja con las noticias y cuánto queda sin explicar](docs/crash.jpg)
 
 ## ¿Se parece a una bolsa de verdad?
 
@@ -38,12 +39,16 @@ ocho se cumplen los 17**, pero hay que leerlo con cuidado:
 - **Seis no se usaron, y son la prueba:** la rentabilidad descontada la inflación, lo que da la bolsa por encima del dinero seguro,
   cada cuánto cae un 20 % y un 50 %, y dos sobre la forma de las subidas y las bajadas. Algunos los cumple también una bolsa de
   puro azar.
+- **Hay un rasgo que no estaba en la lista y no se cumple: el índice tiene inercia.** De un día a otro se mueve como el real; de un año a otro,
+  bastante más, porque las subidas y las bajadas se encadenan durante semanas.
 - **Cada simulación suelta puede fallar alguno.** En las ocho, los que más fallan son el de las caídas del 20 % y el de que se negocie más
   cuando el precio se mueve.
 
 | | Simulador | Bolsa de EE. UU. |
 |---|---|---|
 | Volatilidad del índice, al año | 13,9 % | 11,6 a 18,2 % |
+| La misma, medida de un año a otro | 21,6 % | 15,2 a 22,8 % (lo normal, 16,3) |
+| Cuánto se parece un mes al anterior (0 = nada): **no se cumple** | 0,23 | −0,04 a 0,09 |
 | Volatilidad de una acción, al año | 30,1 % | 23 a 30 % |
 | PER (años de beneficios que se pagan) | 13,1 | 12,4 a 21,4 |
 | Rentabilidad al año, descontada la inflación | 5,5 % | 5,5 a 8,1 % |
@@ -57,14 +62,16 @@ Hay cosas que **no nacen de los inversores**, porque el programa las inventa al 
 - las que cambian lo que se le pide a la bolsa a cambio del riesgo. De ellas salen **casi todas las caídas de más del 50 %**;
 - que las noticias lleguen a rachas. Por eso los días movidos vienen juntos: **el simulador lo enseña, pero no lo explica**.
 
-De los inversores nace lo demás: cuánto se negocia, que lo de ayer no sirva para adivinar lo de hoy, que una acción esté cara
-o barata durante años, parte de las caídas y qué estrategias crecen o desaparecen.
+De los inversores nace lo demás: cuánto se negocia, que una acción esté cara o barata durante años y qué estrategias crecen o
+desaparecen. Los crashes necesitan las dos cosas: con las mismas noticias, pero con todos comprando al azar, casi no hay.
 
 ### Qué no se cumple
 
 - En un día cualquiera, que el precio se mueva mucho apenas hace que se negocie más. En la realidad, sí.
 - En los crashes, las acciones apenas caen más juntas que en los días tranquilos. En la realidad se nota mucho.
 - La bolsa simulada está más bien barata, y va de cara a barata menos que una real.
+- La bolsa tarda meses en reaccionar cuando cambian los tipos de interés. La real lo hace el mismo día.
+- Las empresas baratas rinden mucho más que las caras: casi 12 puntos al año, cuando en la real son unos 5.
 - No se puede apostar a la baja (ventas en corto), ni hay bonos ni mercado durante el día: una subasta por sesión.
 - Quien se hace rico se parte en dos, así que no dice nada sobre desigualdad.
 
@@ -95,7 +102,7 @@ comprueba y tiene que dar cero.
 |---|---|
 | [ESPECIFICACION.md](ESPECIFICACION.md) | Las reglas del modelo, cómo se ajustó, qué cumple y qué no, y las fuentes |
 | [FILOSOFIA.md](FILOSOFIA.md) | Qué se quiere estudiar y con qué método |
-| [experimentos/](experimentos/) | Los experimentos: pregunta, controles y resultados. [IDEAS.md](experimentos/IDEAS.md): los que faltan |
+| [experimentos/](experimentos/) | Los experimentos: pregunta, controles y resultados. [HALLAZGOS.md](experimentos/HALLAZGOS.md): lo que se ha visto. [IDEAS.md](experimentos/IDEAS.md): los que faltan |
 | `js/motor/` | El motor: mercado, estrategias, bancos, economía, selección natural |
 | `js/ui/` | La interfaz y las gráficas, dibujadas en `canvas` |
 | `laboratorio/` | Programas para lanzar muchas simulaciones y para calibrar |

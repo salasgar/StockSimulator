@@ -41,13 +41,16 @@ Es lo primero que hay que preguntar a un modelo así, porque casi cualquier curv
 **Nace de los inversores** (sale de sus órdenes, y se puede apagar cambiando cómo deciden):
 
 - cuánto se negocia, y que se negocie más cuando hay noticias;
-- que lo que hizo la bolsa ayer apenas diga nada de lo que hará hoy;
 - cuánto tarda el precio en recoger una noticia, y cuánta deja de recoger;
 - que las acciones caras o baratas lo sean durante años (el PER) y las modas;
-- parte de las caídas: ventas por miedo, por stops, por llamadas de margen o por embargos;
+- casi todos los crashes, pero solo si llegan noticias fuertes: con las mismas noticias y todos comprando al azar hay ocho veces menos (17,6 y 2,2 por siglo en bolsas de 50 años);
+- que la bolsa tenga inercia de una semana a otra, más que una real (apartado 14);
 - qué estrategias crecen y cuáles desaparecen.
 
-Por eso **este modelo no explica por qué la volatilidad se agrupa**: lo da por hecho en las noticias. Y las caídas más grandes vienen casi siempre con noticias de fuera sobre
+**Depende de las reglas de la subasta, y no de las estrategias,** que lo que hizo la bolsa ayer apenas diga nada de lo que hará hoy: con todos los inversores comprando al azar sale igual, y si el creador de mercado no pone la noticia en
+su cotización el mismo día, deja de salir tan bien (apartado 13).
+
+Por eso **este modelo no explica por qué la volatilidad se agrupa**: lo da por hecho en las noticias. Y las caídas más grandes necesitan casi siempre noticias de fuera sobre
 la prima; el programa separa esa parte en cada caso y la dice. Cualquier conclusión sobre crashes o burbujas hay que repetirla con `economia.prima` y `economia.rachas` a cero.
 
 ## 3. Un día de bolsa
@@ -107,7 +110,12 @@ a medias en 6 años; con eso oscila unos 4 puntos (desviación típica, medida: 
 sale negativa, cosa difícil de defender.
 
 **Las rachas.** El tamaño de las noticias generales y de la prima se multiplica por un factor que cambia despacio (la mitad se pasa en 50 sesiones) y que sube sobre todo tras las malas
-noticias, como la incertidumbre tras los grandes golpes en Bloom (2009). Su media es 1: hay épocas más agitadas y más tranquilas, no más agitación en total.
+noticias, como la incertidumbre tras los grandes golpes en Bloom (2009). La media de su cuadrado es 1 (la del factor, 0,88): hay épocas más agitadas y más tranquilas, no más varianza en total.
+
+**Las dos cosas anteriores, multiplicadas por la β de cada empresa:** una noticia general, o sobre la prima, mueve más a una tecnológica que a una eléctrica. El 6,4 % por punto es para una empresa con β 1.
+
+**Un pasado inventado.** Cada empresa nace, también las que salen a bolsa después, con diez años de resultados que el programa se inventa, porque hay estrategias que miran años atrás. Durante un tiempo, growth, valor intrínseco, dividendos,
+contraria y calidad eligen en parte sobre ese pasado.
 
 **Quiebra** la empresa que debe más de lo que tiene o que lleva 4 trimestres sin poder pagar los intereses: el accionista lo pierde todo y los acreedores, el 55 %. **Salen a bolsa**
 empresas nuevas, alrededor de un 1,2 % al año, más cuanto más cara está la bolsa. **Amplían capital** las que deben demasiado y las que cotizan muy por encima de lo habitual (Baker y
@@ -153,7 +161,7 @@ referencia con el que el programa mide las burbujas.
 | Gregarismo | 0 a 1 | Cuánto se contagia de los demás |
 | Testigos 1 y 2 | – | Nada. Sirven para saber cuánto cambia un gen solo por azar |
 
-**Las 25 estrategias.** «Las n mejores» son n empresas a partes iguales; se conservan las que ya se tienen mientras cumplan. «Per.» es el tramo de sesiones en que se siembra el periodo.
+**Las 25 estrategias.** «Las n mejores» son n empresas a partes iguales; se conservan las que ya se tienen mientras cumplan (calidad, multifactor y aprendiz, no: venden lo que deja de estar entre las n primeras, y por eso operan más). «Per.» es el tramo de sesiones en que se siembra el periodo.
 
 | Estrategia | Regla en cada revisión | Genes propios | Per. |
 |---|---|---|---|
@@ -185,7 +193,7 @@ referencia con el que el programa mide las burbujas.
 
 Hay tres más que solo se siembran si se piden: CAPE, Graham estricto y fórmula mágica.
 
-**Interpretaciones** (la regla no lo decía y hubo que elegir). Lo que cada uno recibe al nacer y su regla no compraría, lo vende. En FOMO, la señal es la del índice; la elección, por empresa. En dividendos,
+**Interpretaciones** (la regla no lo decía y hubo que elegir). Lo que cada uno recibe al nacer y su regla no compraría, lo vende (FOMO no: lo conserva hasta que se asusta). En FOMO, la señal es la del índice; la elección, por empresa. En dividendos,
 el dato de años sin recorte llega a 9. En multifactor y aprendiz, una empresa sin beneficios puntúa neutro en valor. Contraria cuenta la espera desde que eligió la empresa. Stop-loss solo conserva
 lo que compró por su regla. Permabear se rearma cuando la bolsa recupera la mitad de su caída de disparo.
 
@@ -195,15 +203,27 @@ equiponderada:
 `parte = [0,85 + 3·(prima percibida − 3,5 %) + 0,35·entusiasmo] · [1 − 0,4·nervio·agitación]`
 
 La prima percibida es el beneficio esperado entre el precio, más un 2 % de crecimiento, menos el tipo largo (o un 4,5 % fijo, según el gen de atención a los tipos). La agitación es la volatilidad reciente del índice
-sobre un 1 % diario. En las estrategias que ya fijan su parte en bolsa (60/40, apalancado, permabear, banco central, medias móviles) el 0,85 es 1. **Consecuencia para comparar estrategias:** unas llevan más efectivo que otras por esta
-capa y no por saber elegir.
+sobre un 1 % diario, menos 1. En las estrategias que ya fijan su parte en bolsa (60/40, apalancado, permabear, banco central, medias móviles) el 0,85 es 1. Tres detalles de la cuenta: la prima percibida se queda entre −5 y 12 %; la agitación, entre
+−0,5 y 1,2, así que en épocas tranquilas el nervioso lleva algo más de bolsa; y el beneficio esperado entre el precio se corrige con las noticias de fuera sobre la prima, de modo que **quien pasa por esta capa nota que ahora se le pide más a la bolsa**
+y no la ve barata solo porque haya caído por eso. Es lo único de «dentro» del programa que llega a una decisión, y afecta a cuánta bolsa se tiene, no a qué empresas.
+
+**El efectivo sin invertir no es igual para todas**, y no solo por esta capa. A PER, valor intrínseco, dividendos y growth, si les faltan empresas que cumplan su regla, les queda dinero parado; calidad, momentum, multifactor y aprendiz
+lo reparten entre las que hay. Stop-loss, FOMO, esperar la caída y medias móviles también esperan con dinero parado. En tres simulaciones, stop-loss tenía sin invertir entre el 75 y el 84 % de lo suyo; medias móviles, entre el 58 y el 74; FOMO, entre el
+53 y el 58; valor intrínseco, entre el 38 y el 59; PER, entre el 23 y el 26; indexado, entre el 2 y el 3. **Al comparar estrategias, eso se mezcla con lo bien o mal que eligen.** Poner `exposicion.base` a 1 y `exposicion.v` a 0 no lo quita.
+
+**La tolerancia común frena las reglas propias.** Quien lo tiene todo en un fondo solo opera si la diferencia es grande. Por eso el 60/40 corrige sus porcentajes mucho menos de lo que dice su regla (en una simulación, dejó pasar el 83 % de las veces que
+le tocaba), el apalancado reajusta menos y la aportación mensual se junta en pagos más grandes.
 
 ## 8. De la decisión al precio
 
 ### 8.1 Las órdenes
 
 Lo que quiere el inversor se compara con lo que tiene; si la diferencia pasa de su tolerancia, se convierte en un encargo. Cada sesión manda la parte que cabe: hasta la mitad del volumen medio diario, sin pasar del 5 % de las
-acciones de una empresa y sin gastar lo que no tiene. El encargo vale 21 sesiones y **su precio límite no persigue al mercado**, salvo en stops y ventas para gastos. Los que no miran nada lo renuevan.
+acciones de una empresa y sin gastar lo que no tiene. El encargo vale 21 sesiones o hasta la siguiente revisión, que lo sustituye por otro, y **su precio límite no persigue al mercado**, salvo en stops y ventas para gastos; sí se corrige con las noticias, según lo atento que esté cada uno. Los que no
+miran nada lo renuevan.
+
+**Un fallo conocido:** stop-loss y FOMO no vuelven a pedir lo que les quedó a medias, así que pierden esas compras en su siguiente revisión (cada 1 a 10 sesiones) y tienen más dinero parado del que les toca. Se han repetido sin el fallo las variantes principales de tres experimentos: el orden de las
+estrategias no cambia, la moda sigue disparando los crashes cuando es mucha, y una conclusión se cae: que el crédito, la moda, las ventas automáticas, los tipos y las quiebras juntos añadan crashes ya no se distingue de la suerte. Se corregirá cuando se vuelva a tocar el modelo, porque obliga a repetir los experimentos.
 
 Una orden es una rampa: se ejecuta entera hasta cierto precio y va a menos hasta su límite. La anchura es la prisa del inversor multiplicada por un sorteo de Pareto (exponente 1,5): casi siempre poca prisa,
 de vez en cuando muchísima. Paga un 0,05 % de comisión y una horquilla del 0,15 % más un 5 % de la volatilidad diaria.
@@ -223,7 +243,7 @@ Fuera de su revisión, un inversor puede fijarse en una empresa: más probable s
 Una subasta al día por empresa. Se busca el precio que iguala compras y ventas; si valen varios, el más cercano a la referencia del creador. El precio no puede moverse más de un 25 % en un día (en logaritmo).
 
 El **creador de mercado**, filial del banco, ofrece siempre comprar y vender un poco, con caja y acciones limitadas (capital objetivo, 4 % de la bolsa). Su oferta crece con la distancia al precio de referencia de forma que mover
-el precio el doble cuesta unas cuatro veces más volumen (la ley de la raíz cuadrada del impacto). Si pierde dinero, ofrece menos. Además:
+el precio el doble cuesta hasta unas cuatro veces más volumen en los movimientos grandes, y de dos a tres veces en los normales (cerca de la ley de la raíz cuadrada del impacto). Si pierde dinero, ofrece menos. Además:
 
 - **pone cada noticia en su cotización** el mismo día (`creador.noticias` 1);
 - **supone que una venta general tiene una causa común**: si recibe ventas de todas las acciones, baja la cotización de todas (`creador.rho` 0,75);
@@ -234,6 +254,12 @@ Las dos primeras son discutibles: acercan el precio a la noticia y mueven juntas
 ### 8.4 Los fondos
 
 Hay dos, uno que pesa las empresas por su tamaño y otro que las pesa por igual. Se compran y se venden al valor de cierre; el fondo manda después sus órdenes a la subasta. Cobran un 0,10 % y un 0,25 % al año.
+
+**Entrar y salir de un fondo es gratis para quien lo hace:** no paga comisión ni horquilla, y lo que cuestan las operaciones del fondo lo pagan entre todos sus partícipes. Favorece un poco a las siete estrategias que usan fondos (indexado, equiponderada,
+aportación, 60/40, apalancado, permabear y banco central), sobre todo a las que entran y salen.
+
+**Invertir un día tarde cuesta.** El dinero que entra al cierre no se invierte hasta la sesión siguiente, y tras las entradas grandes la bolsa suele subir. El fondo índice pierde por eso unos **0,30 puntos al año** (± 0,11; veinte simulaciones). Hay que
+tenerlo en cuenta en cualquier comparación con «indexarse».
 
 ## 9. La moda
 
@@ -249,6 +275,7 @@ demás.
 - **Ruina:** desaparece quien se queda sin patrimonio o con menos de un mes de gasto. El creador se queda sus acciones al precio de cierre.
 - **Nacimiento:** quien cierra tres meses seguidos con 2 veces el patrimonio medio de referencia (el total entre 1000) se parte en dos mitades exactas. No se crea ni se vende nada. Una mitad conserva los genes; la otra los
   cambia un poco (un 10 % del rango de cada uno; los de sí o no, con probabilidad 0,05) y, el 2 % de las veces, cambia de estrategia a otra cualquiera.
+- **El gasto es el mismo para todos, en euros.** A quien va perdiendo le pesa cada vez más, y a quien va ganando, menos. Agranda las ventajas del principio, también las que son suerte: que una estrategia sobreviva no es lo mismo que sea la mejor.
 - **Nadie entra de fuera** en los experimentos. En la aplicación hay un rescate si quedan menos de 300.
 - **Rodaje:** los 5 primeros años no hay ruinas ni nacimientos, y no se miden.
 
@@ -380,7 +407,7 @@ Con dos o más números en una casilla, son los del apartado 12, en el mismo ord
 - **La volatilidad del índice (1) necesita noticias de fuera.** Sin la prima baja al 9,4 % y ninguna simulación cumple. Lo mismo pasa con que las acciones se muevan juntas (8), que baja de 0,17 a 0,08.
 - **La agrupación (6) es entera de las rachas:** sin ellas queda en 0,05, 0,00 y 0,01. **Que las bajadas traigan más nervios (7)** necesita las rachas y la prima; el nervio de los inversores pone una parte (de −0,025 a −0,041).
 - **Las caídas de más del 50 % (13) son casi todas de la prima:** 4,7 por siglo con ella y 0,6 sin ella. Las de más del 20 % (12) se quedan en la mitad.
-- **Que lo de ayer no prediga lo de hoy (5)** se cumple siempre, pero depende de que alguien ponga la noticia en la cotización el mismo día: si el creador no lo hace, sube de 0,05 a 0,14.
+- **Que lo de ayer no prediga lo de hoy (5)** se cumple siempre, pero es la media de dos épocas (en los primeros veinte años, en torno a 0,12; en los siguientes, un poco por debajo de cero, y no sabemos por qué), y depende de que alguien ponga la noticia en la cotización el mismo día: si el creador no lo hace, sube de 0,05 a 0,14.
 - **Que se negocie más los días movidos (14) nace de cómo se reacciona a las noticias.** Si nadie se fija en ellas la relación se vuelve negativa (−0,08), y se cae del rango quitando solo las opiniones distintas, la memoria, la cotización de hoy o las noticias del creador. Es
   un hecho frágil: hacen falta todas las piezas.
 - **La rotación (15)** baja a la mitad si nadie reacciona a las noticias.
@@ -390,7 +417,28 @@ Con dos o más números en una casilla, son los del apartado 12, en el mismo ord
 
 ## 14. Lo que no se cumple y otras limitaciones
 
-**Con este criterio, los 17 hechos se cumplen en la mediana.** Eso no significa que el modelo sea una bolsa. Lo que sigue es lo que sabemos que está mal, o que no prueba lo que parece:
+**Con este criterio, los 17 hechos se cumplen en la mediana.** Eso no significa que el modelo sea una bolsa. **Y hay otro, que no estaba en la lista y se miró después, que no se cumple: el índice tiene inercia de semanas y meses.** Medida día a día, la
+bolsa simulada se mueve como una real; medida mes a mes, bastante más, porque las subidas y las bajadas se encadenan:
+
+| Volatilidad anual del índice, según el plazo con que se mida | Simulador: mediana (mínimo a máximo de 8) | EE. UU.: mediana (mínimo a máximo de 7 ventanas de 40 años, 1927-2026) |
+|---|---|---|
+| De un día a otro | 13,9 % (12,3 a 15,9) | 14,7 % (11,6 a 18,2) |
+| De un mes a otro | 18,9 % (16,6 a 22,9) | 16,1 % (14,2 a 20,2) |
+| De un trimestre a otro | 21,8 % (18,9 a 27,7) | 16,0 % (14,5 a 21,5) |
+| De un año a otro | 21,6 % (16,1 a 30,0) | 16,3 % (15,2 a 22,8) |
+| **Cuánto se parece un mes al anterior** (autocorrelación) | **0,23 (0,18 a 0,31)** | **0,01 (−0,04 a 0,09)** |
+
+Es de los inversores y de la subasta, no de las noticias de fuera: sin la prima ni las rachas sigue ahí. No sabemos qué pieza la causa. **A qué afecta:**
+
+- **A las caídas.** Una bajada que se encadena durante semanas llega antes al 20 %. La frecuencia de los crashes se parece a la real (17,6 por siglo en veinte bolsas de 50 años; 20 en EE. UU. desde 1926, contados igual), pero es fácil que aquí salga en parte de esta inercia, y no por
+  las mismas razones que allí. No se ha medido cuánto.
+- **A quien entra y sale del mercado.** La inercia ayuda a quien sigue la tendencia del índice (medias móviles, FOMO, «permabear o pánico») y perjudica a quien compra lo que cae (esperar la caída, contraria). Las primeras pierden aquí **a pesar de** esa ayuda; de las segundas no se puede decir
+  que en una bolsa sin inercia vayan igual de mal.
+- **A cualquier cuenta de riesgo a meses o años.** La volatilidad diaria se queda corta: a un año, la bolsa simulada se mueve la mitad más de lo que esa cifra hace pensar; la real, solo una décima parte más.
+
+Las mismas cuentas, simulación a simulación, están en `datos/inercia.json`.
+
+Lo demás que se sabe:
 
 1. **Que los días movidos vengan juntos viene puesto desde fuera** (hechos 6 y 7). El modelo no lo explica.
 2. **El hecho 14 se cumple por los pelos, y casi solo por los días de resultados.** La relación entre volumen y movimiento es de 0,16, cuando en la bolsa real es de 0,48. En una simulación de 20 años, juntando todas
@@ -402,13 +450,21 @@ Con dos o más números en una casilla, son los del apartado 12, en el mismo ord
 6. **La bolsa está barata y cambia poco de precio:** PER mediano de 13, cerca del mínimo, y una distancia entre lo caro y lo barato de 1,7 veces, cuando la real es de 2,1 a 3,3. El nivel, además, depende del parámetro del sueldo (apartado 4).
 7. **El efectivo de los inversores baja despacio** durante toda la simulación: de unas 0,2-0,3 veces `L` en los años 10 a 20 a unas 0,1 en los años 70 a 100. No hay un estado de equilibrio del todo quieto.
 8. **La prima exigida total sale negativa** algo más de uno de cada cinco días, si lo normal es 3,5 puntos. Es difícil de defender.
-9. **No hay ventas en corto, ni bonos, ni mercado durante la sesión.** Son 40 empresas y un millar de inversores que representan a grupos: cada uno pesa mucho más que en una bolsa de verdad.
-10. **La partición en dos impide la desigualdad:** nadie llega a ser mucho más rico que la media. El modelo no dice nada sobre desigualdad de riqueza.
-11. **El patrón es la bolsa de EE. UU.**, que es de donde hay datos largos. Otras bolsas pueden ser distintas.
-12. **Dos de los números ajustados no tienen fuente**: el sueldo y la fuerza de la atención. Valen lo que valen porque con ellos salen los hechos 9 y 14.
+9. **Las empresas baratas rinden demasiado.** La cuarta parte más barata (más beneficio esperado para lo que cuesta) rinde 5,3 puntos más que el índice al año siguiente, y la más cara, 6,6 menos: casi 12 puntos entre unas y otras. En EE. UU., de 1952 a 2025, la quinta
+   parte más barata rindió 3,6 puntos más que el mercado (± 2,2) y la más cara 1,2 menos (± 1,7): 5 puntos (Kenneth French, carteras por beneficio entre precio). Y la real va por épocas: desde 2007 han ido mejor las caras. Aun con ese premio, la estrategia del PER no gana al índice:
+   sus acciones sí lo hacen, por 1,7 puntos, pero tiene más de una cuarta parte del dinero esperando y paga por operar.
+10. **La bolsa tarda en reaccionar a los tipos de interés.** Si el tipo baja 1 punto por sorpresa y se queda ahí, el índice sube 0,0 % el primer día, 1,1 % en una semana, 2,9 % en un mes y 5,3 % en un año (43 pruebas en nueve bolsas). En EE. UU., una
+   bajada por sorpresa de un cuarto de punto se asocia a una subida de alrededor del 1 % el mismo día (Bernanke y Kuttner, 2005), un 4 % por punto. Además, el dinero barato baja los precios por otra vía que no se ha averiguado: si ningún inversor mira los tipos, tenerlos más bajos
+   deja la bolsa un 4,5 % más barata a la larga, cuando debería dejarla igual. Las dos cosas casi se compensan. Lo que diga este modelo sobre dinero barato y burbujas hay que
+   leerlo con eso delante.
+11. **Los crashes van a menos con los años.** Con las mismas reglas hay 34 por siglo en la primera década medida y unos 10 a partir de la cuarta (veinte simulaciones de 50 años). La frecuencia depende de cuántos años se miren.
+12. **No hay ventas en corto, ni bonos, ni mercado durante la sesión.** Son 40 empresas y un millar de inversores que representan a grupos: cada uno pesa mucho más que en una bolsa de verdad.
+13. **La partición en dos impide la desigualdad:** nadie llega a ser mucho más rico que la media. El modelo no dice nada sobre desigualdad de riqueza.
+14. **El patrón es la bolsa de EE. UU.**, que es de donde hay datos largos. Otras bolsas pueden ser distintas.
+15. **Dos de los números ajustados no tienen fuente**: el sueldo y la fuerza de la atención. Valen lo que valen porque con ellos salen los hechos 9 y 14.
 
 **Para comparar estrategias**, además: la capa que decide cuánto tener en bolsa, las diferencias de opinión y la memoria de las noticias solo actúan en las estrategias que miran algo, y les cuestan más comisiones. Una comparación seria se repite con
-`exposicion.base` = 1 y `exposicion.v` = 0, y con `atencion.dispersion` y `atencion.memoria` a cero.
+`exposicion.base` = 1 y `exposicion.v` = 0, y con `atencion.dispersion` y `atencion.memoria` a cero. Aun así queda la diferencia de efectivo que viene de cómo está escrita cada estrategia (apartado 7).
 
 ## 15. Cómo repetirlo
 
@@ -425,9 +481,9 @@ falla si alguien cambia el comportamiento o un valor de fábrica sin subir la ve
 
 ## 16. Fuentes
 
-Comprobadas para este proyecto (el trabajo, su resumen o los datos): Ball y Shivakumar (2008), *How Much New Information Is There in Earnings?* (resumen) · Bloom (2009), *The Impact of Uncertainty Shocks* · Campbell (1991), *A Variance Decomposition
+Comprobadas para este proyecto (el trabajo, su resumen o los datos): Ball y Shivakumar (2008), *How Much New Information Is There in Earnings?* (resumen) · Bernanke y Kuttner (2005), *What Explains the Stock Market's Reaction to Federal Reserve Policy?* (resumen) · Bloom (2009), *The Impact of Uncertainty Shocks* · Campbell (1991), *A Variance Decomposition
 for Stock Returns* · Campbell, Lettau, Malkiel y Xu (2001), *Have Individual Stocks Become More Volatile?* · Cochrane (2011), *Discount Rates* · Gabaix y Koijen (2021), *In Search of the Origins of Financial Fluctuations* (resumen) · Harris y Raviv
-(1993) y Kandel y Pearson (1995), sobre diferencias de opinión (resúmenes) · Schwert (1989), *Why Does Stock Market Volatility Change Over Time?* Los datos de la bolsa real y sus fuentes, una a una, están en `datos/referencia-real.json`.
+(1993) y Kandel y Pearson (1995), sobre diferencias de opinión (resúmenes) · Kenneth R. French, *Data Library* (factores diarios y carteras por beneficio entre precio) · Schwert (1989), *Why Does Stock Market Volatility Change Over Time?* Los datos de la bolsa real y sus fuentes, una a una, están en `datos/referencia-real.json`.
 
 Citadas de memoria, sin contrastar: Baker y Wurgler (2002), Brunnermeier y Pedersen (2009), Campbell y Shiller (1988), Lintner (1956), Miller (1977), Rudebusch y Svensson (1999), y las que inspiran cada estrategia.
 
