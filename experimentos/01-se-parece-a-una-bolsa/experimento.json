@@ -3,7 +3,7 @@
   "titulo": "E1. ¿Se parece a una bolsa?",
   "pregunta": "¿Salen en el mercado simulado los 17 hechos típicos de las bolsas reales, con semillas que no se usaron para calibrar? ¿Y salen también si todos los inversores son monos que compran al azar?",
   "hipotesis": "Escrita antes de mirar. Con todas las estrategias salen los 17 hechos, contando la semilla del medio, como ya pasó al ajustar el modelo con otras semillas. Con solo monos fallan los que dependen de cómo deciden los inversores: que lo de ayer no sirva para adivinar lo de hoy (5), que se negocie más cuando el precio se mueve (14) o cuánto cambian de manos las acciones (15), y quizá los días movidos que vienen juntos (6 y 7). Los que vienen puestos desde fuera, con las noticias, se mantienen. Si los monos cumplen lo mismo que la mezcla, esos hechos no se deben a las estrategias.",
-  "control": "los mismos 1000 inversores, pero todos compran al azar (los «monos»), con la misma economía, las mismas noticias y las mismas semillas.",
+  "comparacion": "los mismos 1000 inversores, pero todos compran al azar (los «monos»), con la misma economía, las mismas noticias y las mismas semillas.",
   "version": 1,
   "brazos": [
     { "id": "control", "nombre": "Todas las estrategias", "cambios": {} },
