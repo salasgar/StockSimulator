@@ -135,7 +135,7 @@ function contrafactual(c, cliente, s) {
   const cancelar = boton('Cancelar', () => tarea?.cancelar(), { hidden: true, class: 'boton boton-suave' });
   const lanzar = boton('Comprobarlo (10 historias con y 10 sin)', async () => {
     tarea?.cancelar(); lanzar.disabled = true; cancelar.hidden = false; estado.textContent = 'Preparando… (tarda entre 10 y 30 segundos; la simulación sigue donde está)'; grafica.replaceChildren(); cuentas.replaceChildren();
-    tarea = cliente.contrafactual({ desdeDia: v.desdeDia, hastaDia: v.hastaDia, cambios: { [mec.clave]: true }, replicas: 10 }, (n, t) => { estado.textContent = `Simulando… ${n} de ${t} parejas de historias`; });
+    tarea = cliente.contrafactual({ desdeDia: v.desdeDia, hastaDia: v.hastaDia, cambios: { [mec.clave]: mec.valor ?? true }, replicas: 10 }, (n, t) => { estado.textContent = `Simulando… ${n} de ${t} parejas de historias`; });
     try { const r = await tarea.promesa; if (r && s.vivo) mostrar(r); else if (!r) estado.textContent = 'Cancelado.'; } catch (e) { estado.textContent = `No se ha podido: ${e.message}`; }
     lanzar.disabled = false; cancelar.hidden = true;
   }, { class: 'boton boton-primario' });

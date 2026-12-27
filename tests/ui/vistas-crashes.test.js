@@ -41,7 +41,8 @@ test('cuentas de crashes con datos sintéticos', () => {
   assert.equal(ventanaContrafactual({ picoAbs: 300, suelo: 340 }, 350).hastaDia, 349);
   assert.equal(ventanaContrafactual({ picoAbs: 300, suelo: 340 }, 190), null);
   assert.equal(mecanismosPosibles({ 'contrafactual.anularStops': false }).length, 1);
-  assert.equal(mecanismosPosibles({}).length, 0); assert.equal(MECANISMOS.length, 5);
+  assert.equal(mecanismosPosibles({}).length, 0); assert.equal(MECANISMOS.length, 6);
+  assert.equal(mecanismosPosibles({ 'derivados.cobertura': 'subasta' })[0].valor, 'fuera'); assert.equal(mecanismosPosibles({ 'derivados.cobertura': 'no' }).length, 0);
   assert.equal(primerDia(100, 5), 0); assert.equal(primerDia(10 * 252, 5), 5 * 252);
   const b = bandaDe([Float32Array.of(1, 5), Float32Array.of(3, 1), Float32Array.of(2, 2)]);
   assert.deepEqual([...b.inf], [1, 1]); assert.deepEqual([...b.sup], [3, 5]); assert.deepEqual([...b.y], [2, 2]);

@@ -8,6 +8,8 @@ export const MECANISMOS = [
   { clave: 'contrafactual.anularStops', nombre: 'nadie usa órdenes de stop', pregunta: '¿Y si nadie vendiera automáticamente al caer un precio (órdenes de stop)?' },
   { clave: 'contrafactual.pararFomo', nombre: 'se para la moda', pregunta: '¿Y si se parara la moda: ni inversores FOMO (miedo a quedarse fuera) ni contagio entre los demás?' },
   { clave: 'contrafactual.sinQuiebras', nombre: 'ninguna empresa quiebra', pregunta: '¿Y si ninguna empresa hubiera quebrado?' },
+  // `valor`: lo que se pone (los demás son interruptores). Solo se ofrece si la simulación se está cubriendo en la bolsa.
+  { clave: 'derivados.cobertura', valor: 'fuera', nombre: 'el creador de derivados se cubre sin tocar la bolsa', pregunta: '¿Y si la cobertura de los derivados no moviera la bolsa?' },
 ];
 
 /** Todas las caídas de `detectarCaidas`, con días absolutos y ordenadas por fecha. `tipos`: los que se quieren. */
@@ -83,7 +85,7 @@ export const ESTADO_PREVIO = [
 
 /** Qué mecanismos se pueden probar según los parámetros que conoce la simulación. */
 export function mecanismosPosibles(parametros) {
-  return MECANISMOS.filter((m) => parametros && m.clave in parametros);
+  return MECANISMOS.filter((m) => parametros && m.clave in parametros && (m.valor === undefined || parametros[m.clave] === 'subasta'));
 }
 
 /** Días entre los que lanzar el contrafactual de un crash: 126 sesiones antes del pico y hasta 20 después del suelo, sin pasar de hoy. null si no cabe. */

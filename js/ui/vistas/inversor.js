@@ -4,6 +4,7 @@ import { numero, euros, porcentaje, fechaCorta, fecha, duracion, claseCambio } f
 import { crearGrafica } from '../graficas/graficas.js';
 import { estrategiasDe, explica, seccion, cifra, punto, valorGen } from './inversores/comun.js';
 import { MOTIVO_TEXTO, CAUSA_TEXTO } from './inversores/textos.js';
+import { eur, fraseContrato, unidadesDe } from './derivados/textos.js';
 
 let limpiar = [];
 
@@ -20,7 +21,7 @@ export default {
   estilos: 'css/vistas-inversores.css',
 
   montar(cont, cliente) {
-    const est = estrategiasDe(cliente.info);
+    const est = estrategiasDe(cliente.info), nombres = Object.fromEntries((cliente.info.empresas ?? []).map((e) => [e.id, e.nombre]));
     let id = cliente.params.i !== undefined && cliente.params.i !== '' ? Number(cliente.params.i) : null, sub = null, grafica = null, turno = 0;
 
     const entrada = h('input', { class: 'campo campo-corto cifra', inputmode: 'numeric', 'aria-label': 'Número de inversor', placeholder: 'n.º' });
@@ -106,7 +107,7 @@ export default {
 
     let firma = '';
     function pintarDetalle(donde, f) {
-      const nueva = JSON.stringify([f.id, f.vive, f.cartera, f.operaciones.length, f.operaciones[0]?.dia, f.hijas, f.hermanas, f.genes]);
+      const nueva = JSON.stringify([f.id, f.vive, f.cartera, f.contratos, f.garantia, f.debeCamara, f.operaciones.length, f.operaciones[0]?.dia, f.hijas, f.hermanas, f.genes]);
       if (nueva === firma && donde.childElementCount) return;
       firma = nueva;
       const tablaDe = (cabeceras, filas, clase = '') => h('div', { class: 'desplazable vi-alta' }, h('table', { class: `tabla ${clase}` },
@@ -115,13 +116,20 @@ export default {
       const grupo = (titulo, lista) => h('div', { class: 'vi-pila' }, h('h3', {}, titulo), lista.length
         ? h('div', { class: 'fila-botones' }, lista.slice(0, 12).map(pariente), lista.length > 12 ? h('span', { class: 'explica' }, `y ${lista.length - 12} más`) : null)
         : explica('Ninguna.'));
-      donde.replaceChildren(
+      donde.replaceChildren(...[
         f.vive ? seccion('Qué tiene comprado',
           f.cartera.length ? h('ul', { class: 'vi-cartera' }, f.cartera.map((c) => h('li', {},
             h('div', { class: 'vi-linea' }, h('strong', {}, c.nombre), h('span', {}, `${porcentaje(c.peso)} de su patrimonio`)),
             h('div', { class: 'vi-linea explica' }, h('span', {}, `${numero(c.acciones, 0)} acciones · ${euros(c.valor)}`),
               Number.isFinite(c.ganancia) ? h('span', { class: claseCambio(c.ganancia) }, `${porcentaje(c.ganancia, { signo: true })} sobre lo que pagó (${euros(c.coste)} por acción)`) : null),
             c.porque ? h('p', { class: 'explica' }, c.porque) : null))) : explica('Ahora no tiene ninguna acción: todo está en dinero.')) : null,
+        f.vive && f.contratos ? seccion('Sus opciones y futuros',
+          explica('Contratos sobre lo que hará la bolsa (en la pestaña «Derivados» se explican con ejemplos).'),
+          f.contratos.length ? h('ul', { class: 'vi-cartera' }, f.contratos.map((c) => h('li', {},
+            h('p', {}, fraseContrato(c, nombres)),
+            h('div', { class: 'vi-linea explica' }, h('span', {}, unidadesDe(c)), h('span', {}, c.tipo === 'futuro' ? 'Se liquida cada noche' : c.valor >= 0 ? `Hoy valen ${eur(c.valor)}` : `Recomprarlas le costaría ${eur(-c.valor)}`))))) : explica('Ahora no tiene ningún contrato.'),
+          f.garantia > 0 ? explica(`La cámara le tiene bloqueados ${eur(f.garantia)} de su dinero como garantía de que podrá pagar. No lo puede gastar mientras tanto.`) : null,
+          f.debeCamara > 0 ? h('p', { class: 'vi-aviso' }, `Debe ${eur(f.debeCamara)} a la cámara: perdió más de lo que tenía en la cuenta.`) : null) : null,
         !f.genes ? null : seccion('Sus genes frente a los de su estrategia',
           explica('Los números de su regla, comparados con la media de los inversores vivos que siguen la misma.'),
           tablaDe(['Gen', 'El suyo', 'Media'], f.genes.filter((g) => !g.clave.startsWith('testigo')).map((g) => [h('span', { class: 'vi-ajusta' }, h('strong', {}, g.nombre), h('small', { class: 'vi-gen-ayuda' }, g.ayuda)), valorGen(g.clave, g.valor), Number.isFinite(g.media) ? valorGen(g.clave, g.media) : '—']))),
@@ -131,7 +139,7 @@ export default {
           explica(f.seguido ? 'Sus operaciones desde que se le sigue.' : 'Solo se recuerdan las 32 últimas; pulsa «Seguir» para guardarlas todas.'),
           f.operaciones.length ? tablaDe(['Fecha', 'Qué hace', 'Cuántas', 'Precio', 'Por qué'], f.operaciones.map((o) => [fechaCorta(o.dia),
             h('span', { class: o.cantidad > 0 ? 'sube' : 'baja' }, `${o.cantidad > 0 ? 'Compra' : 'Venta'} de ${o.nombre}`),
-            `${numero(Math.abs(o.cantidad), 0)} acc.`, euros(o.precio), MOTIVO_TEXTO[o.motivo] ?? o.motivo]), 'tabla-diario') : explica('Todavía no ha comprado ni vendido nada.')));
+            `${numero(Math.abs(o.cantidad), 0)} acc.`, euros(o.precio), MOTIVO_TEXTO[o.motivo] ?? o.motivo]), 'tabla-diario') : explica('Todavía no ha comprado ni vendido nada.'))].filter(Boolean));
     }
 
     limpiar = [() => { turno++; grafica?.destruir(); grafica = null; }];
