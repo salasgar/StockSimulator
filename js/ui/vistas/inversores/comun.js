@@ -42,7 +42,7 @@ export function campo(nombre, control) {
   return h('label', { class: 'vi-campo' }, h('span', {}, nombre), control);
 }
 
-/** El aviso que acompaña siempre a una clasificación (doc. 3 §3.2). */
+/** El aviso que acompaña siempre a una clasificación. */
 export function avisoSuerte(cliente) {
   const hay = (cliente.vistas || []).some((v) => v.id === 'experimentos');
   return h('div', { class: 'vi-aviso', role: 'note' },

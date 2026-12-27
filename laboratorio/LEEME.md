@@ -19,7 +19,7 @@ Otras opciones: `--calentamiento 5`, `--brazos a,b` (no escribe resultados.json)
 - **Versiones:** al empezar se copia `js/motor/` a `salidas/.motor/<huella>/` y el lote entero corre con esa copia. Editar el motor a mitad no mezcla
   nada; al reanudar con otro código (aunque sea un comentario) **se repite todo**. `agregar` se niega a juntar salidas de dos códigos, y marca
   `codigoDistinto` si las salidas no son del motor de ahora.
-- **Procesos:** 2 por defecto; como mucho 5 simulaciones en todo el Mac, contando las de otros lotes (espera). Prioridad 10. Con carga > 12 no añade, pero uno corre siempre.
+- **Procesos:** 2 por defecto; como mucho 5 simulaciones en todo el ordenador, contando las de otros lotes (espera). Prioridad 10. Con carga > 12 no añade, pero uno corre siempre.
 - `resultados.json` (va a git, ≤ 100 KB) solo se escribe al completar el lote. Sin fechas: mismas salidas, mismo fichero.
 
 ## experimento.json
@@ -62,5 +62,5 @@ node laboratorio/calibrar.mjs --nombre final --puntos 0 --semillas 1-8 --anios 4
 
 ## Cuánto cuesta
 
-`node laboratorio/velocidad.mjs` (una simulación, ms por año). Medido el 27-12 con el modelo calibrado (versión 4), 1000 × 40, Mac M3 con otras sesiones (carga 5-15):
+`node laboratorio/velocidad.mjs` (una simulación, ms por año). Medido el 27-12 con el modelo calibrado (versión 4), 1000 × 40, en un portátil M3 con otros programas trabajando (carga 5-15):
 **un punto de 8 semillas × (40 + 5) años = 190-245 s de CPU, unos 100 s de reloj con 2 procesos** (22-32 s por simulación).

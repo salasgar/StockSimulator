@@ -4,7 +4,7 @@ import os from 'node:os';
 import { argumentos, congelarMotor, importarDe, otrasSimulaciones } from './comun.mjs';
 
 const op = argumentos(process.argv.slice(2), ['anios', 'semilla', 'base', 'salidas']);
-if (otrasSimulaciones() >= 3) { console.error('ya hay 3 simulaciones en el Mac'); process.exit(1); }
+if (otrasSimulaciones() >= 3) { console.error('ya hay 3 simulaciones en el ordenador'); process.exit(1); }
 try { os.setPriority(10); } catch { /* sin permiso */ }
 const motor = congelarMotor(op.salidas), anios = Number(op.anios || 5), semilla = Number(op.semilla || 1);
 const [M, R, E, S] = await Promise.all(['motor.js', 'registro/registro.js', 'registro/entrada.js', 'analisis/resumen.js'].map((f) => importarDe(motor.dir, f)));

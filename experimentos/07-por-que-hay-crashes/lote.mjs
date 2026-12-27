@@ -9,7 +9,7 @@ import { SALIDAS, argumentos, buscarExperimento, cargarExperimento, congelarMoto
 import { cerrojo, vigilarProceso } from '../../laboratorio/lote.mjs';
 import { semillasDe } from './comun.mjs';
 
-const OBRERO = join(dirname(fileURLToPath(import.meta.url)), 'obrero.mjs'), TOPE = 5;      // tope de simulaciones en todo el Mac
+const OBRERO = join(dirname(fileURLToPath(import.meta.url)), 'obrero.mjs'), TOPE = 5;      // tope de simulaciones en todo el ordenador
 const hijos = new Map();
 /** El segundo argumento no se usa: es para que los demás lotes cuenten este proceso (laboratorio/comun.mjs, otrasSimulaciones). */
 function uno(trabajo, motorDir, destino) {

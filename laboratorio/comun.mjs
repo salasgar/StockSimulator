@@ -124,7 +124,7 @@ export async function libreria(motor) {
   return { resolverParametros: a.resolverParametros, validar: a.validar, PARAMETROS: a.PARAMETROS, VERSION_MODELO: b.VERSION_MODELO };
 }
 
-/** Simulaciones de laboratorio en marcha en todo el Mac que no son de `mios` (pids). */
+/** Simulaciones de laboratorio en marcha en todo el ordenador que no son de `mios` (pids). */
 export function otrasSimulaciones(mios = new Set()) {
   try {
     return execFileSync('pgrep', ['-f', 'laboratorio/(obrero|velocidad)\\.mjs'], { encoding: 'utf8' }).split('\n')

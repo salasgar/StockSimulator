@@ -1,4 +1,4 @@
-// Mundos de prueba para la evolución y la moda, y un «mercado de mentira» con rentabilidades al azar (como el juguete del doc. 3),
+// Mundos de prueba para la evolución y la moda, y un «mercado de mentira» con rentabilidades al azar,
 // para probar la población y el entusiasmo sin depender de lo que hagan la economía y el mercado.
 import { crearMundo } from '../../js/motor/motor.js';
 import { K, CTA, CONCEPTO, IND, IND_N, DIAS_MES } from '../../js/motor/contratos.js';
