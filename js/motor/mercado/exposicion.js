@@ -22,7 +22,8 @@ export function prepararExposicion(m) {
     if (b !== b) continue;
     e += b * m.emitidas[j]; cap += m.precio[j] * m.emitidas[j];
   }
-  t.renta = cap > 0 ? e / cap : 0;
+  // si se pide más prima, la misma rentabilidad sabe a menos: lo que la bolsa ya haya bajado por eso no la hace barata
+  t.renta = cap > 0 ? e / cap * exp(m.macro.valorPrima) : 0;
   t.agitacion = acotar(m.creador.sigmaInd / SIGMA_REF - 1, -0.5, 1.2);
 }
 

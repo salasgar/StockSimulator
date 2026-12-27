@@ -3,6 +3,7 @@
 import { FLUJO, DIAS_ANIO, DIAS_TRIM, IND, IND_N } from '../contratos.js';
 import { azar } from '../azar.js';
 import { acotar, ln } from '../mates.js';
+import { crearPrima, pasoPrima } from './prima.js';
 
 export const PARAMETROS = [
   { clave: 'economia.crecimiento', nombre: 'Crecimiento real', ayuda: 'Lo que crece la economía al año, sin contar la inflación', defecto: 0.02, min: -0.01, max: 0.05, cambio: 'nada' },
@@ -14,6 +15,7 @@ export const PARAMETROS = [
 const Y_MIN = -0.12, Y_MAX = 0.08;
 
 export function crearEconomia(m) {
+  crearPrima(m);
   const v = () => new Float64Array(m.M);
   Object.assign(m.econ, {
     // órdenes de las empresas: las pone la economía, las envía mercado/institucional.js y liquidacion.js descuenta lo ejecutado
@@ -29,6 +31,7 @@ export function crearEconomia(m) {
 
 export function pasoEconomia(m) {
   const { macro: c, p } = m;
+  pasoPrima(m);
   c.ipc *= 1 + c.pi / DIAS_ANIO;
   c.pib *= 1 + (p['economia.crecimiento'] + c.pi) / DIAS_ANIO;
   if (m.dia % DIAS_TRIM !== DIAS_TRIM - 1) return;

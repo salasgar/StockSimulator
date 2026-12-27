@@ -4,6 +4,7 @@ import { PARAMETROS as _banca_central } from './banca/central.js';
 import { PARAMETROS as _banca_riesgos } from './banca/riesgos.js';
 import { PARAMETROS as _economia_ciclo } from './economia/ciclo.js';
 import { PARAMETROS as _economia_empresas } from './economia/empresas.js';
+import { PARAMETROS as _economia_prima } from './economia/prima.js';
 import { PARAMETROS as _economia_sucesos } from './economia/sucesos.js';
 import { PARAMETROS as _economia_valor } from './economia/valor.js';
 import { PARAMETROS as _evolucion_genealogia } from './evolucion/genealogia.js';
@@ -21,4 +22,3 @@ import { PARAMETROS as _mercado_subasta } from './mercado/subasta.js';
 import { PARAMETROS as _moda_moda } from './moda/moda.js';
 import { PARAMETROS as _mundo } from './mundo.js';
 
-export const LISTAS = [_banca_banco, _banca_central, _banca_riesgos, _economia_ciclo, _economia_empresas, _economia_sucesos, _economia_valor, _evolucion_genealogia, _evolucion_mutacion, _evolucion_poblacion, _indicadores, _mercado_cierre, _mercado_creador, _mercado_decisiones, _mercado_ejecucion, _mercado_exposicion, _mercado_institucional, _mercado_liquidacion, _mercado_subasta, _moda_moda, _mundo];
