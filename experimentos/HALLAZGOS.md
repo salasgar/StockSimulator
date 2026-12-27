@@ -12,7 +12,7 @@ Todo lo que sigue pasa **en una bolsa inventada**. No predice la de verdad y no 
 
 ### ¿Hay crashes? ¿Por qué?
 
-**Sí, y hacen falta dos cosas a la vez: noticias fuertes que llegan de fuera e inversores que siguen estrategias.** Con todo puesto hay 32,5 por siglo en bolsas de 20 años (23 a 40,5) y 17,6 en bolsas de 50 (15,4 a 20,0). Sin las noticias que más mueven los precios quedan 7,5. Con las mismas noticias y todos comprando al azar, 2,5. **No se sabe qué parte de lo que hacen los inversores es la que cuenta:** ni el crédito, ni la moda, ni las ventas automáticas, ni los cambios de tipos, ni las quiebras lo explican, ni por separado ni, seguramente, juntos. Y las noticias las pone el programa: que hagan falta no es un descubrimiento. *(Hallazgos 8 a 10)*
+**Sí, y hacen falta dos cosas a la vez: noticias fuertes que llegan de fuera e inversores que siguen estrategias.** Con todo puesto hay 32,5 por siglo en bolsas de 20 años (23 a 40,5) y 17,6 en bolsas de 50 (15,4 a 20,0). Sin las noticias que más mueven los precios quedan 7,5. Con las mismas noticias y todos comprando al azar, 2,5. **No se sabe qué parte de lo que hacen los inversores es la que cuenta:** ni el crédito, ni la moda, ni las ventas automáticas, ni los cambios de tipos, ni las quiebras lo explican por separado, y tampoco está claro que lo hagan juntos. Y las noticias las pone el programa: que hagan falta no es un descubrimiento. *(Hallazgos 8 a 10)*
 
 ### ¿Qué papel tiene el banco central en las burbujas?
 
