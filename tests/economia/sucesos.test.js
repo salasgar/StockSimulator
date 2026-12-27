@@ -132,18 +132,22 @@ test('salida a bolsa: todas las acciones las vende la economía real, y acaban c
 });
 
 test('con el mercado de verdad, una salida a bolsa ni se hunde ni se dispara por escasez de acciones', () => {
-  const m = crearMundo({ 'mundo.inversores': 300, 'mundo.casillas': 400, 'empresas.tasaOpv': 0.1, 'empresas.splits': false }, 1), nuevas = [], fin = [];
-  for (let d = 0; d < 252 * 3; d++) {
-    avanzarDia(m, { dia: () => { for (const s of m.sucesos) if (s.tipo === 'opv') nuevas.push({ j: s.casilla, id: s.empresa, dia: m.dia, p: m.precio[s.casilla], indice: m.mercado.indGlobal }); } });
-    for (const x of nuevas) if (m.dia - x.dia === 126 && m.viva[x.j] && m.idEmp[x.j] === x.id) {
-      fin.push({ precio: m.precio[x.j] / x.p / (m.mercado.indGlobal / x.indice), queda: m.pos[CTA.REAL * m.A + x.j] / m.emitidas[x.j] });
+  const fin = [], mundos = [];
+  for (const semilla of [1, 2, 3]) {               // juntas: la mediana de 7 salidas de una sola semilla baila demasiado
+    const m = crearMundo({ 'mundo.inversores': 300, 'mundo.casillas': 400, 'empresas.tasaOpv': 0.1, 'empresas.splits': false }, semilla), nuevas = [];
+    for (let d = 0; d < 252 * 3; d++) {
+      avanzarDia(m, { dia: () => { for (const s of m.sucesos) if (s.tipo === 'opv') nuevas.push({ j: s.casilla, id: s.empresa, dia: m.dia, p: m.precio[s.casilla], indice: m.mercado.indGlobal }); } });
+      for (const x of nuevas) if (m.dia - x.dia === 126 && m.viva[x.j] && m.idEmp[x.j] === x.id) {
+        fin.push({ precio: m.precio[x.j] / x.p / (m.mercado.indGlobal / x.indice), queda: m.pos[CTA.REAL * m.A + x.j] / m.emitidas[x.j] });
+      }
     }
+    mundos.push(m);
   }
   assert.ok(fin.length >= 4, `${fin.length} salidas`);
   const medio = (v) => v.sort((a, b) => a - b)[v.length >> 1], precio = medio(fin.map((x) => x.precio)), queda = medio(fin.map((x) => x.queda));
   assert.ok(precio > 0.4 && precio < 1.5, `precio frente al índice: ${precio}`);
   assert.ok(queda < 0.85, `sin colocar: ${queda}`);
-  bien(m);
+  mundos.forEach(bien);
 });
 
 test('cuando se acaban los nombres se repiten con número, sin dos símbolos iguales', () => {
