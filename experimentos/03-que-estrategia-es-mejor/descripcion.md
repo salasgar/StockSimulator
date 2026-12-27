@@ -2,7 +2,7 @@
 
 **En esta bolsa inventada gana quien compra y no toca nada.** De las 25 estrategias, solo una le gana al índice sin que se pueda achacar a la suerte: **comprar unas cuantas empresas y mantenerlas**, con 0,74 puntos más al año. El índice es toda la bolsa junta, con sus dividendos y sin gastos.
 
-**No es porque sepa elegir.** Una copia exacta de la bolsa, sin tocarla después, también le gana al índice, por 0,6 puntos. Casi toda la ventaja sale de cómo se calcula el índice y de que esta bolsa premia mucho a las empresas baratas, bastante más que las de verdad.
+**No es porque sepa elegir.** Una copia exacta de la bolsa, sin tocarla después, también le gana al índice, por 0,6 puntos. Casi toda la ventaja parece salir de cómo se calcula el índice y de que esta bolsa premia mucho a las empresas baratas, bastante más que las de verdad.
 
 - **Indexarse** (tener un fondo con toda la bolsa): se queda un poco por detrás del índice, que no paga gastos, pero gana al mono que compra al azar y a la mayoría de las estrategias.
 - **Value** (comprar barato): **depende de las reglas del modelo**. Con las normales, ninguna de las dos estrategias value gana. La del PER no se distingue de indexarse, pero solo porque el fondo índice invierte aquí con un día de retraso; si se le devuelve lo que pierde por eso, **el PER queda por detrás**. La del valor intrínseco queda por detrás en los dos casos. Si todos los inversores leen igual las noticias y las olvidan enseguida, el PER gana al índice.
