@@ -1,0 +1,268 @@
+{
+ "nombre": "final",
+ "codigo": "c21525fbc4a060b9",
+ "modelo": 4,
+ "semillas": [
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108
+ ],
+ "anios": 40,
+ "calentamiento": 5,
+ "base": {},
+ "punto": {
+  "punto": "p000",
+  "cambios": {},
+  "puntuacion": 0.166,
+  "cumplen": 11,
+  "de": 11,
+  "fallan": [],
+  "hechos": [
+   {
+    "n": 1,
+    "id": "volIndice",
+    "valor": 0.1386,
+    "cumple": true,
+    "aceptable": [
+     0.12,
+     0.22
+    ],
+    "rango": [
+     0.1225,
+     0.1584
+    ]
+   },
+   {
+    "n": 2,
+    "id": "volAccion",
+    "valor": 0.3011,
+    "cumple": true,
+    "aceptable": [
+     0.22,
+     0.45
+    ],
+    "rango": [
+     0.2845,
+     0.3182
+    ]
+   },
+   {
+    "n": 3,
+    "id": "colasIndice",
+    "valor": 10.24,
+    "cumple": true,
+    "aceptable": [
+     4,
+     30
+    ],
+    "rango": [
+     5.144,
+     15.62
+    ]
+   },
+   {
+    "n": 4,
+    "id": "exponenteCola",
+    "valor": 3.19,
+    "cumple": true,
+    "aceptable": [
+     2.2,
+     4.5
+    ],
+    "rango": [
+     2.764,
+     3.74
+    ]
+   },
+   {
+    "n": 5,
+    "id": "sinMemoria",
+    "valor": 0.04574,
+    "cumple": true,
+    "aceptable": [
+     -0.1,
+     0.2
+    ],
+    "rango": [
+     0.01412,
+     0.07234
+    ]
+   },
+   {
+    "n": 6,
+    "id": "agrupacion",
+    "valor": 0.1948,
+    "cumple": true,
+    "aceptable": [
+     0.15,
+     0.5
+    ],
+    "rango": [
+     0.1258,
+     0.2448
+    ]
+   },
+   {
+    "n": 7,
+    "id": "apalancamiento",
+    "valor": -0.04054,
+    "cumple": true,
+    "aceptable": [
+     -0.25,
+     -0.02
+    ],
+    "rango": [
+     -0.07458,
+     -0.02959
+    ]
+   },
+   {
+    "n": 8,
+    "id": "correlacion",
+    "valor": 0.1682,
+    "cumple": true,
+    "aceptable": [
+     0.15,
+     0.5
+    ],
+    "rango": [
+     0.1514,
+     0.2288
+    ]
+   },
+   {
+    "n": 9,
+    "id": "per",
+    "valor": 13.07,
+    "cumple": true,
+    "aceptable": [
+     12,
+     22
+    ],
+    "rango": [
+     12.46,
+     16.05
+    ]
+   },
+   {
+    "n": 14,
+    "id": "volumenVolatilidad",
+    "valor": 0.1632,
+    "cumple": true,
+    "aceptable": [
+     0.15,
+     1
+    ],
+    "rango": [
+     0.1154,
+     0.199
+    ]
+   },
+   {
+    "n": 15,
+    "id": "rotacion",
+    "valor": 0.6823,
+    "cumple": true,
+    "aceptable": [
+     0.3,
+     3
+    ],
+    "rango": [
+     0.5995,
+     0.7561
+    ]
+   }
+  ],
+  "comprobacion": [
+   {
+    "n": 10,
+    "id": "rentReal",
+    "valor": 0.05454,
+    "cumple": true,
+    "aceptable": [
+     0.04,
+     0.09
+    ],
+    "rango": [
+     0.04193,
+     0.06346
+    ]
+   },
+   {
+    "n": 11,
+    "id": "prima",
+    "valor": 0.04127,
+    "cumple": true,
+    "aceptable": [
+     0.02,
+     0.07
+    ],
+    "rango": [
+     0.03484,
+     0.05555
+    ]
+   },
+   {
+    "n": 12,
+    "id": "bajistas",
+    "valor": 31.25,
+    "cumple": true,
+    "aceptable": [
+     8.333,
+     33.33
+    ],
+    "rango": [
+     22.5,
+     47.5
+    ]
+   },
+   {
+    "n": 13,
+    "id": "hundimientos",
+    "valor": 4.688,
+    "cumple": true,
+    "aceptable": [
+     0,
+     5
+    ],
+    "rango": [
+     2.5,
+     5
+    ]
+   },
+   {
+    "n": 16,
+    "id": "normalidadAgregada",
+    "valor": -5.88,
+    "cumple": true,
+    "aceptable": [
+     null,
+     0
+    ],
+    "rango": [
+     -11.39,
+     -0.5828
+    ]
+   },
+   {
+    "n": 17,
+    "id": "asimetria",
+    "valor": -0.4308,
+    "cumple": true,
+    "aceptable": [
+     null,
+     0
+    ],
+    "rango": [
+     -1.129,
+     -0.2193
+    ]
+   }
+  ]
+ }
+}
