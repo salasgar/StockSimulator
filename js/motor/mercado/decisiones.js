@@ -9,7 +9,7 @@ import { crearEjecucion, abrirEjecucion, pesosAEncargos, enviarEncargos } from '
 import { crearOpiniones, recordarNoticia, opinar } from './opinion.js';
 
 export const PARAMETROS = [
-  { clave: 'atencion.fuerza', nombre: 'Fuerza de la atención', ayuda: 'Cuánto hacen reaccionar las noticias y los saltos de precio a quien no le tocaba decidir (0 = nadie reacciona)', defecto: 1, min: 0, max: 5, cambio: 'nada' },
+  { clave: 'atencion.fuerza', nombre: 'Fuerza de la atención', ayuda: 'Cuánto hacen reaccionar las noticias y los saltos de precio a quien no le tocaba decidir (0 = nadie reacciona)', defecto: 2, min: 0, max: 5, cambio: 'nada' },
   { clave: 'mundo.llegada', nombre: 'Llegada de los inversores', ayuda: 'Años en que se reparten las primeras decisiones de los inversores del principio (0 = cada uno, dentro de su periodo de revisión)', defecto: 1, min: 0, max: 5, unidad: 'años', cambio: 'reiniciar', avanzado: true },
   { clave: 'atencion.propias', nombre: 'Mirar lo propio', ayuda: 'Parte de las veces que uno se fija en una empresa de las que tiene y no en una cualquiera', defecto: 0.5, min: 0, max: 1, cambio: 'nada', avanzado: true },
 ];

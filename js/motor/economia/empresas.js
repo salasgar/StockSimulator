@@ -12,10 +12,11 @@ import { PARA, azarEmpresa, tipoEmpresas, competencia, sumarCapital, inversion, 
 export const PARAMETROS = [
   { clave: 'empresas.noticias', nombre: 'Noticias', ayuda: 'Cada día llegan noticias de cada empresa, de su sector y de toda la economía que cambian el beneficio que se espera', defecto: true, cambio: 'nada' },
   { clave: 'empresas.noticiaComun', nombre: 'Tamaño de las noticias de la economía', ayuda: 'Lo que cambia en un día normal, por una noticia general, el beneficio que se espera de todas las empresas', defecto: 0.0065, min: 0, max: 0.02, cambio: 'nada', avanzado: true },
-  { clave: 'empresas.noticiaPropia', nombre: 'Tamaño de las noticias de una empresa', ayuda: 'Lo que cambia en un día normal, por una noticia suya, el beneficio que se espera de ella', defecto: 0.010, min: 0, max: 0.03, cambio: 'nada', avanzado: true },
+  { clave: 'empresas.noticiaPropia', nombre: 'Tamaño de las noticias de una empresa', ayuda: 'Lo que cambia en un día normal, por una noticia suya, el beneficio que se espera de ella', defecto: 0.008, min: 0, max: 0.03, cambio: 'nada', avanzado: true },
   { clave: 'empresas.sorpresas', nombre: 'Sorpresas en los resultados', ayuda: 'Al publicar, lo que se aparta de lo previsto cambia también lo que se espera después', defecto: true, cambio: 'nada' },
+  { clave: 'empresas.sorpresa', nombre: 'Tamaño de esas sorpresas', ayuda: 'Lo que cambia en un trimestre normal, por la sorpresa al publicar, el beneficio que se espera de una empresa', defecto: 0.02, min: 0, max: 0.2, cambio: 'nada', avanzado: true },
   { clave: 'empresas.recompras', nombre: 'Recompras de acciones', ayuda: 'La empresa a la que le sobra caja compra sus propias acciones y las amortiza. Apagado: reparte lo que le sobra como dividendo', defecto: true, cambio: 'nada' },
-  { clave: 'empresas.ruido', nombre: 'Suerte en el negocio', ayuda: 'Cuánto cambia por azar la rentabilidad de una empresa en un trimestre', defecto: 0.012, min: 0, max: 0.05, unidad: 'puntos', cambio: 'nada', avanzado: true },
+  { clave: 'empresas.ruido', nombre: 'Suerte en el negocio', ayuda: 'Cuánto cambia por azar la rentabilidad de una empresa en un trimestre', defecto: 0.006, min: 0, max: 0.05, unidad: 'puntos', cambio: 'nada', avanzado: true },
   { clave: 'empresas.giros', nombre: 'Giros de fortuna', ayuda: 'Probabilidad al año de que una empresa se quede anticuada o dé con un gran producto (mitad y mitad)', defecto: 0.05, min: 0, max: 0.3, cambio: 'nada', avanzado: true },
   { clave: 'empresas.competencia', nombre: 'Competencia', ayuda: 'Cuánto baja la rentabilidad de un sector cuando crece más que la economía', defecto: 0.5, min: 0, max: 1, cambio: 'nada', avanzado: true },
   { clave: 'empresas.impuesto', nombre: 'Impuesto de sociedades', ayuda: 'Parte del beneficio', defecto: 0.25, min: 0, max: 0.6, cambio: 'nada', avanzado: true },
@@ -134,7 +135,7 @@ function evolucionar(m, j) {
   let fondo = fund[f + FUND.R0] + VUELTA_R0 * (r0 - fund[f + FUND.R0]), x = fund[f + FUND.X];
   const roic = fund[f + FUND.ROIC] + VUELTA * (fondo * comp - fund[f + FUND.ROIC]) + CUMPLE * r0 * comp * x + p['empresas.ruido'] * (0.6 + 0.4 * SECTORES[s].beta) * u;
   if (giro < prob) { fondo = r0 * (0.4 - 1.6 * cuanto); x -= 0.25; } else if (giro > 1 - prob) { fondo = r0 * (1.2 + 0.6 * cuanto); x += 0.15; }
-  if (p['empresas.sorpresas']) x += 0.05 * u;
+  if (p['empresas.sorpresas']) x += p['empresas.sorpresa'] * u;
   fund[f + FUND.R0] = fondo; fund[f + FUND.ROIC] = acotar(roic, -0.3, 0.6); fund[f + FUND.X] = acotar(x, -1, 1);
 }
 

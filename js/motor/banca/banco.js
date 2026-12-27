@@ -10,7 +10,7 @@ import { crearRiesgos } from './riesgos.js';
 export { pasoRiesgos } from './riesgos.js';
 export const PARAMETROS = [
   { clave: 'banco.interesDescubierto', nombre: 'Interés del descubierto', ayuda: 'Lo que se suma al tipo oficial cuando un inversor está en números rojos', defecto: 0.20, min: 0, max: 0.5, unidad: 'puntos', cambio: 'nada' },
-  { clave: 'banco.sueldo', nombre: 'Sueldo', ayuda: 'Ingreso anual de cada inversor, en partes del nivel de vida L', defecto: 0.04, min: 0, max: 0.2, cambio: 'nada' },
+  { clave: 'banco.sueldo', nombre: 'Sueldo', ayuda: 'Ingreso anual de cada inversor, en partes del nivel de vida L', defecto: 0.05, min: 0, max: 0.2, cambio: 'nada' },
   { clave: 'banco.gasto', nombre: 'Gasto', ayuda: 'Gasto fijo anual de cada inversor, en partes del nivel de vida L', defecto: 0.08, min: 0, max: 0.3, cambio: 'nada' },
   { clave: 'banco.fuga', nombre: 'Cómo se gasta', ayuda: 'Fija: todos el mismo sueldo y el mismo gasto. Proporcional: sin sueldo, y cada uno gasta esa misma diferencia, pero de SU patrimonio (control sin trampa de la pobreza)',
     defecto: 'fija', opciones: [{ valor: 'fija', nombre: 'Igual para todos' }, { valor: 'proporcional', nombre: 'Proporcional al patrimonio' }], cambio: 'nada', avanzado: true },

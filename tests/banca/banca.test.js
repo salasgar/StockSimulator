@@ -51,7 +51,7 @@ test('el descubierto paga cada día el tipo oficial más 20 puntos', () => {
 });
 
 test('una vez al mes: sueldo, gasto e interés de los depósitos', () => {
-  const m = crearMundo(P, 1), i = 0;
+  const m = crearMundo({ ...P, 'banco.sueldo': 0.04 }, 1), i = 0;
   ponerSaldo(m, i, 12000000);
   banca(m);
   // L = 1 000 000 €: sueldo 40 000 / 12 y gasto 80 000 / 12; depósito al 0,8 × 3 % − 0,2 % = 2,2 %
@@ -64,7 +64,7 @@ test('una vez al mes: sueldo, gasto e interés de los depósitos', () => {
 });
 
 test('fuga proporcional: sin sueldo, y cada uno gasta el 4 % anual de lo suyo', () => {
-  const m = crearMundo({ ...P, 'banco.fuga': 'proporcional' }, 1);
+  const m = crearMundo({ ...P, 'banco.fuga': 'proporcional', 'banco.sueldo': 0.04 }, 1);
   ponerSaldo(m, 0, 0); m.patr[0] = 60000000;
   banca(m);
   assert.equal(m.saldo[K], -200000);
