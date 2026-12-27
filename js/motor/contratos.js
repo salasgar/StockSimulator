@@ -23,7 +23,7 @@ export const F = 2;
 export const FLUJO = enumerar(['ECONOMIA', 'EMPRESAS', 'SUCESOS', 'MERCADO', 'EVOLUCION', 'MODA', 'HISTORIA', 'BANCA']);
 export const FLUJO_N = 8;
 /** Último ingrediente de la semilla del azar de un inversor: cada uso, su secuencia. */
-export const USO = enumerar(['DECIDIR', 'NACER', 'GENES', 'ATENCION', 'VIGILAR', 'EXPLICAR', 'EJECUTAR']);
+export const USO = enumerar(['DECIDIR', 'NACER', 'GENES', 'ATENCION', 'VIGILAR', 'EXPLICAR', 'EJECUTAR', 'OPINION']);
 
 // ---------------------------------------------------------------- indicadores públicos (m.ind[a * IND_N + IND.X])
 // Se calculan una vez al día con los cierres hasta AYER. NaN = no hay dato todavía.
@@ -49,6 +49,7 @@ export const IND = enumerar([
   'VOLUMEN63', 'VOLREL',    // acciones al día de media en 63 sesiones; volumen de ayer / esa media
   'DIAS_COTIZA',      // sesiones con precio (tope 1300)
   'PUBLICA_HOY',      // 1 si ha publicado resultados hoy
+  'BPAV', 'PERV',     // beneficio por acción con el que valora quien valora (el esperado; con `atencion.previstos` apagado, el publicado) y precio / BPAV
 ]);
 export const IND_N = Object.keys(IND).length;
 /** Sesiones que guarda el histórico de cierres y trimestres que guarda el de resultados. */

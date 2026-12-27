@@ -3,7 +3,7 @@ import { carteraConSalida } from './per.js';
 
 /** Lo que cree que vale una acción (céntimos): la fórmula de Graham. NaN sin datos. */
 function valorDe(ctx, yo, j) {
-  const beneficio = (ctx.dato(j, IND.BPA) + ctx.dato(j, IND.BPA10)) / 2;
+  const beneficio = (ctx.dato(j, IND.BPAV) + ctx.dato(j, IND.BPA10)) / 2;
   const g5 = ctx.dato(j, IND.G5) * 100, crece = g5 > 0 ? Math.min(g5, yo.g[1]) : 0;
   return beneficio * (8.5 + 2 * crece) * 4.4 / (ctx.macro.i * 100 + yo.g[2]);
 }

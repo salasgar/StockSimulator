@@ -2,7 +2,7 @@ import { IND, porCien, numero } from './comunes.js';
 import { carteraConSalida } from './per.js';
 
 /** PER dividido entre el crecimiento en puntos: cuánto paga por cada punto que crece. */
-const peg = (ctx, j) => ctx.dato(j, IND.PER) / (100 * ctx.dato(j, IND.G5));
+const peg = (ctx, j) => ctx.dato(j, IND.PERV) / (100 * ctx.dato(j, IND.G5));
 const REGLA = {
   puntua: (ctx, yo, j) => ctx.z(IND.G5)[j],
   compra: (ctx, yo, j) => ctx.dato(j, IND.G5) > 0 && peg(ctx, j) < yo.g[0],
