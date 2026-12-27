@@ -20,9 +20,17 @@ class SinCache(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Servidor(http.server.ThreadingHTTPServer):
+    request_queue_size = 128   # con los 5 de serie, el navegador pide muchos módulos a la vez y algunos fallan (ERR_CONNECTION_RESET)
+
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exc_info()[1], ConnectionError):   # el navegador ha cerrado a medias: no es un fallo
+            super().handle_error(request, client_address)
+
+
 if __name__ == '__main__':
     puerto = int(sys.argv[1]) if len(sys.argv) > 1 else 8123
-    with http.server.ThreadingHTTPServer(('127.0.0.1', puerto), functools.partial(SinCache, directory=RAIZ)) as s:
+    with Servidor(('127.0.0.1', puerto), functools.partial(SinCache, directory=RAIZ)) as s:
         print(f'http://127.0.0.1:{s.server_address[1]}/', flush=True)
         try:
             s.serve_forever()
