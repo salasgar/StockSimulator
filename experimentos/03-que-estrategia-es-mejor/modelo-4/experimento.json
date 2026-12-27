@@ -1,0 +1,26 @@
+{
+  "id": "03-que-estrategia-es-mejor",
+  "titulo": "E3. ¿Qué estrategia es mejor?",
+  "pregunta": "Con las 25 estrategias empezando con la misma gente y el mismo dinero, y con selección natural, ¿alguna gana al índice de forma que no se explique por suerte? ¿Value, momentum, indexación, smart beta, growth…? ¿Cambia la respuesta con los costes y con las reglas discutibles del modelo?",
+  "hipotesis": "Escrito antes de mirar. 1) El indexado queda por encima de la estrategia del medio, sin ser el primero. 2) Las que compran barato (PER, valor intrínseco y contraria) ganan al índice mientras son pocas. 3) El momentum solo gana si las noticias tardan en llegar al precio o si hay FOMO, el miedo a quedarse fuera. 4) FOMO y «permabear o pánico» pierden, sobre todo por entrar y salir a destiempo. 5) El apalancado, que invierte con dinero prestado, va de los primeros en los años sin crash y es el que más se arruina. En general: con 20 semillas, casi ninguna diferencia se podrá separar de la suerte, y los costes castigan más a las que más operan (FOMO, stop-loss y medias móviles).",
+  "comparacion": "la liga de monos (las mismas semillas, con 25 estrategias que en realidad son la misma: comprar al azar), que dice cuánto gana la mejor de 25 solo por suerte. Además, variantes que cambian una regla cada vez: los costes, los gastos en proporción a lo que tiene cada uno, la misma parte en bolsa para todas, con cuánto dinero se divide en dos un inversor, y varias reglas discutibles sobre cómo llegan las noticias al precio.",
+  "version": 1,
+  "brazos": [
+    { "id": "control", "nombre": "Reglas normales (comisión del 0,05 %)", "cambios": {} },
+    { "id": "liga", "nombre": "Liga de monos (listón de la suerte)", "cambios": { "evolucion.control": "ligaMonos" } },
+    { "id": "costes-0", "nombre": "Operar no cuesta nada", "cambios": { "mercado.comision": 0, "mercado.horquilla": 0, "mercado.horquillaVol": 0 } },
+    { "id": "comision-0.1", "nombre": "Comisión del 0,1 %", "cambios": { "mercado.comision": 0.001 } },
+    { "id": "comision-0.5", "nombre": "Comisión del 0,5 %", "cambios": { "mercado.comision": 0.005 } },
+    { "id": "fuga-proporcional", "nombre": "Cada uno gasta en proporción a lo que tiene (sin sueldo)", "cambios": { "banco.fuga": "proporcional" } },
+    { "id": "exposicion-igual", "nombre": "Todas ponen en bolsa todo lo que pide su estrategia, sin asustarse", "cambios": { "exposicion.base": 1, "exposicion.v": 0 } },
+    { "id": "u3", "nombre": "Un inversor se divide en dos al triplicar la media, no al doblarla", "cambios": { "evolucion.u": 3 } },
+    { "id": "creador-sin-noticias", "nombre": "Quien siempre ofrece comprar y vender no mira las noticias", "cambios": { "creador.noticias": 0 } },
+    { "id": "rho-0", "nombre": "Quien siempre ofrece comprar y vender mira cada empresa por separado", "cambios": { "creador.rho": 0 } },
+    { "id": "sin-mecanismos-24", "nombre": "Bolsa más sencilla: sin rachas ni cambios de humor en las noticias, y todos las leen igual y las olvidan enseguida", "cambios": { "economia.prima": 0, "economia.rachas": 0, "atencion.dispersion": 0, "atencion.memoria": 0, "ejecucion.cotizacion": false, "empresas.noticiaComun": 0.005 } },
+    { "id": "sin-opinion-memoria", "nombre": "Todos leen igual las noticias y las olvidan enseguida", "cambios": { "atencion.dispersion": 0, "atencion.memoria": 0 } }
+  ],
+  "ligaMonos": "liga",
+  "semillas": "201-220", "anios": 50, "calentamiento": 5,
+  "medidas": ["estrategias.indexado.ventaja", "estrategias.per.ventaja", "estrategias.valor-intrinseco.ventaja", "estrategias.contraria.ventaja", "estrategias.momentum.ventaja", "estrategias.growth.ventaja", "estrategias.multifactor.ventaja", "estrategias.fomo.ventaja", "estrategias.permabear.ventaja", "estrategias.apalancado.ventaja", "numeroEfectivo.final"],
+  "principal": "estrategias.indexado.ventaja"
+}

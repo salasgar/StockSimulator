@@ -4,12 +4,17 @@
   "pregunta": "¿Salen en el mercado simulado los 17 hechos típicos de las bolsas reales, con semillas que no se usaron para calibrar? ¿Y salen también si todos los inversores son monos que compran al azar?",
   "hipotesis": "Escrito antes de mirar. Con todas las estrategias salen los 17 hechos, contando la semilla del medio, como ya pasó al ajustar el modelo con otras semillas. Con solo monos fallan los que dependen de cómo deciden los inversores: que lo de ayer no sirva para adivinar lo de hoy, que se negocie más cuando el precio se mueve o cuánto cambian de manos las acciones, y quizá los días movidos que vienen juntos y los nervios tras las bajadas. Los que vienen puestos desde fuera, con las noticias, se mantienen. Si los monos cumplen lo mismo que la mezcla, esos hechos no se deben a las estrategias.",
   "comparacion": "los mismos 1000 inversores, pero todos compran al azar (los «monos»), con la misma economía, las mismas noticias y las mismas semillas.",
-  "version": 1,
+  "version": 2,
+  "modelo5": [
+    "Repetición con el modelo 5 (cuatro fallos corregidos, menos inercia en el índice y los tipos por sorpresa como noticia). Misma pregunta, mismos límites y mismas dos variantes. Bolsas nuevas: 501-520 en vez de 201-220. Lo del modelo 4 se guarda en modelo-4/.",
+    "Se añade un rasgo que con el modelo 4 no se cumplía y no estaba en la lista: la inercia mensual (cuánto se parece cada mes al anterior), que se da por buena entre -0,10 y 0,15. Ese límite se escribió antes de ajustar el modelo 5, que se ajustó también con ella.",
+    "Se espera, antes de lanzar: la bolsa de en medio cumple los 17; menos de la mitad de las bolsas los cumplen todos a la vez; con monos siguen fallando los mismos cuatro."
+  ],
   "brazos": [
     { "id": "control", "nombre": "Todas las estrategias", "cambios": {} },
     { "id": "monos", "nombre": "Solo monos, que compran al azar", "cambios": {}, "poblacion": { "mono": 1 } }
   ],
-  "semillas": "201-220", "anios": 50, "calentamiento": 5,
+  "semillas": "501-520", "anios": 50, "calentamiento": 5,
   "medidas": ["volIndice", "volAccion", "curtosis", "hill", "acf1", "acfAbs1", "acfAbs20", "acfAbs60", "palanca", "corrPares", "corrExtraCaidas", "perMediano", "perAmplitud", "rentReal", "prima", "bajistasSiglo", "bajistasCaida", "hundimientosSiglo", "corrVolumen", "rotacion", "curtosisCambio", "asimetria"],
   "principal": "acfAbs20"
 }

@@ -1,0 +1,15 @@
+{
+  "id": "01-se-parece-a-una-bolsa",
+  "titulo": "E1. ¿Se parece a una bolsa?",
+  "pregunta": "¿Salen en el mercado simulado los 17 hechos típicos de las bolsas reales, con semillas que no se usaron para calibrar? ¿Y salen también si todos los inversores son monos que compran al azar?",
+  "hipotesis": "Escrito antes de mirar. Con todas las estrategias salen los 17 hechos, contando la semilla del medio, como ya pasó al ajustar el modelo con otras semillas. Con solo monos fallan los que dependen de cómo deciden los inversores: que lo de ayer no sirva para adivinar lo de hoy, que se negocie más cuando el precio se mueve o cuánto cambian de manos las acciones, y quizá los días movidos que vienen juntos y los nervios tras las bajadas. Los que vienen puestos desde fuera, con las noticias, se mantienen. Si los monos cumplen lo mismo que la mezcla, esos hechos no se deben a las estrategias.",
+  "comparacion": "los mismos 1000 inversores, pero todos compran al azar (los «monos»), con la misma economía, las mismas noticias y las mismas semillas.",
+  "version": 1,
+  "brazos": [
+    { "id": "control", "nombre": "Todas las estrategias", "cambios": {} },
+    { "id": "monos", "nombre": "Solo monos, que compran al azar", "cambios": {}, "poblacion": { "mono": 1 } }
+  ],
+  "semillas": "201-220", "anios": 50, "calentamiento": 5,
+  "medidas": ["volIndice", "volAccion", "curtosis", "hill", "acf1", "acfAbs1", "acfAbs20", "acfAbs60", "palanca", "corrPares", "corrExtraCaidas", "perMediano", "perAmplitud", "rentReal", "prima", "bajistasSiglo", "bajistasCaida", "hundimientosSiglo", "corrVolumen", "rotacion", "curtosisCambio", "asimetria"],
+  "principal": "acfAbs20"
+}
