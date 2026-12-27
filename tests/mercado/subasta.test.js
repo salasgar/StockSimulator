@@ -91,7 +91,7 @@ test('un año entero: compras = ventas, límites respetados, nada salta sin volu
       if (m.viva[j] && m.mercado.volumen[j] === 0) assert.equal(m.precio[j], p0[j], 'sin volumen no hay precio nuevo');
     }
     assert.ok(m.saldo[CTA.CREADOR] >= 0, 'el creador no se queda en rojo');
-    for (let i = 0; i < m.N; i++) if (antes[i] > 2e6) assert.ok(m.saldo[K + i] >= 0, `el inversor ${i} ha comprado sin dinero`);
+    for (let i = 0; i < m.N; i++) if (antes[i] > 2e6) assert.ok(m.saldo[K + i] >= -m.lineaMargen[i], `el inversor ${i} ha comprado sin dinero`);   // el crédito concedido también es dinero
     assert.deepEqual(cuadre(m).errores, []);
   }
 });
