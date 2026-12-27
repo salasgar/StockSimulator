@@ -62,5 +62,5 @@ node laboratorio/calibrar.mjs --nombre final --puntos 0 --semillas 1-8 --anios 4
 
 ## Cuánto cuesta
 
-`node laboratorio/velocidad.mjs` (una simulación, ms por año). Medido el 27-12 con el motor **sin calibrar**, 1000 × 40, Mac M3 con otras sesiones (carga 5-10):
-**un punto de 8 semillas × (40 + 5) años = 206 s de CPU, 106 s de reloj con 2 procesos** (23-28 s por simulación). Remídelo tras calibrar.
+`node laboratorio/velocidad.mjs` (una simulación, ms por año). Medido el 27-12 con el modelo calibrado (versión 4), 1000 × 40, Mac M3 con otras sesiones (carga 5-15):
+**un punto de 8 semillas × (40 + 5) años = 190-245 s de CPU, unos 100 s de reloj con 2 procesos** (22-32 s por simulación).

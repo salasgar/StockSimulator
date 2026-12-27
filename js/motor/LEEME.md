@@ -9,6 +9,9 @@ for (let d = 0; d < 252; d++) avanzarDia(m, reg);              // reg opcional: 
 cuadre(m)                                                      // { ok, dinero, errores }
 ```
 
+Qué simula, con qué números y qué no cumple: `ESPECIFICACION.md`, en la raíz. **El modelo está congelado** (`VERSION_MODELO`): si cambias una regla o un valor de fábrica, `tests/motor/huellas.test.js` falla y dice
+qué hay que rehacer.
+
 ## Reglas
 
 - Los módulos de una carpeta solo importan de la suya y de `contratos.js`, `mates.js`, `azar.js`, `libro.js` y `mundo.js` (que
