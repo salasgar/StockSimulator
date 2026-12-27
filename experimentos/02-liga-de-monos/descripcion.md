@@ -1,6 +1,6 @@
 # La respuesta
 
-**Aunque las 25 estrategias sean la misma, siempre hay una que parece buena.** En 19 de 20 bolsas, el mejor de 25 grupos que compran al azar **ganó al índice**, sin saber nada de nada. Le sacó 0,17 puntos al año de media. Es pura suerte: casi cada vez ganó un grupo distinto.
+**Aunque las 25 estrategias sean la misma, siempre hay una que parece buena.** En 19 de 20 bolsas, el mejor de 25 grupos que compran al azar **ganó al índice**, sin saber nada de nada. Le sacó 0,17 puntos al año de media. Es pura suerte: en las 20 bolsas ganaron 14 grupos distintos.
 
 Por eso, en el experimento «¿Qué estrategia es mejor?» no basta con ganar al índice por poco. Para poder decir que una estrategia es buena, tiene que ganarle **más de 0,30 puntos al año**, que es lo que el mejor mono solo supera 1 de cada 20 veces.
 
