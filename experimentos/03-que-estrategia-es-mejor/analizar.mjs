@@ -105,6 +105,22 @@ const dos = leer('02').brazos.gemela;
 if (dos) A.gemela = { ...comparar({ ventaja: resta(col(dos, 'momentum', 'ventaja'), col(dos, 'momentum#gemela', 'ventaja')) }).ventaja, desviacion: R(Math.sqrt(media(resta(col(dos, 'momentum', 'ventaja'), col(dos, 'momentum#gemela', 'ventaja')).map((x) => x * x)))),
   cuota: comparar({ x: resta(col(dos, 'momentum', 'cuotaFinal'), col(dos, 'momentum#gemela', 'cuotaFinal')) }).x };
 
+// El fichero de la aplicación: con doce variantes, laboratorio/agregar.mjs no tiene sitio para la tabla de estrategias y la quita. Aquí se le vuelve a poner,
+// más corta (la cuota, sin intervalo). Hay que repetirlo si se vuelve a agregar.
+const rutaRes = join(AQUI, 'resultados.json'), res = leerJson(rutaRes), R4 = (x) => R(x, 4);
+if (res) {
+  for (const b of res.brazos) {
+    const l = brazos[b.id]; if (!l) continue;
+    const etiquetas = Object.keys(l[0].filas), v = Object.fromEntries(etiquetas.map((e) => [e, col(l, e, 'ventaja')]));
+    const x = inf.compararEstrategias(v, { mejorMono: liga?.map((s) => Math.max(...Object.values(s.filas).map((f) => f.ventaja).filter(Number.isFinite))) });
+    b.columnas = ['ventaja', 'cuotaFinal'];
+    b.estrategias = Object.fromEntries(x.map((e) => [e.etiqueta, [[R4(e.valor), R4(e.bajo), R4(e.alto)], [R4(media(col(l, e.etiqueta, 'cuotaFinal')))]]]));
+    b.comparacion = x.map((e) => ({ etiqueta: e.etiqueta, pHolm: R4(e.pHolm), superaMonos: e.superaMonos }));
+  }
+  const texto = JSON.stringify(res) + '\n';
+  if (Buffer.byteLength(texto) > 100000) throw new Error(`resultados.json pasa de 100 KB: ${Buffer.byteLength(texto)}`);
+  writeFileSync(rutaRes, texto); console.log(`resultados.json: ${Buffer.byteLength(texto)} bytes`);
+}
 writeFileSync(join(AQUI, 'analisis.json'), JSON.stringify(A) + '\n');
 if (VER) {
   const pt = (x) => (x === null || x === undefined ? '—' : (100 * x).toFixed(2)).padStart(7);
