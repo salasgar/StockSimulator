@@ -1,4 +1,4 @@
-// El análisis del experimento 07, escrito antes de tener resultados.   node experimentos/07-por-que-hay-crashes/analizar.mjs [--semillas 301-305]
+// El análisis del experimento 07, escrito antes de tener resultados.   node experimentos/07-por-que-hay-crashes/analizar.mjs [--semillas 301-310]
 import { join } from 'node:path';
 import { deCrashes, efecto, escribir, leer, leerSi, media, opciones, R } from './comun.mjs';
 
@@ -27,7 +27,7 @@ for (const [p, nombre] of Object.entries(GRUPOS)) {
   g.quitandoLosCinco = efecto(inf, S.map((_, s) => y(`${p}todo`, 'crashesSiglo', s) - y(`${p}sin-CMSTQ`, 'crashesSiglo', s)));
 }
 // ¿De fuera o de dentro?
-const baja = (a, b) => S.map((_, s) => y(a, 'crashesSiglo', s) - y(b, 'crashesSiglo', s));
+const baja = (a, b) => { const p = valores.get(a).crashesSiglo, q = valores.get(b).crashesSiglo; return Array.from({ length: Math.min(p.length, q.length) }, (_, s) => p[s] - q[s]); };
 const fuera = baja('todo', 'sn.todo'), dentro = baja('todo', 'sin-CMSTQ'), dif = efecto(inf, fuera.map((x, i) => x - dentro[i]));
 analisis.fueraODentro = { quitarPrima: efecto(inf, baja('todo', 'sp.todo')), quitarPrimaYRachas: efecto(inf, fuera), quitarLosCinco: efecto(inf, dentro), diferencia: dif,
   veredicto: dif.bajo > 0 ? 'sobre todo de fuera' : dif.alto < 0 ? 'sobre todo de dentro' : 'no se sabe' };

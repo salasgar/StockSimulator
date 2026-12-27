@@ -1,14 +1,14 @@
-// El análisis del experimento 08, escrito antes de tener resultados.   node experimentos/08-moda-o-banco-central/analizar.mjs [--semillas 301-305] [--ver]
+// El análisis del experimento 08, escrito antes de tener resultados.   node experimentos/08-moda-o-banco-central/analizar.mjs [--semillas 301-315] [--ver]
 import { deCrashes, efecto, escribir, leer, media, mediana, opciones, R } from '../07-por-que-hay-crashes/comun.mjs';
 
-const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '08', op), { inf, bur, S, celda, def } = d, MINIMO = 0.03, MINIMO_CRASH = 3;
+const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '08', op), { inf, bur, S, celda, def } = d, MINIMO = 0.03, MINIMO_CRASH = 3, POCAS = celda.get('v2.F0-M0-A1').length;      // POCAS: semillas de los brazos que no se ampliaron
 const grupoDe = (id) => (id.match(/^[a-z0-9]+\./) || [''])[0];
 // Lo normal de cada grupo: la mediana de su brazo F1-M0-A1. El núcleo (F0 y F2 con M0 y M2) se repite en grupos que no lo tienen: allí, y al compararlos, lo normal es su F0-M0-A1.
 const tot = (x) => x.extra.semanal.carestia.map((v, i) => v + x.extra.semanal.T[i]), normal = {};
 for (const g of new Set(def.brazos.map((b) => grupoDe(b.id)))) {
   const ref = celda.get(`${g}F1-M0-A1`) || celda.get(`${g}F0-M0-A1`);
   const suyo = celda.get(`${g}F0-M0-A1`);
-  normal[g] = { r0: mediana(suyo ? suyo.map((x) => mediana(x.extra.semanal.carestia)) : []), n0: mediana(suyo ? suyo.map((x) => mediana(tot(x))) : []), r: mediana(ref.map((x) => mediana(x.extra.semanal.carestia))), n: mediana(ref.map((x) => mediana(tot(x)))) };
+  normal[g] = { r0: mediana(suyo ? suyo.slice(0, POCAS).map((x) => mediana(x.extra.semanal.carestia)) : []), n0: mediana(suyo ? suyo.slice(0, POCAS).map((x) => mediana(tot(x))) : []), r: mediana(ref.map((x) => mediana(x.extra.semanal.carestia))), n: mediana(ref.map((x) => mediana(tot(x)))) };
 }
 const encima = (v, b) => media(v.map((x) => Math.max(0, x - b)));
 const valores = new Map([...celda].map(([id, l]) => {
@@ -20,7 +20,7 @@ const valores = new Map([...celda].map(([id, l]) => {
   });
   return [id, Object.fromEntries(Object.keys(f[0]).map((k) => [k, f.map((x) => x[k])]))];
 }));
-const y = (id, k) => valores.get(id)[k], mas = (a, b, z = 1) => a.map((x, i) => x + z * b[i]), prom = (l) => S.map((_, s) => media(l.map((v) => v[s])));
+const y = (id, k) => valores.get(id)[k], mas = (a, b, z = 1) => a.slice(0, b.length).map((x, i) => x + z * b[i]), prom = (l) => l[0].map((_, s) => media(l.map((v) => v[s])));
 const de = (k, a, b) => mas(y(a, k), y(b, k), -1), corto = (v) => { const e = efecto(inf, v); return e; };
 
 function veredicto(F, M, I, min) {
@@ -63,13 +63,13 @@ function razon(a, b) { const l = S.map((_, i) => i), i = inf.intervalo(l, { esta
 for (const k of ['burbujaMedia', 'carestiaMedia', 'nivelMedio', 'oscilacion', 'efectoTipos', 'crashesSiglo']) {
   analisis.placebo[k] = { normal: corto(de(k, 'pl.F1-M2-A1', 'pl.F1-M0-A1')), doble: corto(de(k, 'pl.F1-Md-A1', 'pl.F1-M0-A1')) };
   if (k === 'efectoTipos') continue;
-  analisis.partes[k] = Object.fromEntries([['', 'todo'], ['sn.', 'sin prima ni rachas']].map(([g, n]) => [n, { soloEstrategia: corto(de(k, `${g}Fe-M0-A1`, `${g}F0-M0-A1`)), soloContagio: corto(de(k, `${g}Fm-M0-A1`, `${g}F0-M0-A1`)), losDos: corto(de(k, `${g}F2-M0-A1`, `${g}F0-M0-A1`)) }]));
+  analisis.partes[k] = Object.fromEntries([['', 'todo'], ['sn.', 'sin prima ni rachas']].map(([g, n]) => [n, { soloEstrategia: corto(de(k, `${g}Fe-M0-A1`, `${g}F0-M0-A1`)), soloContagio: corto(de(k, `${g}Fm-M0-A1`, `${g}F0-M0-A1`)), losDos: corto(de(k, `${g}F2-M0-A1`, `${g}F0-M0-A1`).slice(0, POCAS)) }]));
 }
 for (const g of ['', 'sp.', 'sn.', 'cn.', 'om.', 'v05.', 'v2.']) for (const k of ['_burbujaMedia', '_carestiaMedia', 'oscilacion', 'crashesSiglo']) {
-  const c = (f, m) => `${g}${f}-${m}-A1`, F = prom([de(k, c('F2', 'M0'), c('F0', 'M0')), de(k, c('F2', 'M2'), c('F0', 'M2'))]), M = prom([de(k, c('F0', 'M2'), c('F0', 'M0')), de(k, c('F2', 'M2'), c('F2', 'M0'))]);
+  const c = (f, m) => `${g}${f}-${m}-A1`, de = (k, a, b) => mas(y(a, k), y(b, k), -1).slice(0, POCAS), F = prom([de(k, c('F2', 'M0'), c('F0', 'M0')), de(k, c('F2', 'M2'), c('F0', 'M2'))]), M = prom([de(k, c('F0', 'M2'), c('F0', 'M0')), de(k, c('F2', 'M2'), c('F2', 'M0'))]);
   (analisis.nucleo[g || 'todo'] ||= {})[k.replace('_', '')] = veredicto(F, M, mas(de(k, c('F2', 'M2'), c('F2', 'M0')), de(k, c('F0', 'M2'), c('F0', 'M0')), -1), k === 'crashesSiglo' ? MINIMO_CRASH : MINIMO);
 }
-if (process.argv.includes('--ver')) console.log(JSON.stringify(analisis, (k, v) => (k === 'valores' ? undefined : v && typeof v === 'object' && 'aFavor' in v ? `${v.media} [${v.bajo}; ${v.alto}] ${v.aFavor}/${S.length}` : v), 1));
+if (process.argv.includes('--ver')) console.log(JSON.stringify(analisis, (k, v) => (k === 'valores' ? undefined : v && typeof v === 'object' && 'aFavor' in v ? `${v.media} [${v.bajo}; ${v.alto}] ${v.aFavor}/${v.n}` : v), 1));
 const limpio = JSON.parse(JSON.stringify(analisis, (k, v) => (k === 'valores' ? undefined : v)));
 for (const v of valores.values()) for (const k of Object.keys(v)) if (k[0] === '_') delete v[k];
 escribir(d, valores, 'F1-M0-A1', limpio);

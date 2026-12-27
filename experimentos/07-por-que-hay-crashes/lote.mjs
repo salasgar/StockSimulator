@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SALIDAS, argumentos, buscarExperimento, cargarExperimento, congelarMotor, leerJson, libreria, otrasSimulaciones, trabajos } from '../../laboratorio/comun.mjs';
 import { cerrojo, vigilarProceso } from '../../laboratorio/lote.mjs';
+import { semillasDe } from './comun.mjs';
 
 const OBRERO = join(dirname(fileURLToPath(import.meta.url)), 'obrero.mjs'), TOPE = 5;      // tope de simulaciones en todo el Mac
 const hijos = new Map();
@@ -29,7 +30,7 @@ async function principal() {
   vigilarProceso(() => { for (const h of hijos.values()) h.kill(); soltar(); });
   try {
     const motor = congelarMotor(salidas), lib = await libreria(motor);
-    const todos = def.brazos.map((b) => trabajos(def, b, motor, lib));          // comprueba todos los parámetros antes de empezar
+    const todos = def.brazos.map((b) => trabajos({ ...def, semillas: semillasDe(def, b) }, b, motor, lib));          // comprueba todos los parámetros antes de empezar
     const lista = todos.flat().filter((t) => !op.brazos || t.brazo.includes(op.brazos));
     lista.sort((a, b) => def.semillas.indexOf(a.semilla) - def.semillas.indexOf(b.semilla));       // por semillas: cortado, quedan parejas completas
     const cola = lista.filter((t) => { const x = leerJson(join(destino, t.archivo)); return !(x && x.huella === t.huella && x.extra); });

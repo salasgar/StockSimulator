@@ -1,17 +1,19 @@
 // Lo que comparten los análisis de los experimentos 07 y 08: leer las salidas, resumir por semilla y escribir resultados.json en el formato del laboratorio.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { SALIDAS, cargarExperimento, buscarExperimento, congelarMotor, escribirAtomico, importarDe, leerJson, libreria, trabajos } from '../../laboratorio/comun.mjs';
+import { SALIDAS, cargarExperimento, buscarExperimento, congelarMotor, escribirAtomico, importarDe, leerJson, libreria, semillas, trabajos } from '../../laboratorio/comun.mjs';
 
 export const media = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 export function mediana(v) { const o = v.filter(Number.isFinite).sort((a, b) => a - b), n = o.length; return n ? (o[(n - 1) >> 1] + o[n >> 1]) / 2 : NaN; }
 export const R = (x, c = 4) => (Number.isFinite(x) ? Number(x.toFixed(c)) : null);
 
+/** Las semillas de un brazo: las del experimento o, si el brazo lleva las suyas, las que estén en las dos listas. */
+export const semillasDe = (def, b) => (b.semillas ? def.semillas.filter((s) => semillas(b.semillas).includes(s)) : def.semillas);
 /** Lee todas las salidas de un experimento. → { def, S (semillas), celda: Map(id → [salida por semilla]), motor, inf (inferencia.js), bur (burbujas.js) }. */
 export async function leer(experimento, op = {}) {
   const ruta = buscarExperimento(experimento), def = cargarExperimento(ruta, op), salidas = op.salidas || SALIDAS, motor = congelarMotor(salidas), lib = await libreria(motor);
   const destino = join(salidas, def.carpeta), celda = new Map(), faltan = [];
-  for (const b of def.brazos) celda.set(b.id, trabajos(def, b, motor, lib).map((t) => {
+  for (const b of def.brazos) celda.set(b.id, trabajos({ ...def, semillas: semillasDe(def, b) }, b, motor, lib).map((t) => {
     const x = leerJson(join(destino, t.archivo));
     if (x && x.huella === t.huella && x.extra) return x;
     faltan.push(t.archivo); return null;
@@ -29,7 +31,7 @@ export function deCrashes(x) {
 }
 
 /** Un efecto: { media, bajo, alto, aFavor (semillas en que es > 0), valores }. */
-export function efecto(inf, v) { const i = inf.intervalo(v); return { media: R(i.valor), bajo: R(i.bajo), alto: R(i.alto), aFavor: v.filter((x) => x > 0).length, valores: v.map((x) => R(x)) }; }
+export function efecto(inf, v) { const i = inf.intervalo(v); return { media: R(i.valor), bajo: R(i.bajo), alto: R(i.alto), aFavor: v.filter((x) => x > 0).length, n: v.length, valores: v.map((x) => R(x)) }; }
 
 /** resultados.json: brazos con sus medidas y diferencias con el control, más `analisis`. valores: Map(id → { medida: [por semilla] }). */
 export function escribir(d, valores, control, analisis) {
@@ -38,10 +40,10 @@ export function escribir(d, valores, control, analisis) {
   const montar = (conTodo) => {
     const r = { formato: 1, id: def.id, titulo: def.titulo, pregunta: def.pregunta, version: def.version, codigo: motor.codigo, codigoDistinto: false, modelo: d.modelo, anios: def.anios, calentamiento: def.calentamiento,
       semillas: S, control, principal: def.principal, faltan: [], desconocidas: [], recortado: 0, analisis };
-    r.brazos = def.brazos.map((b) => { const v = valores.get(b.id); return { id: b.id, nombre: b.nombre, n: S.length, medidas: Object.fromEntries(claves.map((k) => [k, { ...cuenta(v[k]), ...(conTodo || k === def.principal ? { valores: v[k].map((x) => R(x, 3)) } : {}) }])) }; });
+    r.brazos = def.brazos.map((b) => { const v = valores.get(b.id); return { id: b.id, nombre: b.nombre, n: v[claves[0]].length, medidas: Object.fromEntries(claves.map((k) => [k, { ...cuenta(v[k]), ...(conTodo || k === def.principal ? { valores: v[k].map((x) => R(x, 3)) } : {}) }])) }; });
     r.diferencias = def.brazos.filter((b) => b.id !== control).map((b) => {
       const v = valores.get(b.id), a = valores.get(control);
-      return { brazo: b.id, contra: control, n: S.length, medidas: Object.fromEntries(claves.map((k) => { const x = inf.emparejar(a[k], v[k]); return [k, { n: x.n, media: R(x.valor), bajo: R(x.bajo), alto: R(x.alto), p: R(x.p), aFavor: x.aFavor }]; })) };
+      return { brazo: b.id, contra: control, n: v[claves[0]].length, medidas: Object.fromEntries(claves.map((k) => { const x = inf.emparejar(a[k], v[k]); return [k, { n: x.n, media: R(x.valor), bajo: R(x.bajo), alto: R(x.alto), p: R(x.p), aFavor: x.aFavor }]; })) };
     });
     return JSON.stringify(r) + '\n';
   };
