@@ -1,4 +1,4 @@
-// El análisis del experimento 08, escrito antes de tener resultados.   node experimentos/08-moda-o-banco-central/analizar.mjs [--semillas 301-306] [--ver]
+// El análisis del experimento 08, escrito antes de tener resultados.   node experimentos/08-moda-o-banco-central/analizar.mjs [--semillas 301-305] [--ver]
 import { deCrashes, efecto, escribir, leer, media, mediana, opciones, R } from '../07-por-que-hay-crashes/comun.mjs';
 
 const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '08', op), { inf, bur, S, celda, def } = d, MINIMO = 0.03, MINIMO_CRASH = 3;

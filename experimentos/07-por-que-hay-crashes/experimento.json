@@ -11,14 +11,14 @@
   "VIENEN SOBRE TODO DE FUERA si quitar la prima y las rachas baja los crashes más que quitar los cinco mecanismos juntos, con todo el intervalo de la diferencia. VIENEN SOBRE TODO DE DENTRO, al revés. Si no, NO SE SABE.",
   "Una conclusión que cambie con la prima apagada, con prima y rachas apagadas, con umbral de reproducción 3, con el creador sin leer noticias o sin opiniones ni memoria se publica como dependiente de esa regla.",
   "Cada crash se reparte en beneficios, tipos, prima y «dentro» (lo demás). Es contabilidad, no causa. DE FUERA: beneficios más prima suman la mitad o más de la caída. DE DENTRO: «dentro» suma más de la mitad.",
-  "Segunda parte, contrafactuales: 16 crashes del control elegidos a intervalos regulares de la lista ordenada por semilla y fecha. Desde 63 sesiones antes del máximo se repite el futuro: 40 veces con noticias nuevas y 10 con las mismas noticias y otras decisiones, con todo y sin cada mecanismo. Se compara con 16 días cualesquiera (uno por crash: la misma simulación, un día sorteado a más de un año de todo crash).",
-  "Semillas: al menos 6 en todos los brazos; se añaden hasta 10 si queda tiempo, siempre las mismas en todos y mirando el reloj, no los resultados.",
+  "Segunda parte, contrafactuales: 12 crashes del control elegidos a intervalos regulares de la lista ordenada por semilla y fecha. Desde 63 sesiones antes del máximo se repite el futuro: 20 veces con noticias nuevas y 10 con las mismas noticias y otras decisiones, con todo y sin cada mecanismo. Se compara con 12 días cualesquiera (uno por crash: la misma simulación, un día sorteado a más de un año de todo crash).",
+  "Semillas: 5 en todos los brazos, de 20 años cada una tras 5 de rodaje; se añaden hasta 10 si queda tiempo, siempre las mismas en todos y mirando el reloj, no los resultados. La primera versión de esta ficha decía 6 semillas de 30 años: se recortó a los dos minutos de lanzar, al ver que cada simulación tardaba el doble de lo calculado (42 s) y sin haber abierto ningún resultado.",
   "Antes de escribir esto se probaron los programas con una bolsa de juguete (120 inversores, 12 empresas, 6 años, semillas 1 a 3, que son de desarrollo) y se vieron sus números. Los criterios estaban escritos antes de esa prueba y no se cambiaron después."
  ],
  "version": 1,
  "base": {},
- "semillas": "301-306",
- "anios": 30,
+ "semillas": "301-305",
+ "anios": 20,
  "calentamiento": 5,
  "principal": "crashesSiglo",
  "medidas": [

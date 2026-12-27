@@ -1,4 +1,4 @@
-// El análisis del experimento 07, escrito antes de tener resultados.   node experimentos/07-por-que-hay-crashes/analizar.mjs [--semillas 301-306]
+// El análisis del experimento 07, escrito antes de tener resultados.   node experimentos/07-por-que-hay-crashes/analizar.mjs [--semillas 301-305]
 import { join } from 'node:path';
 import { deCrashes, efecto, escribir, leer, leerSi, media, opciones, R } from './comun.mjs';
 

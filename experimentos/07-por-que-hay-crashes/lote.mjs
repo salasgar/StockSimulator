@@ -1,5 +1,5 @@
 // El lote de los experimentos 07 y 08: como laboratorio/lote.mjs, pero con el obrero de esta carpeta. Reanudable: se repite la misma orden.
-//   node experimentos/07-por-que-hay-crashes/lote.mjs --experimento 08 [--semillas 301-306] [--anios 30] [--procesos 3] [--brazos texto] [--salidas carpeta]
+//   node experimentos/07-por-que-hay-crashes/lote.mjs --experimento 08 [--semillas 301-305] [--anios 30] [--procesos 3] [--brazos texto] [--salidas carpeta]
 // --brazos: solo los brazos cuyo id contiene ese texto. Cuántos a la vez se puede cambiar sobre la marcha escribiendo un número en laboratorio/salidas/<carpeta>/procesos.
 import { fork } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';

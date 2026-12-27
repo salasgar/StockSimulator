@@ -1,6 +1,6 @@
 // Segunda parte del experimento 07: ¿habría habido ESE crash sin…? Se vuelve a 63 sesiones antes del máximo y se repite el futuro muchas veces.
-//   node experimentos/07-por-que-hay-crashes/contrafactuales.mjs [--crashes 16] [--procesos 3] [--semillas 301-306]      (reanudable)
-// «Noticias nuevas»: todo el azar se sortea de nuevo (40 réplicas). «Las mismas noticias»: solo se sortean de nuevo las decisiones de los inversores (10 réplicas).
+//   node experimentos/07-por-que-hay-crashes/contrafactuales.mjs [--crashes 12] [--procesos 3] [--semillas 301-305]      (reanudable)
+// «Noticias nuevas»: todo el azar se sortea de nuevo (20 réplicas). «Las mismas noticias»: solo se sortean de nuevo las decisiones de los inversores (10 réplicas).
 import { fork } from 'node:child_process';
 import os from 'node:os';
 import { join } from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { congelarMotor, escribirAtomico, importarDe, leerJson, otrasSimulaciones, SALIDAS } from '../../laboratorio/comun.mjs';
 import { cerrojo, vigilarProceso } from '../../laboratorio/lote.mjs';
 
-const ANTES = 63, DESPUES = 126, NUEVAS = 40, MISMAS = 10, YO = fileURLToPath(import.meta.url);
+const ANTES = 63, DESPUES = 126, NUEVAS = 20, MISMAS = 10, YO = fileURLToPath(import.meta.url);
 const SIN = {
   todo: {}, 'sin crédito': { 'contrafactual.congelarCredito': true }, 'sin moda ni FOMO': { 'contrafactual.pararFomo': true }, 'sin stops': { 'contrafactual.anularStops': true },
   'sin cambios de tipos': { 'contrafactual.congelarTipo': true }, 'sin quiebras': { 'contrafactual.sinQuiebras': true },
@@ -62,7 +62,7 @@ async function obrero({ dir, t, destino }) {
 async function principal() {
   const { leer, efecto, opciones, media, R } = await import('./comun.mjs');
   const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '07', op), motor = congelarMotor(op.salidas || SALIDAS), { Azar } = await importarDe(motor.dir, 'azar.js');
-  const destino = join(d.destino, 'contrafactuales'), soltar = cerrojo(destino), hijos = new Map(), cuantos = Number(op.crashes ?? 16);
+  const destino = join(d.destino, 'contrafactuales'), soltar = cerrojo(destino), hijos = new Map(), cuantos = Number(op.crashes ?? 12);
   vigilarProceso(() => { for (const h of hijos.values()) h.kill(); soltar(); });
   const l = d.celda.get('todo').flatMap((x) => x.extra.crashes.map((c) => ({ semilla: x.semilla, pico: c.pico, caida: c.caida, reparto: c }))).filter((c) => c.pico - ANTES >= 1260), paso = l.length / Math.min(cuantos, l.length);
   const muestra = Array.from({ length: Math.min(cuantos, l.length) }, (_, k) => l[Math.floor((k + 0.5) * paso)]), tareas = [];

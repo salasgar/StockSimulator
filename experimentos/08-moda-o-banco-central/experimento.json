@@ -14,7 +14,7 @@
   "Placebo: sin canales, el efecto del banco central sobre Ān tiene que quedar por debajo de 0,03. Quedan encendidos dos que no se pueden quitar sin tocar el motor: lo que pagan las empresas por su deuda y lo que cobran los depósitos.",
   "La misma tabla se aplica a los crashes por siglo (efecto mínimo, 3 por siglo) y a T̄, lo que los tipos justifican.",
   "No se hacen el hipercubo de 400 puntos ni la dosis igualada del diseño: no caben. Los sustituye la prueba de mitad y doble.",
-  "Semillas: al menos 6 en todos los brazos; se añaden hasta 10 si queda tiempo, siempre las mismas en todos y mirando el reloj, no los resultados.",
+  "Semillas: 5 en todos los brazos, de 20 años cada una tras 5 de rodaje; se añaden hasta 10 si queda tiempo, siempre las mismas en todos y mirando el reloj, no los resultados. La primera versión de esta ficha decía 6 semillas de 30 años: se recortó a los dos minutos de lanzar, al ver que cada simulación tardaba el doble de lo calculado (42 s) y sin haber abierto ningún resultado.",
   "Antes de escribir esto se probaron los programas con una bolsa de juguete (120 inversores, 12 empresas, 6 años, semillas 1 a 3, que son de desarrollo) y se vieron sus números. Los criterios estaban escritos antes de esa prueba y no se cambiaron después."
  ],
  "version": 1,
@@ -23,8 +23,8 @@
   "evolucion.biparticion": false,
   "banco.fuga": "proporcional"
  },
- "semillas": "301-306",
- "anios": 30,
+ "semillas": "301-305",
+ "anios": 20,
  "calentamiento": 5,
  "principal": "burbujaMedia",
  "medidas": [
