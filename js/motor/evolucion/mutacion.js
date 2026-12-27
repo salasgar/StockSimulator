@@ -10,10 +10,10 @@ export const PARAMETROS = [
 ];
 
 /**
- * Un gen de sí o no está siempre en el centro de su mitad, y con pasos pequeños no saldría nunca de ella. Cambia tantas veces como cruzaría la
- * mitad si guardara su sitio exacto: 0,8·σ (la media de |z|), sin pasar de cara o cruz. El sorteo sale de las cifras menudas de z, que son uniformes.
+ * Un gen de sí o no está siempre en el centro de su mitad, y con pasos pequeños no saldría nunca de ella. Cambia con probabilidad σ/2:
+ * 0,05 con la mutación de fábrica (doc. 3). El sorteo sale de las cifras menudas de z, que son uniformes.
  */
-const cambiaSiNo = (z, s) => (Math.abs(z) * 1e5) % 1 < Math.min(0.5, 0.8 * s);
+const cambiaSiNo = (z, s) => (Math.abs(z) * 1e5) % 1 < s / 2;
 
 /** Rebote en [0, 1]: lo que se pasa de un borde vuelve hacia dentro. */
 export function rebotar(u) {

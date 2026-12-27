@@ -176,8 +176,8 @@ test('ruina con el creador sin caja: paga las que puede y las demás se las qued
   assert.ok(real > 0); assert.deepEqual(cuadre(m).errores, []);
 });
 
-test('un gen de sí o no también muta: cambia en unas 8 de cada 100 hijas, y sin mutación, nunca', () => {
-  for (const [sigma, min, max] of [[0.1, 0.065, 0.095], [0.05, 0.03, 0.05], [0.5, 0.36, 0.44], [0, 0, 0]]) {
+test('un gen de sí o no también muta: cambia en unas 5 de cada 100 hijas, y sin mutación, nunca', () => {
+  for (const [sigma, min, max] of [[0.1, 0.038, 0.062], [0.05, 0.016, 0.034], [0.5, 0.22, 0.28], [0, 0, 0]]) {
     const m = mundo(1, { 'mundo.composicion': { permabear: 1 }, 'mutacion.sigma': sigma, 'mutacion.estrategia': 0 }), r = azarDePrueba(3);
     const k = genesDe(m, 0).findIndex((g) => g.clave === 'panico');
     let cambios = 0;
