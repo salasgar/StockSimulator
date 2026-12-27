@@ -191,7 +191,7 @@ cliente.ritmo(velocidad);
 if (ruta.auto) {
   const guardada = await leerGuardada(), tiene = (id) => vistas.some((v) => v.id === id);
   if (guardada || !leer('visto', false)) principal.before(bienvenida({
-    primera: !leer('visto', false), anios: ANIOS_INICIALES, inversores: Number(propios['mundo.inversores'] ?? 1000), guardada: !!guardada, alCerrar: () => anotar('visto', true),
+    primera: !leer('visto', false), anios: ruta.dia ? Math.max(1, Math.round(ruta.dia / SESIONES_ANIO)) : ANIOS_INICIALES, inversores: Number(propios['mundo.inversores'] ?? 1000), guardada: !!guardada, alCerrar: () => anotar('visto', true),
     acciones: [guardada && ['Continuar donde lo dejé', () => continuar().catch((e) => avisar(e.message))], tiene('crashes') && ['Mirar un crash', () => ir('crashes')],
       tiene('estrategias') && ['¿Quién va ganando?', () => ir('estrategias')], ['Cambiar las reglas', acciones.panel]].filter(Boolean),
   }));
