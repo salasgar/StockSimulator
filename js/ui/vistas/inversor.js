@@ -112,7 +112,7 @@ export default {
             h('div', { class: 'vi-linea explica' }, h('span', {}, `${numero(c.acciones, 0)} acciones · ${euros(c.valor)}`),
               Number.isFinite(c.ganancia) ? h('span', { class: claseCambio(c.ganancia) }, `${porcentaje(c.ganancia, { signo: true })} sobre lo que pagó (${euros(c.coste)} por acción)`) : null),
             c.porque ? h('p', { class: 'explica' }, c.porque) : null))) : explica('Ahora no tiene ninguna acción: todo está en dinero.')) : null,
-        seccion('Sus genes frente a los de su estrategia',
+        !f.genes ? null : seccion('Sus genes frente a los de su estrategia',
           explica('Los números de su regla, comparados con la media de los inversores vivos que siguen la misma.'),
           tablaDe(['Gen', 'El suyo', 'Media'], f.genes.filter((g) => !g.clave.startsWith('testigo')).map((g) => [h('span', { class: 'vi-ajusta' }, h('strong', {}, g.nombre), h('small', { class: 'vi-gen-ayuda' }, g.ayuda)), valorGen(g.clave, g.valor), Number.isFinite(g.media) ? valorGen(g.clave, g.media) : '—']))),
         seccion('Familia', f.padre < 0 ? explica('Es uno de los primeros: no tiene madre.') : h('div', { class: 'vi-pila' }, h('h3', {}, 'Madre'), boton(`Inversor ${f.padre}`, () => elegir(f.padre))),
