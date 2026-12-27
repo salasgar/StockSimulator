@@ -27,8 +27,12 @@ export function crearRegistro(m, op = {}) {
   }
   return montar(m, d);
 }
-/** El `valor` de un suceso es dinero, menos en los movimientos de tipos y en los splits. */
-const enEuros = (s) => (typeof s.valor !== 'number' || s.tipo === SUCESO.TIPOS || s.tipo === SUCESO.SPLIT ? { ...s } : { ...s, valor: s.valor / 100 });
+/** Lo que en un suceso es dinero pasa a euros. El `valor` lo es siempre, menos en los movimientos de tipos y en los splits. */
+function enEuros(s) {
+  const r = { ...s };
+  for (const c of ['valor', 'deuda', 'acciones']) if (typeof r[c] === 'number' && !(c === 'valor' && (s.tipo === SUCESO.TIPOS || s.tipo === SUCESO.SPLIT))) r[c] /= 100;
+  return r;
+}
 const finDeMes = (dia) => dia + DIAS_MES - 1 - dia % DIAS_MES;
 
 function montar(m, d) {
