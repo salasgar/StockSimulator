@@ -1,38 +1,24 @@
 // El análisis del experimento 08, escrito antes de tener resultados.   node experimentos/08-moda-o-banco-central/analizar.mjs [--semillas 301-315] [--ver]
-import { deCrashes, efecto, escribir, leer, media, mediana, opciones, R } from '../07-por-que-hay-crashes/comun.mjs';
+import { efecto, escribir, leer, media, mediana, opciones, R } from '../07-por-que-hay-crashes/comun.mjs';
+import { crearVeredicto, encima, mas, medir, tot } from './medir.mjs';
 
 const op = opciones(process.argv.slice(2)), d = await leer(op.experimento || '08', op), { inf, bur, S, celda, def } = d, MINIMO = 0.03, MINIMO_CRASH = 3, POCAS = celda.get('v2.F0-M0-A1').length;      // POCAS: semillas de los brazos que no se ampliaron
 const grupoDe = (id) => (id.match(/^[a-z0-9]+\./) || [''])[0];
 // Lo normal de cada grupo: la mediana de su brazo F1-M0-A1. El núcleo (F0 y F2 con M0 y M2) se repite en grupos que no lo tienen: allí, y al compararlos, lo normal es su F0-M0-A1.
-const tot = (x) => x.extra.semanal.carestia.map((v, i) => v + x.extra.semanal.T[i]), normal = {};
+const normal = {};
 for (const g of new Set(def.brazos.map((b) => grupoDe(b.id)))) {
   const ref = celda.get(`${g}F1-M0-A1`) || celda.get(`${g}F0-M0-A1`);
   const suyo = celda.get(`${g}F0-M0-A1`);
   normal[g] = { r0: mediana(suyo ? suyo.slice(0, POCAS).map((x) => mediana(x.extra.semanal.carestia)) : []), n0: mediana(suyo ? suyo.slice(0, POCAS).map((x) => mediana(tot(x))) : []), r: mediana(ref.map((x) => mediana(x.extra.semanal.carestia))), n: mediana(ref.map((x) => mediana(tot(x)))) };
 }
-const encima = (v, b) => media(v.map((x) => Math.max(0, x - b)));
 const valores = new Map([...celda].map(([id, l]) => {
-  const g = normal[grupoDe(id)], propia = mediana(l.map((x) => mediana(tot(x)))), f = l.map((x) => {
-    const w = x.extra.semanal, B = w.carestia.map((v) => v - g.r);
-    return { burbujaMedia: encima(w.carestia, g.r), carestiaMedia: encima(tot(x), g.n), oscilacion: encima(tot(x), propia), nivelMedio: media(tot(x)) - g.n, efectoTipos: media(w.T),
-      burbujaSinPrima: encima(w.carestia.map((v, i) => v - w.prima[i]), g.r), episodiosDecada: bur.episodios(B, { minimo: 13, memoria: 151, estalla: 50 }).length * 10 / x.anios,
-      ...deCrashes(x), cuotaFomo: media(w.fomo), tipoMedio: media(w.tipo), _burbujaMedia: encima(w.carestia, g.r0), _carestiaMedia: encima(tot(x), g.n0) };
-  });
+  const g = normal[grupoDe(id)], propia = mediana(l.map((x) => mediana(tot(x)))), f = l.map((x) => ({ ...medir(x, g, propia, bur), _burbujaMedia: encima(x.extra.semanal.carestia, g.r0), _carestiaMedia: encima(tot(x), g.n0) }));
   return [id, Object.fromEntries(Object.keys(f[0]).map((k) => [k, f.map((x) => x[k])]))];
 }));
-const y = (id, k) => valores.get(id)[k], mas = (a, b, z = 1) => a.slice(0, b.length).map((x, i) => x + z * b[i]), prom = (l) => l[0].map((_, s) => media(l.map((v) => v[s])));
+const y = (id, k) => valores.get(id)[k], prom = (l) => l[0].map((_, s) => media(l.map((v) => v[s])));
 const de = (k, a, b) => mas(y(a, k), y(b, k), -1), corto = (v) => { const e = efecto(inf, v); return e; };
 
-function veredicto(F, M, I, min) {
-  const f = corto(F), m = corto(M), i = corto(I), fm = corto(mas(F, M, -1.5)), mf = corto(mas(M, F, -1.5)), f2 = corto(mas(F, M, -0.67)), m2 = corto(mas(M, F, -0.67));
-  let v = 'no se sabe';
-  if (f.bajo > 0 && m.bajo > 0 && f.media >= min && m.media >= min && i.bajo > 0 && i.media > 0.5 * Math.min(f.media, m.media)) v = 'hacen falta los dos';
-  else if (f.alto < min && m.alto < min) v = 'ninguno';
-  else if (f.bajo > 0 && fm.bajo > 0 && f.media >= min) v = 'la moda';
-  else if (m.bajo > 0 && mf.bajo > 0 && m.media >= min) v = 'el banco central';
-  else if (f.bajo > 0 && m.bajo > 0 && f2.bajo > 0 && m2.bajo > 0) v = 'parecido';
-  return { moda: f, bancoCentral: m, interaccion: i, veredicto: v };
-}
+const veredicto = crearVeredicto(inf);
 const analisis = { normal: Object.fromEntries(Object.entries(normal).map(([g, x]) => [g || 'todo', { conTiposDeHoy: R(x.r), conTipoNeutral: R(x.n) }])), factorial: {}, rangos: {}, curvas: {}, placebo: {}, nucleo: {}, partes: {} };
 const MEDIDAS = { burbujaMedia: MINIMO, carestiaMedia: MINIMO, oscilacion: MINIMO, burbujaSinPrima: MINIMO, nivelMedio: MINIMO, efectoTipos: MINIMO, crashesSiglo: MINIMO_CRASH, crashesDentroSiglo: MINIMO_CRASH };
 const GRUPOS = { '': 'todo', 'sp.': 'sin prima', 'sn.': 'sin prima ni rachas' };

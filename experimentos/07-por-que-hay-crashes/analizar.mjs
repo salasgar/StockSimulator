@@ -31,6 +31,21 @@ const baja = (a, b) => { const p = valores.get(a).crashesSiglo, q = valores.get(
 const fuera = baja('todo', 'sn.todo'), dentro = baja('todo', 'sin-CMSTQ'), dif = efecto(inf, fuera.map((x, i) => x - dentro[i]));
 analisis.fueraODentro = { quitarPrima: efecto(inf, baja('todo', 'sp.todo')), quitarPrimaYRachas: efecto(inf, fuera), quitarLosCinco: efecto(inf, dentro), diferencia: dif,
   veredicto: dif.bajo > 0 ? 'sobre todo de fuera' : dif.alto < 0 ? 'sobre todo de dentro' : 'no se sabe' };
+// ¿Hacen falta estrategias? ¿Y noticias fuertes? Al menos la mitad de los crashes que hay, con todo el intervalo por encima de 0.
+const falta = (v, total) => { const e = efecto(inf, v); e.haceFalta = e.bajo > 0 && e.media >= total / 2; return e; };
+const hacenFalta = (g) => { const total = media(valores.get(`${g}todo`).crashesSiglo); return { conTodo: efecto(inf, valores.get(`${g}todo`).crashesSiglo), monos: efecto(inf, valores.get(`${g}monos`).crashesSiglo), sinPrimaNiRachas: efecto(inf, valores.get(`${g}sn.todo`).crashesSiglo),
+  estrategias: falta(baja(`${g}todo`, `${g}monos`), total), noticiasFuertes: falta(baja(`${g}todo`, `${g}sn.todo`), total) }; };
+analisis.hacenFalta = hacenFalta(''); analisis.hacenFalta.monosSinPrimaNiRachas = efecto(inf, valores.get('sn.monos').crashesSiglo);
+// Lo principal con exposicion.moda 0,35. Sin moda (sin-M, sin-CMSTQ) ese número no hace nada: valen las mismas simulaciones.
+{
+  const f = baja('m35.todo', 'm35.sn.todo'), q = baja('m35.todo', 'sin-CMSTQ'), z = efecto(inf, f.map((x, i) => x - q[i]));
+  analisis.moda35 = { ...hacenFalta('m35.'), cambio: efecto(inf, baja('m35.todo', 'todo')), quitarLosCinco: efecto(inf, q), quitarSoloLaModa: efecto(inf, baja('m35.todo', 'sin-M')), diferencia: z, veredicto: z.bajo > 0 ? 'sobre todo de fuera' : z.alto < 0 ? 'sobre todo de dentro' : 'no se sabe' };
+}
+// Holm con las quince comparaciones de los mecanismos
+{
+  const l = Object.values(analisis.mecanismos).flatMap((g) => Object.values(g.crashesSiglo)), h = inf.holm(l.map((e) => inf.pSignos(e.valores)));
+  l.forEach((e, i) => { e.pHolm = R(h[i]); });
+}
 // Reparto de la caída (contabilidad)
 for (const id of ['todo', 'sin-CMSTQ', 'sp.todo', 'sn.todo', 'nn.todo']) {
   const l = celda.get(id).flatMap((x) => x.extra.crashes), parte = (k) => R(l.reduce((s, c) => s + c[k], 0) / l.reduce((s, c) => s + c.total, 0), 3);

@@ -14,20 +14,22 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SALIDAS, buscarExperimento, cargarExperimento, congelarMotor, importarDe, leerJson, libreria, trabajos } from '../../laboratorio/comun.mjs';
 
-const AQUI = dirname(fileURLToPath(import.meta.url)), VER = process.argv.includes('--ver');
+const AQUI = dirname(fileURLToPath(import.meta.url)), VER = process.argv.includes('--ver'), MINIMAS = 10;
 const motor = congelarMotor(), lib = await libreria(motor), inf = await importarDe(motor.dir, 'analisis/inferencia.js');
 const R = (x, d = 5) => (Number.isFinite(x) ? Number(x.toFixed(d)) : null);
 const media = (v) => { const l = v.filter(Number.isFinite); return l.length ? l.reduce((a, b) => a + b, 0) / l.length : NaN; };
 const cuantil = (v, q) => { const o = v.filter(Number.isFinite).sort((a, b) => a - b), k = (o.length - 1) * q, i = Math.floor(k); return o[i] + (k - i) * ((o[i + 1] ?? o[i]) - o[i]); };
 const mediana = (v) => cuantil(v, 0.5);
 
-/** { brazo: [{ semilla, filas: { etiqueta: { columna: valor } }, resumen }] }; solo los brazos completos. */
+/** { brazo: [{ semilla, filas: { etiqueta: { columna: valor } }, resumen }] }. Una variante puede tener menos semillas (las primeras de la lista); con menos de MINIMAS no cuenta. */
 function leer(numero) {
   const def = cargarExperimento(buscarExperimento(numero)), r = {};
   for (const b of def.brazos) {
     const l = trabajos(def, b, motor, lib, { b0: null }).map((t) => [t, leerJson(join(SALIDAS, def.carpeta, t.archivo))]);
-    if (l.some(([t, x]) => x?.huella !== t.huella)) { console.error(`${numero} · ${b.id}: incompleto`); continue; }
-    r[b.id] = l.map(([t, x]) => {
+    const hay = l.filter(([t, x]) => x?.huella === t.huella);
+    if (hay.length < l.length) console.error(`${numero} · ${b.id}: ${hay.length} de ${l.length}`);
+    if (hay.length < MINIMAS) continue;
+    r[b.id] = hay.map(([t, x]) => {
       const { columnas, filas } = x.resumen.estrategias;
       return { semilla: t.semilla, resumen: x.resumen, filas: Object.fromEntries(Object.entries(filas).map(([e, f]) => {
         const o = Object.fromEntries(columnas.map((c, i) => [c, f[i] ?? NaN]));
@@ -50,7 +52,7 @@ const juicio = (x, alto, bajo) => (!(x.pHolm < 0.05) ? 'no se distingue' : x.med
 const enVariante = (base, x) => (Math.sign(base.media) === Math.sign(x.media) ? (x.pHolm < 0.05 ? 'aguanta' : 'en duda') : x.pHolm < 0.05 ? 'se da la vuelta' : 'cambia de signo');
 
 const { brazos } = leer('03'), control = brazos.control, E = control ? Object.keys(control[0].filas).sort() : [];
-const A = { semillas: control?.map((x) => x.semilla), liga: null, brazos: {}, variantes: {}, primeras: {}, hipotesis: {}, gemela: null };
+const A = { semillas: control?.map((x) => x.semilla), semillasDeCadaVariante: Object.fromEntries(Object.entries(brazos).map(([id, l]) => [id, l.length])), liga: null, brazos: {}, variantes: {}, primeras: {}, hipotesis: {}, gemela: null };
 
 // La liga de monos: lo que hace la suerte
 const liga = brazos.liga, listones = { indice: [NaN, NaN], mono: [NaN, NaN] };
@@ -97,11 +99,17 @@ if (control) {
   if (brazos['costes-0'] && brazos['comision-0.5']) {
     const d = Object.fromEntries(E.map((e) => [e, resta(col(brazos['comision-0.5'], e, 'ventaja'), col(brazos['costes-0'], e, 'ventaja'))]));
     const tres = ['fomo', 'stop-loss', 'medias-moviles'], otras = E.filter((e) => !tres.includes(e));
-    H.costes = { deCeroAMedioPunto: comparar(d), lasTresMenosElResto: comparar({ x: control.map((_, i) => media(tres.map((e) => d[e][i])) - media(otras.map((e) => d[e][i]))) }).x };
+    H.costes = { deCeroAMedioPunto: comparar(d), lasTresMenosElResto: comparar({ x: d.fomo.map((_, i) => media(tres.map((e) => d[e][i])) - media(otras.map((e) => d[e][i]))) }).x };
   }
 }
+// Frente al modelo 4: qué conclusiones claras de entonces aguantan. Las bolsas son otras.
+const viejo = leerJson(join(AQUI, 'modelo-4', 'analisis.json'));
+if (viejo && control) A.frenteAlModelo4 = Object.fromEntries(['indice', 'indexado', 'mono'].map((contra) => [contra, Object.fromEntries(Object.entries(A.brazos.control[contra]).map(([e, x]) => {
+  const v = viejo.brazos.control[contra][e], eraClara = v.pHolm < 0.05;
+  return [e, { modelo4: v.media, modelo5: x.media, eraClara, ahora: eraClara ? enVariante(v, x) : x.pHolm < 0.05 ? 'nueva' : 'sigue sin distinguirse' }];
+}))]));
 // La gemela (experimento 02)
-const dos = leer('02').brazos.gemela;
+const dos = leer('02').brazos?.gemela;
 if (dos) A.gemela = { ...comparar({ ventaja: resta(col(dos, 'momentum', 'ventaja'), col(dos, 'momentum#gemela', 'ventaja')) }).ventaja, desviacion: R(Math.sqrt(media(resta(col(dos, 'momentum', 'ventaja'), col(dos, 'momentum#gemela', 'ventaja')).map((x) => x * x)))),
   cuota: comparar({ x: resta(col(dos, 'momentum', 'cuotaFinal'), col(dos, 'momentum#gemela', 'cuotaFinal')) }).x };
 
@@ -132,5 +140,5 @@ if (VER) {
       console.log(`${e.padEnd(19)}${pt(x.media)} [${pt(x.bajo)},${pt(x.alto)}] ${String(x.aFavor).padStart(2)}/${x.n} H${String(x.pHolm).padEnd(6)} ${x.juicio.slice(0, 20).padEnd(20)} |idx ${pt(i?.media)} H${String(i?.pHolm ?? '').padEnd(6)}|mono ${pt(m?.media)} H${String(m?.pHolm ?? '').padEnd(6)}|alfa ${pt(b.alfa[e]?.media)} H${String(b.alfa[e]?.pHolm).padEnd(6)}|vol ${pt(o.volatilidad)} beta ${o.beta} cost ${pt(o.costes)} ruina ${pt(o.ruinaAnual)} tir ${pt(o.tir)} cuota ${pt(o.cuotaFinal)} ext ${o.extinguida}`);
     }
   }
-  console.log('\nvariantes', JSON.stringify(A.variantes, null, 1)); console.log('hipótesis', JSON.stringify(A.hipotesis)); console.log('gemela', JSON.stringify(A.gemela));
+  console.log('\nvariantes', JSON.stringify(A.variantes, null, 1)); console.log('modelo 4 → 5', JSON.stringify(A.frenteAlModelo4, null, 0)); console.log('hipótesis', JSON.stringify(A.hipotesis)); console.log('gemela', JSON.stringify(A.gemela));
 }
