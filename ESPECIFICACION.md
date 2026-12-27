@@ -7,7 +7,7 @@ modelo (`VERSION_MODELO` en `js/motor/contratos.js`). Si el texto y el código n
 
 Índice: 1. La idea · 2. Qué viene de fuera y qué nace de los inversores · 3. Un día de bolsa · 4. El dinero · 5. Empresas y economía · 6. Bancos · 7. Inversores ·
 8. De la decisión al precio · 9. La moda · 10. La selección natural · 11. Cómo se ha ajustado · 12. ¿Se parece a una bolsa? · 13. Qué debe cada hecho a cada regla ·
-14. Lo que no se cumple y otras limitaciones · 15. Cómo repetirlo · 16. Fuentes · Apéndice: todos los parámetros
+14. Lo que no se cumple y otras limitaciones · 15. Cómo repetirlo · 16. Fuentes · 17. Opciones y futuros · Apéndice: todos los parámetros
 
 ## 1. La idea
 
@@ -529,6 +529,80 @@ for Stock Returns* · Campbell, Lettau, Malkiel y Xu (2001), *Have Individual St
 (1993) y Kandel y Pearson (1995), sobre diferencias de opinión (resúmenes) · Kenneth R. French, *Data Library* (factores diarios y carteras por beneficio entre precio) · Schwert (1989), *Why Does Stock Market Volatility Change Over Time?* Los datos de la bolsa real y sus fuentes, una a una, están en `datos/referencia-real.json`.
 
 Citadas de memoria, sin contrastar: Baker y Wurgler (2002), Brunnermeier y Pedersen (2009), Campbell y Shiller (1988), Lintner (1956), Miller (1977), Rudebusch y Svensson (1999), y las que inspiran cada estrategia.
+
+## 17. Opciones y futuros (apagados de fábrica)
+
+Se encienden con `derivados.activo`, al empezar una simulación. Apagados no existe nada de esto y los números de los apartados anteriores son los que valen. Encendidos, el mercado abre al acabar los 5 años de rodaje.
+
+### 17.1 Las reglas
+
+- **Contratos:** futuro del índice a tres meses; opciones de compra y de venta del índice, a uno, dos y tres meses y seis precios pactados (del 80 al 110 %); opciones y futuros de las cuatro empresas mayores. Se pagan por diferencias, en dinero, y solo al vencer.
+- **Al otro lado de todos está la mesa**, un solo creador de derivados con capital finito. La volatilidad que cobra parte de lo que la bolsa se ha movido (cada día y cada mes), sube cuando los clientes le compran opciones y baja cuando se las venden. La sonrisa (cobrar
+  más por lo que está lejos) tiene un mínimo puesto a mano, `derivados.colas`, y lo demás sale de lo que piden los clientes.
+- **La mesa se cubre comprando y vendiendo acciones en la misma subasta que todos.** Es la única vía por la que un derivado mueve la bolsa. Sus órdenes llevan un precio límite entre un 0,4 y un 3 % peor que la cotización.
+- **Tiene topes**: el neto de los clientes en futuros, y aparte en opciones, no pasa del 1 % de la bolsa; lo que tendría que comprar o vender si la bolsa se mueve un 1 %, del 5 % del volumen de un día. Lo que se pide de más se recorta a todos por igual.
+- **Garantías:** quien puede perder más de lo que ha pagado tiene dinero bloqueado y liquida cada noche. Si no puede pagar, responden por este orden él, el fondo de la cámara y la mesa. El banco, nunca.
+- **Nueve estrategias nuevas**, unas 15 de cada 100 personas: lotería, alquila sus acciones, asegurado, aseguradora, seguro dinámico (el de 1987), valor sin bolsa, arbitraje, apuesta a la baja y tendencia con futuros. **La de apostar a la baja casi nunca opera:** pide un PER que las cuatro
+  empresas mayores rara vez tienen. De ella no se puede concluir nada.
+
+### 17.2 El ajuste
+
+Los números salieron del diseño y solo se ha cambiado uno, antes del experimento y con otras seis semillas (1201-1206): `derivados.capital`, del 2 al 4 % de lo que vale la bolsa. Con el 2 %, la mesa se quedaba corta de capital y cobraba las opciones 8 puntos por encima de lo que la bolsa se
+movía después, cuando lo real son unos 4.
+
+### 17.3 Lo que se cumple y lo que no
+
+Medido en el experimento 13 con 40 bolsas nuevas (semillas 1301 a 1340) de 25 años, contados desde que abre el mercado. Entre paréntesis, el intervalo del 95 %.
+
+| Lo que se ve en las bolsas de verdad | Se daba por bueno | Aquí | ¿Se cumple? |
+|---|---|---|---|
+| La volatilidad que se cobra pasa de la que hay después (4,2 puntos en EE. UU., 1990-2018) | 0,5 a 6 puntos | 6,7 (6,0 a 7,6); sin prima exterior, 4,6 (4,1 a 5,1) | se pasa un poco |
+| El índice del miedo sube cuando la bolsa baja (−0,70) | −0,3 o menos | −0,38 (−0,41 a −0,35) con el miedo del día siguiente; −0,01 el mismo día, porque se calcula con los cierres hasta la víspera | a medias |
+| Las opciones del índice son más caras cuanto más abajo | la mayoría de los días | todos | sí |
+| En las empresas, la sonrisa se inclina menos | menos que en el índice | −0,003 frente a 0,022 | sí |
+| La inclinación sube con las compras de seguros | relación positiva | 0,14 (0,09 a 0,19) | sí, poco |
+| Vender opciones de venta da una beta de 0,56 | 0,3 a 0,8 | 0,07 (0,07 a 0,08) | **no**: los topes dejan vender muy pocas |
+| Quien compra opciones baratas pierde | pierde | −0,5 % de su patrimonio al año | sí |
+| La mesa quiebra | 0 a 10 veces por siglo | 0,2 | sí |
+| Cobertura, sobre lo que se negocia | menos del 25 % | 3,4 %; 7 % en el peor año | sí |
+
+Nadie dejó de pagar en 2000 años simulados, y el precio de la bolsa no se disparó ni se hundió del todo en ninguna.
+
+**Los hechos del apartado 12, con los derivados encendidos.** Deja de cumplirse el **14** (se negocia más cuando el precio se mueve): 0,14, y se pide 0,15; sin derivados, en las mismas semillas, 0,17. El 12 no se cumple, pero tampoco sin derivados cuando se mide desde el año 6. La
+inercia de un mes a otro sube a 0,148, al borde del 0,15. Los demás se cumplen. Quien use la bolsa con derivados tiene que saber que está algo peor calibrada que la de fábrica.
+
+### 17.4 ¿Estabilizan?
+
+No. Se compara la misma bolsa con la mesa cubriéndose dentro y fuera de ella. Crashes por siglo: +0,9 (−0,7 a 2,4) sobre 24, que según el criterio escrito antes es «no se nota»; sin la prima exterior, +2,0 (0,7 a 3,4) sobre 11, que es «desestabilizan».
+La bolsa se mueve menos de un día para otro (−0,6 puntos de volatilidad anual) y más de un mes para otro (+0,5), porque la mesa reparte sus órdenes en muchos días.
+
+**El resultado depende de dos decisiones de diseño.** Con los topes al triple, +3,3 (−0,3 a 7,3). Si además la mesa opera a cualquier precio, +7,0 (3,7 a 10,3); solo con esto último, +5,7 (1,3 a 10,3). De fábrica, en los cinco peores días de cada bolsa la cobertura es el 0,05 % de las ventas: el
+precio límite impide que se repita un 1987. Está todo en `experimentos/13-derivados/`.
+
+### 17.5 Los parámetros
+
+| Parámetro | De fábrica | Qué es |
+|---|---|---|
+| `derivados.activo` | no | Mercado de opciones y futuros. Contratos que cobran o pagan según lo que haga la bolsa. Abre al acabar los años de rodaje y, con él, entran las estrategias que los usan |
+| `derivados.futuros` | sí | Futuros del índice. Compromiso de comprar o vender el fondo índice dentro de tres meses al precio de hoy: se cobra o se paga la diferencia. Al apagarlo en marcha no salen contratos nuevos y los que hay siguen hasta que vencen |
+| `derivados.opciones` | sí | Opciones del índice. Derecho a comprar o a vender el fondo índice a un precio pactado: el seguro contra las caídas es una opción de venta. Al apagarlo en marcha no salen contratos nuevos y los que hay siguen hasta que vencen |
+| `derivados.opcionesEmpresas` | sí | Opciones de empresas. Lo mismo, sobre las acciones de las empresas mayores. Al apagarlo en marcha no salen contratos nuevos y los que hay siguen hasta que vencen |
+| `derivados.futurosEmpresas` | sí | Futuros de empresas. La forma de ganar si una empresa baja. Al apagarlo en marcha no salen contratos nuevos y los que hay siguen hasta que vencen |
+| `derivados.empresas` | 4 | Empresas con contratos. Cuántas empresas, las mayores, tienen opciones y futuros |
+| `derivados.peso` | 1 | Gente que usa derivados. Peso de cada estrategia de derivados al empezar, frente a 2 de cada una de las demás (0 = no hay ninguna, pero hay mercado) |
+| `derivados.desde` | 5 | Año en que abre el mercado. Nunca antes de acabar el rodaje |
+| `derivados.capital` | 0,04 | Capital del creador de derivados. Lo que pone al abrir, en partes de lo que vale la bolsa. Es la contrapartida de todos: con menos, encarece antes las opciones y quiebra más |
+| `derivados.aguante` | 0,2 | Aguante del creador de derivados. Cuántas opciones le tienen que comprar para que suba el precio: riesgo de volatilidad, en veces su capital, con el que la prima sube un 100 % (en logaritmo) |
+| `derivados.horizonte` | 0,8 | Peso del movimiento mensual. Al calcular cuánto espera que se mueva la bolsa, cuánto cuenta lo que se mueve en un mes frente a lo que se mueve cada día |
+| `derivados.colas` | 0,04 | Sonrisa de partida. Cuánto más caras son, de salida, las opciones de precio pactado lejano |
+| `derivados.horquilla` | 0,05 | Media horquilla de las opciones. Lo que cobra de más al comprar y paga de menos al vender, en partes de lo que cuesta la opción |
+| `derivados.cobertura` | `subasta` | Cómo se cubre el creador. Para no apostar, el creador compra y vende acciones. En la bolsa: es lo que hace que los derivados la muevan. Fuera: se cubre igual, pero sin tocar los precios (para comparar). No se cubre: apuesta contra sus clientes |
+| `derivados.topeDelta` | 0,01 | Tope de contratos. Lo que pueden mover los contratos, descontando unos con otros, en partes de lo que vale la bolsa (o la empresa). Uno para los futuros y otro igual para las opciones |
+| `derivados.topeGamma` | 0,05 | Tope de reajuste. Lo que el creador tendría que comprar o vender si la bolsa se mueve un 1 %, en partes del volumen de un día |
+| `derivados.topePendiente` | 0,25 | Tope sin cubrir. Lo que el creador puede tener aún sin cubrir, en partes del volumen de un día (el doble, si son opciones) |
+| `derivados.garantiaIndice` | 0,12 | Garantía (índice). La cámara bloquea a cada uno el dinero que perdería si el índice se moviera esto |
+| `derivados.garantiaEmpresa` | 0,25 | Garantía (empresas). Lo mismo, si se moviera esto la acción de la empresa |
+| `derivados.maxVeces` | 5 | Apalancamiento con contratos. Tope de lo que mueven todos los contratos de un inversor, en veces su patrimonio |
 
 ## Apéndice: todos los parámetros
 
