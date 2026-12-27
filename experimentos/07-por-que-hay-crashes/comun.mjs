@@ -1,7 +1,7 @@
 // Lo que comparten los análisis de los experimentos 07 y 08: leer las salidas, resumir por semilla y escribir resultados.json en el formato del laboratorio.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { SALIDAS, cargarExperimento, buscarExperimento, congelarMotor, escribirAtomico, importarDe, leerJson, libreria, semillas, trabajos } from '../../laboratorio/comun.mjs';
+import { SALIDAS, canonico, cargarExperimento, buscarExperimento, congelarMotor, corta, escribirAtomico, importarDe, leerJson, libreria, semillas, trabajos } from '../../laboratorio/comun.mjs';
 
 export const media = (v) => v.reduce((a, b) => a + b, 0) / v.length;
 export function mediana(v) { const o = v.filter(Number.isFinite).sort((a, b) => a - b), n = o.length; return n ? (o[(n - 1) >> 1] + o[n >> 1]) / 2 : NaN; }
@@ -9,11 +9,16 @@ export const R = (x, c = Math.abs(x) >= 1 ? 2 : 4) => (Number.isFinite(x) ? Numb
 
 /** Las semillas de un brazo: las del experimento o, si el brazo lleva las suyas, las que estén en las dos listas. */
 export const semillasDe = (def, b) => (b.semillas ? def.semillas.filter((s) => semillas(b.semillas).includes(s)) : def.semillas);
+/** Los trabajos de un brazo. Si el brazo lleva `dinero` ({ estrategia, parte }), lo hace obrero.mjs (no es una regla del motor) y entra en la huella. */
+export function trabajosDe(def, b, motor, lib) {
+  const l = trabajos({ ...def, semillas: semillasDe(def, b) }, b, motor, lib);
+  return b.dinero ? l.map((t) => ({ ...t, dinero: b.dinero, huella: corta(`${t.huella}:${canonico(b.dinero)}`) })) : l;
+}
 /** Lee todas las salidas de un experimento. → { def, S (semillas), celda: Map(id → [salida por semilla]), motor, inf (inferencia.js), bur (burbujas.js) }. */
 export async function leer(experimento, op = {}) {
   const ruta = buscarExperimento(experimento), def = cargarExperimento(ruta, op), salidas = op.salidas || SALIDAS, motor = congelarMotor(salidas), lib = await libreria(motor);
   const destino = join(salidas, def.carpeta), celda = new Map(), faltan = [];
-  for (const b of def.brazos) celda.set(b.id, trabajos({ ...def, semillas: semillasDe(def, b) }, b, motor, lib).map((t) => {
+  for (const b of def.brazos) celda.set(b.id, trabajosDe(def, b, motor, lib).map((t) => {
     const x = leerJson(join(destino, t.archivo));
     if (x && x.huella === t.huella && x.extra) return x;
     faltan.push(t.archivo); return null;

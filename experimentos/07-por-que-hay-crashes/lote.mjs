@@ -1,13 +1,13 @@
 // El lote de los experimentos 07 y 08: como laboratorio/lote.mjs, pero con el obrero de esta carpeta. Reanudable: se repite la misma orden.
 //   node experimentos/07-por-que-hay-crashes/lote.mjs --experimento 08 [--semillas 301-305] [--anios 30] [--procesos 3] [--brazos texto] [--salidas carpeta]
-// --brazos: solo los brazos cuyo id contiene ese texto. Cuántos a la vez se puede cambiar sobre la marcha escribiendo un número en laboratorio/salidas/<carpeta>/procesos.
+// --brazos: solo los brazos cuyo id contiene ese texto (o lista exacta, con comas). --experimento admite también la ruta a otro fichero de brazos. Cuántos a la vez se puede cambiar sobre la marcha escribiendo un número en laboratorio/salidas/<carpeta>/procesos.
 import { fork } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SALIDAS, argumentos, buscarExperimento, cargarExperimento, congelarMotor, leerJson, libreria, otrasSimulaciones, trabajos } from '../../laboratorio/comun.mjs';
+import { SALIDAS, argumentos, buscarExperimento, cargarExperimento, congelarMotor, leerJson, libreria, otrasSimulaciones } from '../../laboratorio/comun.mjs';
 import { cerrojo, vigilarProceso } from '../../laboratorio/lote.mjs';
-import { semillasDe } from './comun.mjs';
+import { trabajosDe } from './comun.mjs';
 
 const OBRERO = join(dirname(fileURLToPath(import.meta.url)), 'obrero.mjs'), TOPE = 5;      // tope de simulaciones en todo el ordenador
 const hijos = new Map();
@@ -30,8 +30,8 @@ async function principal() {
   vigilarProceso(() => { for (const h of hijos.values()) h.kill(); soltar(); });
   try {
     const motor = congelarMotor(salidas), lib = await libreria(motor);
-    const todos = def.brazos.map((b) => trabajos({ ...def, semillas: semillasDe(def, b) }, b, motor, lib));          // comprueba todos los parámetros antes de empezar
-    const lista = todos.flat().filter((t) => !op.brazos || t.brazo.includes(op.brazos));
+    const todos = def.brazos.map((b) => trabajosDe(def, b, motor, lib));          // comprueba todos los parámetros antes de empezar
+    const lista = todos.flat().filter((t) => !op.brazos || (op.brazos.includes(',') ? op.brazos.split(',').includes(t.brazo) : t.brazo.includes(op.brazos)));
     lista.sort((a, b) => def.semillas.indexOf(a.semilla) - def.semillas.indexOf(b.semilla));       // por semillas: cortado, quedan parejas completas
     const cola = lista.filter((t) => { const x = leerJson(join(destino, t.archivo)); return !(x && x.huella === t.huella && x.extra); });
     console.log(`${lista.length} simulaciones, ${cola.length} por hacer; motor ${motor.codigo}`);
