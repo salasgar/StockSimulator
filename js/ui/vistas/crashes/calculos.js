@@ -4,9 +4,9 @@ import { MOTIVOS } from '../../../motor/analisis/explicar.js';
 export const TIPOS = { crash: 'Crash', bajista: 'Mercado bajista', correccion: 'Corrección', sector: 'Un sector' };
 export const MECANISMOS = [
   { clave: 'contrafactual.congelarTipo', nombre: 'el banco central no toca los tipos', pregunta: '¿Y si el tipo de interés se hubiera quedado quieto?' },
-  { clave: 'contrafactual.congelarCredito', nombre: 'no se presta dinero para comprar acciones', pregunta: '¿Y si nadie hubiera podido pedir prestado para comprar acciones?' },
+  { clave: 'contrafactual.congelarCredito', nombre: 'el banco no da más préstamos para comprar acciones ni obliga a vender por ellos', pregunta: '¿Y si el banco no diera más préstamos para comprar acciones ni obligara a vender por ellos?' },
   { clave: 'contrafactual.anularStops', nombre: 'nadie usa órdenes de stop', pregunta: '¿Y si nadie vendiera automáticamente al caer un precio (órdenes de stop)?' },
-  { clave: 'contrafactual.pararFomo', nombre: 'los inversores FOMO no actúan', pregunta: '¿Y si los inversores que compran por miedo a perdérselo (FOMO) se quedaran quietos?' },
+  { clave: 'contrafactual.pararFomo', nombre: 'se para la moda', pregunta: '¿Y si se parara la moda: ni inversores FOMO (miedo a quedarse fuera) ni contagio entre los demás?' },
   { clave: 'contrafactual.sinQuiebras', nombre: 'ninguna empresa quiebra', pregunta: '¿Y si ninguna empresa hubiera quebrado?' },
 ];
 
@@ -34,14 +34,14 @@ export function ganadoresPerdedores(empresas, n = 5) {
   return { total: filas.length, mejores: filas.slice(0, n), peores: filas.slice(-n).reverse(), sectores };
 }
 
-/** La cascada de la caída: { nombre, valor } en puntos logarítmicos (suman EXACTAMENTE el total). Las tres primeras vienen de fuera de la bolsa; la última, de dentro. */
+/** La cascada de la caída: { nombre, valor } en puntos logarítmicos (suman EXACTAMENTE el total). La última es un resto: lo que no explican las otras tres. No es una medida de lo que hacen los inversores. */
 export function cascada(d) {
   const prima = d.prima || 0;
   return [
     { clave: 'beneficios', nombre: 'Lo que ganan las empresas', valor: 100 * d.beneficios, ayuda: 'Las noticias sobre sus beneficios cambian lo que valen.' },
     { clave: 'tipos', nombre: 'El tipo de interés', valor: 100 * d.tipos, ayuda: 'Con el dinero más caro, lo mismo vale menos hoy.' },
     { clave: 'prima', nombre: 'Las noticias generales', valor: 100 * prima, ayuda: 'Vienen puestas de fuera y cambian lo que se le pide a la bolsa a cambio del riesgo (la «prima»): si se le pide más, se paga menos por lo mismo.' },
-    { clave: 'animo', nombre: 'La propia bolsa', valor: 100 * (d.animo - prima), ayuda: 'Lo que queda: lo que se paga de más o de menos por cómo compran y venden los inversores.' },
+    { clave: 'animo', nombre: 'Lo que no explican esas tres', valor: 100 * (d.animo - prima), ayuda: 'El resto de la cuenta. Aquí cae lo que hacen los inversores al comprar y vender, pero también las noticias que el precio recoge de más, de menos o a destiempo.' },
   ];
 }
 
@@ -53,9 +53,17 @@ export function ventasEnFilas(lista, tipo, familias = {}) {
   return lista.slice(0, 6).map((x) => ({ nombre: tipo === 'motivo' ? MOTIVOS[x.clave] || x.clave : familias[x.clave]?.nombre ?? familias[x.clave] ?? GRUPOS[x.clave] ?? x.clave, parte: x.parte }));
 }
 
+/** Lo que el análisis dice con más seguridad de la que tiene: el resto de una cuenta no es una causa, y buscar noticias solo en los días del máximo no dice nada de las que llegan durante la caída. */
+const MATICES = [
+  ['el resto salió de la propia bolsa', 'el resto no lo explican ni los beneficios, ni los tipos, ni esas noticias'],
+  ['la caída salió de la propia bolsa', 'la caída no la explican ni los beneficios, ni los tipos, ni las noticias generales'],
+  ['No hubo ninguna noticia fuera de lo normal en los días del máximo.', 'En los días del máximo no destaca ninguna noticia suelta. Las que llegaron después, durante la caída, cuentan en el reparto de más abajo.'],
+];
+
 /** Las frases del análisis citan la estrategia por su etiqueta interna («fomo»): aquí se cambia por su nombre. `estrategias`: info.estrategias. */
 export function conNombres(frase, estrategias = []) {
   const nombre = new Map(estrategias.map((e) => [e.etiqueta, e.nombre]));
+  for (const [a, b] of MATICES) frase = frase.replace(a, b);
   return frase.replace(/quien más vendió, «([^»]+)»/, (todo, g) => (nombre.has(g) ? `la estrategia que más vendió, «${nombre.get(g)}»` : GRUPOS[g] ? `quien más vendió, ${GRUPOS[g].toLowerCase()}` : todo));
 }
 

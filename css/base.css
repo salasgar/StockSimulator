@@ -1,6 +1,6 @@
 /* Base: tema claro y oscuro, tipografía, colores de las familias de estrategias y estilo de las gráficas.
    El tema sigue al sistema; <html data-tema="claro|oscuro"> lo fuerza (gana en los dos sentidos).
-   Colores de las familias y de sube/baja comprobados con el validador de la skill dataviz (27-12-2026):
+   Colores de las familias y de sube/baja comprobados con un validador de contraste y daltonismo:
    las 8 familias pasan en claro y en oscuro (peor par contiguo para daltónicos ΔE 9,1 claro / 8,4 oscuro);
    en claro, valor, crecimiento y tendencia quedan por debajo de 3:1 contra el fondo, así que toda gráfica lleva
    leyenda o rótulos y tabla. Sube/baja: ΔE 9,4 claro / 9,0 oscuro; además, vela hueca = sube, rellena = baja. */
@@ -30,6 +30,8 @@
 
   --sube: #0d8f7a;
   --baja: #e5484d;
+  --sube-texto: #0a6f5f;       /* las cifras, más oscuras que las gráficas: al menos 4,5:1 en texto pequeño */
+  --baja-texto: #c4343a;
 
   /* Gráficas */
   --gr-fondo: var(--superficie);
@@ -58,7 +60,7 @@
     --borde: rgba(255, 255, 255, 0.12); --acento: #3987e5; --acento-tinta: #86b6ef; --foco: #86b6ef;
     --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #199e70; --serie-4: #c98500;
     --serie-5: #d55181; --serie-6: #008300; --serie-7: #9085e9; --serie-8: #e66767;
-    --sube: #1a9e88; --baja: #e35d5d;
+    --sube: #1a9e88; --baja: #e35d5d; --sube-texto: #2bb39c; --baja-texto: #ee7d7d;
     --gr-rejilla: #2c2c2a; --gr-eje: #45453f; --gr-cursor: #c3c2b7; --gr-neutro: #383835;
     --gr-frio: #3987e5; --gr-calido: #e66767;
     --franja-crash: rgba(230, 103, 103, 0.18); --franja-burbuja: rgba(201, 133, 0, 0.20);
@@ -73,7 +75,7 @@
   --borde: rgba(255, 255, 255, 0.12); --acento: #3987e5; --acento-tinta: #86b6ef; --foco: #86b6ef;
   --serie-1: #3987e5; --serie-2: #d95926; --serie-3: #199e70; --serie-4: #c98500;
   --serie-5: #d55181; --serie-6: #008300; --serie-7: #9085e9; --serie-8: #e66767;
-  --sube: #1a9e88; --baja: #e35d5d;
+  --sube: #1a9e88; --baja: #e35d5d; --sube-texto: #2bb39c; --baja-texto: #ee7d7d;
   --gr-rejilla: #2c2c2a; --gr-eje: #45453f; --gr-cursor: #c3c2b7; --gr-neutro: #383835;
   --gr-frio: #3987e5; --gr-calido: #e66767;
   --franja-crash: rgba(230, 103, 103, 0.18); --franja-burbuja: rgba(201, 133, 0, 0.20);
@@ -96,7 +98,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
 table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .cifra { font-variant-numeric: tabular-nums; }
-.sube { color: var(--sube); } .baja { color: var(--baja); }
+.sube { color: var(--sube-texto); } .baja { color: var(--baja-texto); }
 .visualmente-oculto {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap; border: 0; padding: 0; margin: -1px;
