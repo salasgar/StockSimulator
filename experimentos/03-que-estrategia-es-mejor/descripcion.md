@@ -93,7 +93,26 @@ Esto no estaba previsto, así que vale para tener ideas, no como prueba.
 
 - **Los de value eligen bien, pero esperan demasiado.** Las acciones que tienen los del PER rinden 1,7 puntos al año más que el índice, y las del valor intrínseco, 2,9. Pero tienen parado el 28 % y el 49 % del dinero, esperando a que algo esté barato, y eso se come la ventaja. A «esperar la caída» le pasa lo mismo. No quiere decir que ganarían eso metiéndolo todo: con más dinero persiguiendo lo mismo, los precios cambiarían.
 - **Momentum elige mal.** Sus acciones rinden 2,3 puntos menos que el índice, aparte del dinero parado.
-- **No sabemos por qué gana comprar y mantener.** Casi no paga costes y tiene poco dinero parado (5 %), pero además sus acciones rinden 1 punto más que el índice. No es porque se quede con las empresas de siempre: esas, juntas, rinden casi igual que el índice.
+
+# Por qué gana comprar y mantener
+
+También está mirado después de ver los resultados: es una explicación que encaja con los datos, no una prueba.
+
+**No es un error de cuentas.** Hemos vuelto a calcular, con otro programa y a partir de los precios y las acciones de cada día, el índice y lo que gana cada estrategia en las veinte bolsas. Sale lo mismo.
+
+**Tampoco es que sepa elegir.** Hemos probado con carteras de papel, de alguien tan pequeño que no mueve los precios y que no paga costes. Empresas sacadas por sorteo, con más papeletas para las grandes, y sin volver a tocarlas: 0,6 puntos al año más que el índice, y ganan en las veinte bolsas. Si todas las empresas tienen las mismas papeletas, la ventaja se queda en 0,1.
+
+**Es que acaba teniendo más empresas baratas que el índice.** Barata quiere decir que da mucho beneficio para lo que cuesta. En esta bolsa eso se paga muy bien: la cuarta parte más barata rinde 5,3 puntos más que el índice al año siguiente, y la más cara, 6,6 menos. Si cambiamos cada empresa de comprar y mantener por la media de las que están igual de baratas, la ventaja de sus acciones sale casi igual: 0,96 puntos de 0,99.
+
+**El índice, en cambio, va soltando empresas baratas.** Cada empresa pesa en él según su tamaño. La que recompra sus acciones encoge y pesa menos; la que saca acciones nuevas pesa más. Y las que recompran suelen ser baratas y rendir más. Quien no toca nada se las queda, y además vuelve a meter los dividendos en sus propias empresas. Una copia exacta de la bolsa entera, sin tocarla después, también gana al índice por 0,6 puntos.
+
+**Las recompras son solo una parte.** Antes de probarlo escribimos que, sin recompras, la ventaja bajaría de 0,3 puntos. Fallamos: baja de 0,74 a 0,53. Sin ampliaciones de capital baja 0,1 (diez bolsas).
+
+**Meter los dividendos en la empresa que menos pesa no le ayuda.** En las carteras de papel, repartirlos entre todas las suyas da 0,3 puntos más.
+
+**La ventaja sobre indexarse está algo hinchada.** El fondo índice pierde 0,56 puntos al año contra el índice. Unos 0,3 se deben a una regla de este modelo: el dinero que entra en el fondo no se invierte hasta el día siguiente, y tras las entradas grandes la bolsa suele subir. Esto perjudica a todas las que usan ese fondo, y puede cambiar los empates con indexarse, como el del PER. No afecta a la comparación con el índice.
+
+**Lo que no sabemos:** si seguiría ganando con mucha más gente comprando empresas baratas, que es lo que quitaría la ventaja.
 
 # Lo que no se puede concluir
 
