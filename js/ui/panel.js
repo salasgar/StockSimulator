@@ -8,15 +8,18 @@ import { h, boton, seleccion, segmentado, dialogo } from './controles.js';
 const NOTAS = { 'evolucion.rescate': 'En la aplicación viene encendido; los experimentos del laboratorio van sin él.' };
 
 export const GRUPOS = {
-  mundo: 'El mundo', economia: 'La economía', empresas: 'Las empresas', valor: 'Valor de referencia', central: 'Banco central',
+  mundo: 'El mundo', apalancamiento: 'Apalancamiento', economia: 'La economía', empresas: 'Las empresas', valor: 'Valor de referencia', central: 'Banco central',
   banco: 'Banco y crédito', mercado: 'El mercado', creador: 'Creador de mercado', ejecucion: 'Órdenes', atencion: 'Atención',
   exposicion: 'Cuánto se invierte en bolsa', fondos: 'Fondos', moda: 'La moda', evolucion: 'Selección natural', mutacion: 'Mutaciones',
   contrafactual: '¿Y si…?',
 };
-const grupoDe = (q) => q.clave.split('.')[0];
+/** Lo que se cuenta al abrir un grupo, antes y después de sus reglas. */
+const PRESENTACION = { apalancamiento: 'Invertir con dinero prestado multiplica lo que ganas y lo que pierdes: con 100 € tuyos y 100 € prestados, una caída del 30 % te quita el 60 %.' };
+const DESPUES = { apalancamiento: 'Con esos 200 €, una caída del 50 % se lleva todo lo tuyo y, si la bolsa cae más, debes dinero. Si lo tuyo baja demasiado frente a lo que tienes comprado, el banco vende por ti (llamada de margen). Si ni así llega, el agujero lo paga el banco. Los inversores no empiezan a endeudarse por su cuenta hasta que acaban los años de rodaje.' };
+export const grupoDe = (q) => q.grupo || q.clave.split('.')[0];
 const editable = (q) => q.unidad !== 'trayectoria' && (q.tipo !== 'composicion');
 const factor = (q) => (q.unidad === 'puntos' ? 100 : 1);
-const sufijo = (q) => ({ puntos: '%', '€': '€', 'años': 'años', sesiones: 'sesiones' }[q.unidad] || '');
+const sufijo = (q) => ({ puntos: '%', '€': '€', 'años': 'años', sesiones: 'sesiones', veces: 'veces' }[q.unidad] || '');
 const sinTildes = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Un valor como se escribe en la casilla: coma decimal, sin separador de miles. */
@@ -68,7 +71,10 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
     const v = q.clave in pendientes ? pendientes[q.clave] : vivos[q.clave];
     const id = 'p-' + q.clave.replace('.', '-');
     let control, marca = () => {};
-    if (typeof q.defecto === 'boolean') {
+    if (q.opciones && q.aLaVista) {
+      control = segmentado(q.nombre, q.opciones, v, (x) => { poner(q, x); refrescar(); });
+      control.id = id; control.classList.add('panel-opciones');
+    } else if (typeof q.defecto === 'boolean' && !q.opciones) {
       control = h('input', { type: 'checkbox', id, checked: !!v, onchange: (e) => { poner(q, e.target.checked); marca(e.target.checked); } });
     } else if (q.opciones) {
       const ops = q.opciones.map((o) => (typeof o === 'object' ? o : { valor: o, nombre: o }));
@@ -86,13 +92,12 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
     } else {
       control = h('input', { class: 'campo', id, value: v ?? '', onchange: (e) => poner(q, e.target.value) });
     }
-    const defecto = typeof q.defecto === 'boolean' ? (q.defecto ? 'sí' : 'no')
-      : q.opciones ? (q.opciones.find((o) => (o?.valor ?? o) === q.defecto)?.nombre ?? q.defecto) : `${aTexto(q, q.defecto)} ${sufijo(q)}`.trim();
+    const defecto = q.opciones ? (q.opciones.find((o) => (o?.valor ?? o) === q.defecto)?.nombre ?? q.defecto) : typeof q.defecto === 'boolean' ? (q.defecto ? 'sí' : 'no') : `${aTexto(q, q.defecto)} ${sufijo(q)}`.trim();
     const volver = boton(`Por defecto: ${defecto}`, () => { poner(q, q.defecto); refrescar(); }, { class: 'enlace panel-defecto' });
     marca = (x) => { volver.disabled = x === q.defecto; };
     marca(v);
     return h('div', { class: 'panel-campo', 'data-clave': q.clave },
-      h('div', { class: 'panel-rotulo' }, h('label', { for: id }, q.nombre), q.cambio === 'reiniciar' ? h('span', { class: 'etiqueta' }, 'al reiniciar') : ''),
+      h('div', { class: 'panel-rotulo' }, h(q.aLaVista ? 'span' : 'label', q.aLaVista ? {} : { for: id }, q.nombre), q.cambio === 'reiniciar' ? h('span', { class: 'etiqueta' }, 'al reiniciar') : ''),
       h('p', { class: 'panel-ayuda' }, [q.ayuda || '', NOTAS[q.clave]].filter(Boolean).join('. ')), control, volver);
   }
 
@@ -121,7 +126,7 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
     const claves = Object.keys(GRUPOS).concat(sirven.map(grupoDe)).filter((g, i, a) => a.indexOf(g) === i);
     const grupos = claves.map((g) => {
       const suyos = sirven.filter((q) => grupoDe(q) === g);
-      return suyos.length ? h('details', { class: 'panel-grupo', id: 'grupo-' + g, open: !!busca || abiertos.has('grupo-' + g) }, h('summary', {}, GRUPOS[g] || g), suyos.map(campo)) : null;
+      return suyos.length ? h('details', { class: 'panel-grupo', id: 'grupo-' + g, open: !!busca || abiertos.has('grupo-' + g) }, h('summary', {}, GRUPOS[g] || g), PRESENTACION[g] ? h('p', { class: 'panel-ayuda' }, PRESENTACION[g]) : null, suyos.map(campo), DESPUES[g] ? h('p', { class: 'panel-ayuda' }, DESPUES[g]) : null) : null;
     });
     const compoEl = busca ? null : composicionPorFamilias();
     if (compoEl) compoEl.open = abiertos.has('panel-composicion');

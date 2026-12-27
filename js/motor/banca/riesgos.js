@@ -9,7 +9,7 @@ const conCredito = (p) => p['banco.margen'] !== false;
 
 export const PARAMETROS = [
   // true y false son los valores de cuando era un interruptor: los enlaces y los experimentos de antes siguen diciendo lo mismo
-  { clave: 'banco.margen', nombre: 'Quién puede endeudarse para invertir', ayuda: 'El banco presta dinero para comprar en bolsa. Con «Todos», cada inversor tiene un rasgo que dice cuánto quiere endeudarse para seguir su propia estrategia: la mitad empieza sin querer nada prestado, y el rasgo se hereda con pequeños cambios',
+  { clave: 'banco.margen', nombre: 'Quién puede endeudarse para invertir', ayuda: 'Con «Todos», cada uno sigue su estrategia y además lleva un rasgo que dice cuánto quiere endeudarse. La mitad empieza sin querer nada; se hereda con pequeños cambios',
     defecto: true, opciones: [{ valor: false, nombre: 'Nadie' }, { valor: true, nombre: 'Solo la estrategia Apalancado' }, { valor: 'todos', nombre: 'Todos' }], cambio: 'nada', grupo: 'apalancamiento', aLaVista: true },
   { clave: 'banco.apalancamiento', nombre: 'Apalancamiento máximo', ayuda: 'Cartera, en veces el patrimonio, que deja tener el banco al comprar a crédito: con 2, por cada euro tuyo te presta otro', defecto: 2, min: 1, max: 10, unidad: 'veces', cambio: 'nada', grupo: 'apalancamiento', visible: conCredito },
   { clave: 'banco.interesMargen', nombre: 'Interés del crédito para comprar', ayuda: 'Lo que se suma al tipo oficial', defecto: 0.025, min: 0, max: 0.2, unidad: 'puntos', cambio: 'nada', avanzado: true, grupo: 'apalancamiento', visible: conCredito },

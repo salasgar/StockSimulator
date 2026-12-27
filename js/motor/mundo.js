@@ -8,7 +8,7 @@ import { crearHistoria } from './historia.js';
 
 export { ventana, anotarResultados, iniciarHistoria, ajustarPorSplit } from './historia.js';
 export { estrategiaDe, genesDe, sembrarGenes, valorGen, unidadGen } from './plantel.js';
-export { apalancamientoDe, riesgoTotal, sembrarDeuda, todosSeEndeudan } from './apalancamiento.js';
+export { apalancamientoDe, describirRasgo, riesgoTotal, sembrarDeuda, todosSeEndeudan } from './apalancamiento.js';
 
 export const PARAMETROS = [
   { clave: 'mundo.inversores', nombre: 'Inversores', ayuda: 'Población de partida y de referencia (N*). Cada inversor representa a un grupo', defecto: 1000, min: 10, max: 4000, entero: true, cambio: 'reiniciar' },

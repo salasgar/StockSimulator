@@ -32,6 +32,11 @@ export function apalancamientoDe(m, i) {
   return Math.max(1, exp(g * ln(m.p['banco.apalancamiento'])));
 }
 
+/** El rasgo como lo ve la gente: en veces, no en la escala interna del gen. Con el azar solo, la mitad está en 1. */
+export function describirRasgo(m) {
+  return { clave: RASGO_DEUDA.clave, nombre: 'Apalancamiento que quiere', ayuda: 'Con cuántas veces su dinero quiere invertir (1 = sin pedir prestado; la mitad empieza ahí)', min: 1, max: m.p['banco.apalancamiento'], escala: 'lineal', entero: false };
+}
+
 /**
  * Riesgo total del inversor i a los precios de m.precio, en céntimos: { expuesto, neto, deuda, veces }. Es LA cuenta con la que el banco mira las
  * garantías. Hoy lo expuesto es la cartera. Los derivados tienen que sumarse AQUÍ: a `expuesto`, lo que mueven (en valor absoluto), y a `neto`, lo que

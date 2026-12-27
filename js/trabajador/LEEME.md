@@ -59,7 +59,7 @@ Respuesta: `{ x: Float64Array, y: { clave: Float32Array }, paso, unidades, nombr
 | `estrategias` | `inversores:e, patrimonio:e, cuota:e, indice:e` (valor de 1000 € en su «fondo»), `indiceBruto:e` (antes de costes), `flujo, costes, nacimientos, muertes, mutaEntra, mutaSale, efectivo, deuda` | a diario |
 | `familias` | `patrimonio:valor, cuota:*, inversores:*, ventas:tendencia, ventas:tendencia:STOP` | lo mismo, sumado por familias |
 | `flujos` | `compras:momentum:SENAL, ventas:fondos:FONDO` | importes por grupo y motivo. Grupos: las estrategias, `fondos, empresas, central, real`. No sumes `fondos` a los inversores: es su mismo dinero |
-| `genes` | `p10:momentum:periodo, p50:…, p90:…, media:…, media:mono:testigo1` | a fin de mes |
+| `genes` | `p10:momentum:periodo, p50:…, p90:…, media:…, media:mono:testigo1` y, si la simulación empezó con el crédito abierto a todos, `media:mono:apalancamiento` (en veces) | a fin de mes |
 | `banca` | `tipo, tipoLargo, tipoNeutral, inflacion, brecha, credito, creditoMargen, prestamos, depositos, enDescubierto, embargados, forzosas, perdidas, ayudas, cajaBanco` (su capital), `compraCentral, carteraCentral`… | a diario |
 | `inversor` | `[5, 17]` | patrimonio a fin de mes, y a diario desde que se le sigue. Cada uno con su propia x: `xDe[5]` |
 
@@ -84,9 +84,9 @@ paso, unidad, nombre }`. Si no caben en `puntos`, sale el periodo siguiente: mir
 
 - `empresa` (id, `'indice'` o `'equi'`): lo de la tabla más `cuentas, valor, accionistas` (los 10 mayores), `resultados, sucesos`. De una quebrada quedan nombre, fechas, resultados y sucesos.
 - `inversor` (id): `patrimonio, efectivo, deuda, gastoMensual, mesesDeColchon, diasEnDescubierto, embargado, puestoPorRiqueza: { puesto, de }, cartera: [{ nombre, peso, coste, ganancia, porque }], genes: [{ nombre, ayuda, valor, media, min,
-  max, escala, comun }], operaciones` (32 últimas; todas, si se le sigue), `padre, hijas, hermanas`. Si ya no vive: `vive: false`, `muere, causa`.
+  max, escala, comun }], apalancamiento: { hoy, garantia, maximo, quiere }` (en veces; `quiere: null` si no se endeuda por su cuenta), `enLlamada, llamadasMargen, ultimaLlamada, operaciones` (32 últimas; todas, si se le sigue), `padre, hijas, hermanas`. Si ya no vive: `vive: false`, `muere, causa`.
 - `estrategia` (etiqueta): textos, genes, cartera conjunta y sus 5 más ricos.
-- `banco`: `balance: { prestamos, creditoMargen, descubiertos, depositos, capital }, solvencia, beneficioPorMes, embargados`, su cotización. `central`: tipos, inflación, `modo, mandos, movimientos`, cartera.
+- `banco`: `balance: { prestamos, creditoMargen, descubiertos, depositos, capital }, solvencia, beneficioPorMes, embargados`, su cotización y `credito: { quien, activoParaTodos, maximo, interes, endeudados, quieren, mediaVeces, sobreBolsa, topeSobreBolsa, llamadasUltimoAnio, arruinadosConDeuda, perdidoConArruinados }`. `central`: tipos, inflación, `modo, mandos, movimientos`, cartera.
 
 ## Contrafactual: ¿habría pasado sin…?
 

@@ -33,7 +33,7 @@ export const seccion = (titulo, ...hijos) => h('section', { class: 'tarjeta' }, 
 /** Genes que son una parte (0,2 = 20 %): se leen mejor en tanto por ciento. */
 const EN_PARTES = new Set(['banda', 'prisa', 'caida', 'objetivo', 'miedo', 'stop', 'margen', 'umbral', 'defensa', 'payMax', 'gsal', 'cabeza', 'filtro', 'rotacion', 'suelo', 'hundido', 'accion', 'tolerancia', 'busca']);
 export const formatoGen = (clave) => (EN_PARTES.has(clave) ? 'porcentaje' : 'numero');
-export const valorGen = (clave, v) => (EN_PARTES.has(clave) ? porcentaje(v) : numero(v));
+export const valorGen = (clave, v) => (EN_PARTES.has(clave) ? porcentaje(v) : clave === 'apalancamiento' ? `${numero(v, 2)} veces` : numero(v));
 
 /** Una cifra con su unidad y, debajo, qué significa. */
 export const cifra = (nombre, valor, ayuda) => h('div', {}, h('dt', {}, nombre), h('dd', {}, valor), ayuda ? h('dd', { class: 'vi-ayuda' }, ayuda) : null);

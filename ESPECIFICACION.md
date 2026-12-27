@@ -125,8 +125,12 @@ media del oficial y el neutral (3 %) más 1,2 puntos.
 **El banco comercial** es una de las empresas que cotizan (4 % de la bolsa al empezar). Paga por los depósitos el 80 % del tipo oficial menos 0,2 puntos, presta a la economía y a las
 empresas, cobra las comisiones y sufre la morosidad, las quiebras y las ruinas. Si se queda sin capital, amplía, y si nadie compra lo rescata el Estado.
 
-- **Crédito para comprar**, solo para la estrategia apalancada: hasta 2 veces el patrimonio, al tipo oficial más 2,5 puntos. Si el patrimonio baja del 30 % de la cartera, el banco vende hasta
-  que vuelve al 45 %. En total no presta más del 3 % de la bolsa ni más de una vez su propio capital.
+- **Crédito para comprar** (`banco.margen`). La regla tiene tres posiciones: nadie, **solo la estrategia apalancada (de fábrica)** o todos. Se presta hasta 2 veces el patrimonio (`banco.apalancamiento`, hasta 10), al
+  tipo oficial más 2,5 puntos. Si el patrimonio baja del 30 % de la cartera, el banco vende hasta que vuelve al 45 %. En total no presta más del 3 % de la bolsa ni más de una vez su propio capital. Quien acaba debiendo
+  más de lo que tiene se arruina, y el agujero lo paga el banco.
+- **Con «todos»**, cada inversor lleva un rasgo heredable que dice con cuántas veces su patrimonio quiere jugar, entre 1 (nada prestado; la mitad empieza ahí) y el máximo del banco. Su estrategia decide como si ese dinero fuera
+  suyo: primero gasta lo que tiene y luego pide. La estrategia apalancada sigue con su propia regla. Con un máximo mayor de 2, las dos garantías se rebajan en proporción (con 5, 12 % y 18 %). Empieza a contar al
+  acabar el rodaje. Todo lo medido en este documento es con la posición de fábrica.
 - **Descubierto:** quien se queda en números rojos paga el tipo oficial más 20 puntos. A las 63 sesiones, embargo: el banco vende hasta cubrir 1,1 veces la deuda, con un 3 % de costas.
 - **No hay bonos ni ventas en corto.** Lo que no está en bolsa es efectivo remunerado. Sin cortos, quien cree que algo está caro solo puede no comprarlo, y eso favorece las burbujas (Miller, 1977).
 
@@ -442,7 +446,7 @@ Generado a partir del código. «De fábrica» es el valor congelado en esta ver
 | `atencion.fuerza` | 2 | Fuerza de la atención. Cuánto hacen reaccionar las noticias y los saltos de precio a quien no le tocaba decidir (0 = nadie reacciona) |
 | `atencion.memoria` | 42 | Memoria de las noticias. Sesiones que tarda en olvidarse la mitad de una noticia. Mientras se recuerda, quien se fija en la empresa compra si el precio se ha quedado corto y vende si se ha pasado (0 = solo cuenta la de hoy) |
 | `atencion.propias` | 0,5 | Mirar lo propio. Parte de las veces que uno se fija en una empresa de las que tiene y no en una cualquiera |
-| `banco.apalancamiento` | 2 | Apalancamiento máximo. Cartera, en veces el patrimonio, que se puede tener al comprar a crédito |
+| `banco.apalancamiento` | 2 | Apalancamiento máximo. Cartera, en veces el patrimonio, que deja tener el banco al comprar a crédito: con 2, por cada euro tuyo te presta otro |
 | `banco.capitalMinimo` | 0,04 | Capital mínimo. Por debajo de esta parte del activo, el banco tiene que ampliar capital |
 | `banco.costasEmbargo` | 0,03 | Costas del embargo. Parte de la deuda que se añade al embargar |
 | `banco.costeOperar` | 0,0003 | Coste de cada operación. Lo que le cuesta al banco tramitar la compraventa, en partes del importe negociado |
@@ -452,18 +456,18 @@ Generado a partir del código. «De fábrica» es el valor congelado en esta ver
 | `banco.impuesto` | 0,25 | Impuesto del banco. Parte del beneficio; las pérdidas se compensan con las ganancias siguientes |
 | `banco.interesDescubierto` | 0,2 | Interés del descubierto. Lo que se suma al tipo oficial cuando un inversor está en números rojos |
 | `banco.interesMargen` | 0,025 | Interés del crédito para comprar. Lo que se suma al tipo oficial |
-| `banco.mantenimiento` | 0,3 | Garantía mínima. Si el patrimonio baja de esta parte de la cartera, el banco vende (llamada de margen). 0 = nunca |
-| `banco.margen` | encendido | Crédito para comprar. El banco presta para comprar acciones a las estrategias que lo usan |
+| `banco.mantenimiento` | 0,3 | Garantía mínima. Si el patrimonio baja de esta parte de la cartera, el banco vende (llamada de margen). 0 = nunca. Vale para un máximo de 2 veces; con uno mayor se rebaja en proporción (con 10, a la quinta parte) |
+| `banco.margen` | solo la estrategia Apalancado | Quién puede endeudarse para invertir. Con «Todos», cada uno sigue su estrategia y además lleva un rasgo que dice cuánto quiere endeudarse. La mitad empieza sin querer nada; se hereda con pequeños cambios |
 | `banco.margenPrestamo` | 0,018 | Margen de los préstamos. Lo que cobra a la economía real sobre el tipo oficial |
 | `banco.mora` | 0,004 | Morosidad normal. Parte de los préstamos que se pierde al año en tiempos normales |
 | `banco.moraCiclo` | 0,6 | Morosidad en recesión. Lo que se añade por cada punto que la economía está por debajo de su nivel normal |
 | `banco.palanca` | 8 | Préstamos del banco. Préstamos en veces su capital al empezar; después crecen con el PIB |
 | `banco.plazoEmbargo` | 63 | Plazo del embargo. Sesiones seguidas en descubierto que aguanta el banco antes de embargar |
-| `banco.restitucion` | 0,45 | Garantía tras la llamada. El banco vende hasta que el patrimonio vuelve a ser esta parte de la cartera |
+| `banco.restitucion` | 0,45 | Garantía tras la llamada. El banco vende hasta que el patrimonio vuelve a ser esta parte de la cartera. Se rebaja igual que la garantía mínima |
 | `banco.sueldo` | 0,05 | Sueldo. Ingreso anual de cada inversor, en partes del nivel de vida L |
 | `banco.sueldoCiclico` | 0 | Sueldo cíclico. Cuánto cambia el sueldo con la economía: 1 = un 1 % por cada 1 % de brecha de producción |
-| `banco.topeCreditoBolsa` | 0,03 | Tope del crédito (bolsa). Crédito total para comprar, en partes de la capitalización |
-| `banco.topeCreditoCapital` | 1 | Tope del crédito (banco). Crédito total para comprar, en veces el capital del banco: si pierde dinero, lo recorta |
+| `banco.topeCreditoBolsa` | 0,03 | Tope del crédito (bolsa). Todo lo que presta el banco para comprar, en partes de lo que vale la bolsa. Si todos pueden endeudarse, este tope y el siguiente son los que mandan: para ver una bolsa muy endeudada hay que subir los dos |
+| `banco.topeCreditoCapital` | 1 | Tope del crédito (banco). Todo lo que presta el banco para comprar, en veces su capital: si pierde dinero, recorta el crédito y obliga a vender |
 | `central.faseSesgo` | 0 | Duración de las fases de sesgo. Años con sesgo que siguen a otros tantos sin él. 0 = siempre con sesgo |
 | `central.modo` | taylor | Banco central. Regla de Taylor (reacciona a la inflación y a la economía), tipo fijo o una trayectoria impuesta |
 | `central.neutralReal` | 0,01 | Tipo real neutral. Tipo, descontada la inflación, que ni frena ni acelera la economía |

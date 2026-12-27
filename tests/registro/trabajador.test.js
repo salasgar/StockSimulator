@@ -183,3 +183,24 @@ test('crash, comparación de brazos, reducción con huecos y transferibles', () 
   assert.ok(r.x.length <= 22 && Number.isNaN(r.y.a[0]) && r.y.a.at(-1) === 99);
   const t = new Float32Array(4); assert.equal(transferibles({ a: t, b: [t, { c: new Uint8Array(new ArrayBuffer(8), 0, 4) }] }).size, 1);
 });
+
+test('con el crédito abierto a todos: el rasgo se ve en las fichas y en la serie de genes; de fábrica, el registro tiene la forma de siempre', async () => {
+  const { pedir, s } = abrir(), f = async (clase, clave) => (await pedir('ficha', { clase, clave })).ficha;
+  await crear(pedir, { parametros: { ...P, 'banco.margen': 'todos', 'evolucion.rodaje': 0, 'banco.topeCreditoBolsa': 0.5, 'banco.topeCreditoCapital': 10 } });
+  await pedir('paso', { dias: 300 });
+  const c = (await f('banco')).credito;
+  assert.ok(c.quieren > 10 && c.quieren < 50 && c.endeudados > 0 && c.mediaVeces > 1 && c.sobreBolsa > 0 && c.sobreBolsa <= 1.2 * c.topeSobreBolsa, JSON.stringify(c));
+  const g = (await pedir('consultar', { consulta: { lista: 'genes', genes: ['apalancamiento'], estrategia: 'mono' } })).datos, v = g.valores.apalancamiento;
+  assert.ok(v.length === 20 && v.every((x) => x >= 1 && x <= 2) && v.some((x) => x > 1) && v.some((x) => x === 1)); assert.equal(g.definiciones.apalancamiento.max, 2);
+  const y = (await pedir('consultar', { consulta: { serie: 'genes', claves: ['media:mono:apalancamiento'] } })).datos.y['media:mono:apalancamiento'];
+  assert.ok(Math.abs(y.at(-1) - v.reduce((a, x) => a + x, 0) / 20) < 1e-5);
+  assert.ok((await f('estrategia', 'mono')).genes.some((x) => x.clave === 'apalancamiento'));
+  const i = await f('inversor', g.id[v.findIndex((x) => x > 1)]);
+  assert.ok(i.apalancamiento.quiere > 1 && i.apalancamiento.hoy > 0 && i.apalancamiento.maximo === 2); assert.equal(i.llamadasMargen, 0); assert.equal(i.genes.at(-1).clave, 'apalancamiento');
+  assert.equal((await pedir('comprobar')).ok, true);
+  assert.equal(s.sim.reg.descripcion('genes').length % 4, 0);
+  const otra = abrir(); await crear(otra.pedir); await otra.pedir('paso', { dias: 30 });
+  assert.ok(!otra.s.sim.reg.descripcion('genes').some((x) => x.clave.includes('apalancamiento')));
+  const n = (await otra.pedir('ficha', { clase: 'inversor', clave: 3 })).ficha;
+  assert.equal(n.apalancamiento.quiere, null); assert.ok(n.genes.every((x) => x.clave !== 'apalancamiento'));
+});

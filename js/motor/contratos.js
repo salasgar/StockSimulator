@@ -134,6 +134,6 @@ export const GEN = enumerar(GENES_COMUNES.map((g) => g.clave));
 export const COMUNES_N = GENES_COMUNES.length;
 /** El último hueco es el rasgo del apalancamiento (apalancamiento.js). No es un gen común más: metido entre ellos correría los de cada estrategia. 0 = sin sembrar. */
 export const GEN_DEUDA = GEN_N - 1;
-export const RASGO_DEUDA = Object.freeze({ clave: 'apalancamiento', nombre: 'Apalancamiento', ayuda: 'Con cuántas veces su dinero quiere invertir (1 = sin pedir prestado)', min: -1, max: 1, escala: 'lineal', entero: false });
+export const RASGO_DEUDA = Object.freeze({ clave: 'apalancamiento', min: -1, max: 1, escala: 'lineal', entero: false });
 /** Genes propios que caben en una estrategia. */
 export const PROPIOS_MAX = GEN_N - COMUNES_N - 1;

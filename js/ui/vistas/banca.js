@@ -46,7 +46,10 @@ const rangoYGrafica = (cliente, graficas) => {
   return { mandos: selectorRango(n, (v) => { n = v; cliente.fijar({ r: v }); aplicar(); }), aplicar };
 };
 
+const QUIEN = (c) => (c.quien === false ? 'Nadie' : c.quien !== 'todos' ? 'Solo la estrategia Apalancado' : c.activoParaTodos ? 'Todos' : 'Todos, al acabar el rodaje');
+
 function banco(cont, cliente, ctx, subs) {
+  const prestado = h('div'), col3 = h('div', { class: 'vm-graficas' });
   const cabeza = h('div'), balance = h('div'), clientes = h('div'), movidas = h('div'), cuentas = h('div');
   const col = h('div', { class: 'vm-graficas' }), col2 = h('div', { class: 'vm-graficas' });
   const credito = ctx.g(crearGrafica(col, {
@@ -63,15 +66,24 @@ function banco(cont, cliente, ctx, subs) {
     series: [{ id: 'enDescubierto', panel: 'n', nombre: 'En descubierto' }, { id: 'embargados', panel: 'n', nombre: 'Embargados' },
       { id: 'forzosas', panel: 'f', tipo: 'barras', nombre: 'Ventas forzosas', color: '--serie-8', leyenda: false }],
   }));
+  const deuda = ctx.g(crearGrafica(col3, {
+    titulo: 'El crédito frente a la bolsa', alto: 220, grupo: 'banca',
+    descripcion: 'De cada 100 € que vale la bolsa, cuántos se han comprado con dinero prestado por el banco. Si sube mucho y después la bolsa cae, muchos tienen que vender a la vez. Las franjas rojas son los crashes.',
+    paneles: [{ id: 'c', formato: 'porcentaje', cero: true }], series: [{ id: 'parte', panel: 'c', nombre: 'Crédito / valor de la bolsa', color: '--serie-2', leyenda: false }],
+  }));
   const cot = h('div', { class: 'vm-graficas' });
   const { mandos, aplicar } = rangoYGrafica(cliente, [credito]);
   cont.append(cabeza, tarjeta('El balance del banco', 'Primero, lo que el banco tiene a su favor (le deben); después, con qué dinero lo presta. Las barras comparan tamaños entre sí.', balance),
-    tarjeta('El banco y sus clientes', null, clientes), mandos, h('div', { class: 'rejilla-2' }, col, col2), cot,
+    tarjeta('El banco y sus clientes', null, clientes),
+    tarjeta('Invertir con dinero prestado', 'Quien pide prestado gana más cuando la bolsa sube y pierde más cuando baja. Con 100 € tuyos y 100 € prestados, una caída del 30 % te quita el 60 %.', prestado), mandos, h('div', { class: 'rejilla-2' }, col, col2), col3, cot,
     h('div', { class: 'rejilla-2' }, tarjeta('Cuentas publicadas por el banco', 'Como toda empresa cotizada, publica cada tres meses.', cuentas),
       tarjeta('Embargos, ventas forzosas, ruinas y rescates', 'Los últimos problemas de los clientes. «Margen»: quien compró con dinero prestado y ha perdido demasiado tiene que vender.', movidas)));
 
   let precio = null, primera = true;
-  subs.push(cliente.suscribir([{ serie: 'banca', claves: ['prestamos', 'creditoMargen', 'depositos', 'cajaBanco', 'enDescubierto', 'embargados', 'forzosas'], puntos: PUNTOS }, { lista: 'sucesos', tipos: ['crash'], limite: 300 }], ([b, s]) => {
+  subs.push(cliente.suscribir([{ serie: 'banca', claves: ['prestamos', 'creditoMargen', 'depositos', 'cajaBanco', 'enDescubierto', 'embargados', 'forzosas'], puntos: PUNTOS }, { lista: 'sucesos', tipos: ['crash'], limite: 300 },
+    { serie: 'indices', claves: ['capitalizacion'], puntos: PUNTOS }], ([b, s, ind]) => {
+    deuda.poner({ x: b.x, series: { parte: Array.from(b.y.creditoMargen, (v, k) => v / ind.y.capitalizacion[k]) } });
+    deuda.opciones({ franjas: franjasDe(s.filas) });
     credito.poner({ x: b.x, series: b.y });
     apuros.poner({ x: b.x, series: b.y });
     credito.opciones({ franjas: franjasDe(s.filas) });
@@ -107,6 +119,17 @@ function banco(cont, cliente, ctx, subs) {
       cifra('Perdido por impagos', F.eur(f.perdidas), 'Deudas que ya no se cobrarán'),
       cifra('Ayudas públicas', F.eur(f.ayudasPublicas), 'Dinero que ha puesto el Estado para salvarlo'),
       cifra('Beneficio desde la última publicación', F.eur(f.beneficioDesdeUltimaPublicacion), 'Lo que ha ganado o perdido estos meses')));
+
+    const c = f.credito;
+    prestado.replaceChildren(cifras(
+      cifra('Quién puede', QUIEN(c), 'Se cambia en Reglas, en «Apalancamiento»'),
+      c.quien !== false && cifra('Máximo', `${numero(c.maximo, Number.isInteger(c.maximo) ? 0 : 1)} veces`, 'Cartera que deja tener el banco por cada euro propio'),
+      c.quien !== false && cifra('Interés', `${porcentaje(c.interes)} al año`, 'Lo que paga quien pide para comprar'),
+      cifra('Endeudados para invertir', F.inversores(c.endeudados), c.endeudados ? `De media tienen en bolsa ${numero(c.mediaVeces, 2)} veces lo suyo` : 'Ahora nadie debe dinero por comprar'),
+      c.activoParaTodos && cifra('Querrían endeudarse', F.inversores(c.quieren), 'Muchos no llegan a pedir: antes gastan lo suyo, o el banco no presta más'),
+      cifra('Crédito frente a la bolsa', porcentaje(c.sobreBolsa), c.quien !== false ? `El banco no pasa hoy del ${porcentaje(c.topeSobreBolsa)}` : 'De lo que vale la bolsa'),
+      cifra('Llamadas de margen', numero(c.llamadasUltimoAnio, 0), 'En el último año: el banco les obligó a vender'),
+      cifra('Perdido con arruinados', F.eur(c.perdidoConArruinados), `${F.inversores(c.arruinadosConDeuda)} debían más de lo que tenían; el resto lo pagó el banco`)));
 
     cuentas.replaceChildren(tabla(['Publicado', 'Ingresos', 'Beneficio', 'Dividendo'], (f.resultados ?? []).map((r) => [
       fechaCorta(r.dia), F.eur(r.ventas), h('span', { class: r.beneficio < 0 ? 'baja' : '' }, F.eur(r.beneficio)), F.eur(r.dividendo)]), 'Todavía no ha publicado resultados.'));

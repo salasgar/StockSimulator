@@ -1,6 +1,6 @@
 // Tablas (no series): empresas, estrategias, inversores, sucesos, genes de hoy, genealogía. Se piden con { lista: 'empresas', … }.
 import { IND, IND_N, SECTORES, GEN_N, CTA, K, HIST_DIAS } from '../motor/contratos.js';
-import { ventana, genesDe, estrategiaDe } from '../motor/mundo.js';
+import { ventana, genesDe, estrategiaDe, apalancamientoDe, describirRasgo } from '../motor/mundo.js';
 import { CAUSAS } from '../motor/registro/inversores.js';
 import { entradaAnalisis } from '../motor/registro/entrada.js';
 import { familiaDe } from './consultas.js';
@@ -117,6 +117,10 @@ function genes({ m, reg }, q) {
   for (let i = 0; i < m.N; i++) if (m.vivo[i] && (e0 < 0 || m.estr[i] === e0)) cas.push(i);
   const valores = {}, definiciones = {};
   for (const clave of q.genes) {
+    if (clave === describirRasgo(m).clave) {
+      definiciones[clave] = describirRasgo(m); valores[clave] = Float32Array.from(cas, (i) => apalancamientoDe(m, i));
+      continue;
+    }
     const donde = reg.plantel.map((_, e) => genesDe(m, e).findIndex((g) => g.clave === clave)), quien = donde.findIndex((k) => k >= 0);
     if (quien < 0) throw new Error(`no existe el gen «${clave}»`);
     const { nombre, ayuda, min, max, escala, entero } = genesDe(m, e0 < 0 ? quien : e0)[donde[e0 < 0 ? quien : e0]] ?? genesDe(m, quien)[donde[quien]];

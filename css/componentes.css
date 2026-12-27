@@ -65,6 +65,7 @@ body:has(#bienvenida) #banda-rodaje { display: none; }
 .panel-campo { padding: 6px 0 10px; }
 .panel-rotulo { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .panel-ayuda { font-size: 12px; color: var(--tinta-2); margin: 2px 0 6px; }
+.panel-opciones { display: flex; flex-wrap: wrap; }
 .panel-numero { display: flex; align-items: center; gap: 8px; }
 .panel-numero input[type="range"] { flex: 1; min-width: 0; }
 .panel-unidad { min-width: 1.4em; font-size: 12px; color: var(--tinta-2); }

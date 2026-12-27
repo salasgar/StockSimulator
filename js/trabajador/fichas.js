@@ -1,7 +1,7 @@
 // Fichas: todo lo que se sabe hoy de una empresa, un inversor, una estrategia, el banco o el banco central. Dinero en euros, tipos en tanto por uno.
-import { SECTORES, FUND, FUND_N, IND, IND_N, K, CTA, GEN_N, GENES_COMUNES, MOTIVO } from '../motor/contratos.js';
+import { SECTORES, FUND, FUND_N, IND, IND_N, K, CTA, GEN_N, GENES_COMUNES, COMUNES_N, MOTIVO } from '../motor/contratos.js';
 import { explicar } from '../motor/motor.js';
-import { genesDe, estrategiaDe } from '../motor/mundo.js';
+import { genesDe, estrategiaDe, riesgoTotal, apalancamientoDe, describirRasgo, todosSeEndeudan } from '../motor/mundo.js';
 import { cuentaEmpresa } from '../motor/libro.js';
 import { ultimasOperaciones } from '../motor/registro/inversores.js';
 import { datosDeActivo, accionistas, vida, listar } from './listas.js';
@@ -49,6 +49,8 @@ function inversor(sim, clave) {
   const operaciones = ultimasOperaciones(v, id).map((o) => ({ ...o, motivo: MOTIVOS[o.motivo], ...nombreActivo(m, reg, o.activo) }));
   const r = { ...vida(reg, id, vive ? m.patr[i] / 100 : 0), estrategiaNombre: est.nombre, representa: est.representa, vive, seguido: v.seguidos.some((s) => s.id === id), operaciones,
     hijas: parientes((k) => c.padre[k] === id), hermanas: c.padre[id] < 0 ? [] : parientes((k) => c.padre[k] === c.padre[id]) };
+  const llamadas = sucesosDe(reg, 'margen', (s) => s.inversor === id);
+  r.llamadasMargen = llamadas.length; r.ultimaLlamada = llamadas.length ? llamadas.at(-1).dia : null;
   if (!vive) return r;
   const saldo = m.saldo[K + i], linea = m.lineaMargen[i], w = m.patr[i], propor = m.p['banco.fuga'] === 'proporcional';
   const sueldo = propor ? 0 : m.p['banco.sueldo'] * m.macro.L / 12, gasto = propor ? Math.max(0, m.p['banco.gasto'] - m.p['banco.sueldo']) * w / 12 : m.p['banco.gasto'] * m.macro.L / 12;
@@ -58,8 +60,16 @@ function inversor(sim, clave) {
   });
   return { ...r, efectivo: Math.max(0, saldo) / 100, deuda: Math.max(0, -saldo) / 100, lineaMargen: linea / 100, gastoMensual: gasto / 100, sueldoMensual: sueldo / 100,
     mesesDeColchon: saldo > 0 && gasto > 0 ? saldo / gasto : 0, diasEnDescubierto: m.diasRojo[i], embargado: m.embargado[i] === 1, proximaRevision: m.proxima[i], entusiasmo: m.entus[i],
-    cartera, genes: genesDeInversor(m, i), puestoPorRiqueza: puesto(m, w) };
+    apalancamiento: apalancamiento(m, i, est), enLlamada: m.embargado[i] === 2, cartera, genes: genesDeInversor(m, i), puestoPorRiqueza: puesto(m, w) };
 }
+/** hoy: cartera / patrimonio (null si no le queda patrimonio). quiere: null si no se endeuda por su cuenta. garantia: patrimonio / cartera. */
+function apalancamiento(m, i, est) {
+  const r = riesgoTotal(m, i), suyo = est.apalanca === true ? m.genes[i * GEN_N + COMUNES_N + est.genes.findIndex((g) => g.clave === 'L')] : apalancamientoDe(m, i), quien = m.p['banco.margen'];
+  return { hoy: Number.isFinite(r.veces) ? r.veces : null, garantia: r.expuesto > 0 ? r.neto / r.expuesto : null, maximo: m.p['banco.apalancamiento'],
+    quiere: quien !== false && (est.apalanca === true || todosSeEndeudan(m)) ? suyo : null };
+}
+/** Sucesos de un tipo desde un día, en orden. */
+function sucesosDe(reg, tipo, cumple, desde = 0) { return reg.d.sucesos.filter((s) => s.tipo === tipo && s.dia >= desde && cumple(s)); }
 function puesto(m, w) { let n = 1; for (let i = 0; i < m.N; i++) if (m.vivo[i] && m.patr[i] > w) n++; return { puesto: n, de: m.vivos }; }
 function nombreActivo(m, reg, x) {
   if (x < 0) return { activo: x === -1 ? 'indice' : 'equi', nombre: m.nombre[m.M - x - 1], simbolo: m.simbolo[m.M - x - 1] };
@@ -70,7 +80,13 @@ function genesDeInversor(m, i) {
   const e = m.estr[i], G = genesDe(m, e), suma = new Float64Array(G.length);
   let n = 0;
   for (let j = 0; j < m.N; j++) if (m.vivo[j] && m.estr[j] === e) { n++; for (let k = 0; k < G.length; k++) suma[k] += m.genes[j * GEN_N + k]; }
-  return G.map(({ clave, nombre, ayuda, min, max, escala, entero }, k) => ({ clave, nombre, ayuda, min, max, escala, entero, comun: k < GENES_COMUNES.length, valor: m.genes[i * GEN_N + k], media: suma[k] / n }));
+  const suyos = G.map(({ clave, nombre, ayuda, min, max, escala, entero }, k) => ({ clave, nombre, ayuda, min, max, escala, entero, comun: k < GENES_COMUNES.length, valor: m.genes[i * GEN_N + k], media: suma[k] / n }));
+  if (todosSeEndeudan(m) && estrategiaDe(m, e).apalanca !== true) {
+    let s = 0;
+    for (let j = 0; j < m.N; j++) if (m.vivo[j] && m.estr[j] === e) s += apalancamientoDe(m, j);
+    suyos.push({ ...describirRasgo(m), comun: true, valor: apalancamientoDe(m, i), media: s / n });
+  }
+  return suyos;
 }
 
 /** clave: etiqueta del plantel ('momentum'). */
@@ -82,9 +98,12 @@ function estrategia(sim, clave) {
   for (let i = 0; i < m.N; i++) if (m.vivo[i] && m.estr[i] === e) { w += m.patr[i]; for (let a = 0; a < m.A; a++) valor[a] += m.pos[(K + i) * m.A + a] * m.precio[a]; }
   const cartera = Array.from(valor, (v, a) => ({ id: a < m.M ? m.idEmp[a] : a === m.M ? 'indice' : 'equi', nombre: m.nombre[a], simbolo: m.simbolo[a], valor: v / 100, peso: v / w })).filter((x) => x.valor > 0).sort((x, y) => y.valor - x.valor);
   return { etiqueta: clave, nombre: est.nombre, familia: est.familia, descripcion: est.descripcion, representa: est.representa, matizable: est.matizable, apalanca: est.apalanca === true,
-    genes: genesDe(m, e).map(({ clave: c, nombre, ayuda, min, max, escala, entero }) => ({ clave: c, nombre, ayuda, min, max, escala, entero })), patrimonio: w / 100, cartera,
+    genes: genesDe(m, e).map(({ clave: c, nombre, ayuda, min, max, escala, entero }) => ({ clave: c, nombre, ayuda, min, max, escala, entero })).concat(conSerieDelRasgo(reg, clave) ? [describirRasgo(m)] : []), patrimonio: w / 100, cartera,
     ricos: listar(sim, { lista: 'inversores', orden: 'ricos', estrategia: clave, limite: 5 }).filas };
 }
+
+/** El registro solo lleva la serie del rasgo del apalancamiento si la simulación empezó con la regla en «todos». */
+function conSerieDelRasgo(reg, etiqueta) { return reg.tiene('genes') && reg.descripcion('genes').some((c) => c.clave === `media:${etiqueta}:apalancamiento`); }
 
 /** Balance del banco cotizado. solvencia = capital / créditos. */
 function banco(sim) {
@@ -94,8 +113,23 @@ function banco(sim) {
     balance: { prestamos: e(b.prestamos), creditoMargen: e(b.creditoMargen), descubiertos: e(b.descubiertos), depositos: e(b.depositos), capital: e(capital) }, solvencia: activo > 0 ? capital / activo : NaN,
     capitalMinimo: m.p['banco.capitalMinimo'], perdidas: e(b.perdidas), ayudasPublicas: e(b.rescates), beneficioDesdeUltimaPublicacion: e(b.beneficio), beneficioPorMes: Float64Array.from(b.meses || [], e),
     sinDividendo: b.vetoDividendo === 1, enDescubierto: en((i) => m.diasRojo[i] > 0), embargados: en((i) => m.embargado[i] === 1), conCredito: en((i) => m.saldo[K + i] < 0),
+    credito: creditoParaInvertir(m, reg),
     interesDescubierto: m.macro.i + m.p['banco.interesDescubierto'], interesDepositos: m.macro.iDeposito, sucesos: listar(sim, { lista: 'sucesos', tipos: ['embargo', 'margen', 'rescate', 'ruina'], limite: 30 }).filas,
     ...(m.banco >= 0 ? { resultados: listar(sim, { lista: 'resultados', empresa: m.idEmp[m.banco], limite: 12 }).filas, accionistas: accionistas(m, reg, m.banco) } : {}) };
+}
+
+/** Invertir con dinero prestado: quién puede, cuánto se debe frente a la bolsa y qué ha pasado con los que se pasaron. */
+function creditoParaInvertir(m, reg) {
+  let endeudados = 0, quieren = 0, veces = 0;
+  for (let i = 0; i < m.N; i++) {
+    if (!m.vivo[i]) continue;
+    if (apalancamientoDe(m, i) > 1) quieren++;
+    if (m.saldo[K + i] < 0 && m.lineaMargen[i] > 0) { const r = riesgoTotal(m, i); endeudados++; if (Number.isFinite(r.veces)) veces += r.veces; }
+  }
+  const cap = m.mercado.capitalizacion, arruinados = sucesosDe(reg, 'ruina', (s) => s.valor < 0);
+  return { quien: m.p['banco.margen'], activoParaTodos: todosSeEndeudan(m), maximo: m.p['banco.apalancamiento'], interes: m.macro.i + m.p['banco.interesMargen'], endeudados, quieren, mediaVeces: endeudados ? veces / endeudados : NaN,
+    sobreBolsa: cap > 0 ? m.banca.creditoMargen / cap : NaN, topeSobreBolsa: cap > 0 ? m.banca.topeCredito / cap : NaN, llamadasUltimoAnio: sucesosDe(reg, 'margen', () => true, m.dia - 252).length,
+    arruinadosConDeuda: arruinados.length, perdidoConArruinados: arruinados.reduce((s, x) => s - x.valor, 0) };
 }
 
 function central(sim) {

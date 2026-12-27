@@ -64,7 +64,10 @@ qué hay que rehacer.
 - **Bipartición y ruina de verdad:** `bipartir(m, i)` (`evolucion/nacimientos.js`) y `arruinar(m, i, causa)` (`evolucion/poblacion.js`): las acciones del arruinado se las queda el creador pagándolas al cierre, sin pasar por la subasta (las que no pueda pagar, `CTA.REAL`, que las va vendiendo); el suceso `ruina` lleva `acciones: 0` porque todo sale como efectivo (`CONCEPTO.RUINA`).
 - **Nace un inversor.** `i = altaInversor(m, estr, casillaPadre)`; copiar o partir saldo, posiciones, `coste`, `maxCompra`, genes y memoria. Si cambia de estrategia: `sembrarGenes(m, i, azar, false)` y `nacerInversor(m, i)` (de `contexto.js`). **Muere:** saldo y posiciones a cero y `bajaInversor(m, i)`.
 - **Genes.** El gen `k` está en `m.genes[i*GEN_N + k]`; `genesDe(m, e)[k]` lo describe; `unidadGen`/`valorGen` pasan a [0, 1] y vuelven. `m.estr[i]` es un índice en `m.plantel` (etiquetas: `mono`, `mono#2`…), no en `INDICE.js`.
-- **Parámetro.** `{ clave: 'banco.x', nombre, ayuda, defecto, min, max, cambio: 'nada' }` (`'reiniciar'` si solo se lee al crear el mundo). Interruptor: `defecto: true`.
+- **Apalancamiento** (`apalancamiento.js`, reexportado por `mundo.js`). `banco.margen` = `false` (nadie), `true` (solo las estrategias con `apalanca: true`; de fábrica) o `'todos'` (a partir del rodaje). Con «todos», el último hueco de
+  genes (`GEN_DEUDA`, de −1 a 1; 0 = sin sembrar) dice cuánto quiere cada uno, y `apalancamientoDe(m, i)` lo da en veces. `cargarYo` ya entrega a la estrategia `patrimonio`, `caja` y pesos sobre ese dinero: para el patrimonio
+  de verdad, `patrimonio(m, i)`. **`riesgoTotal(m, i)` → `{ expuesto, neto, deuda, veces }` es la única cuenta con la que el banco mira las garantías**: lo que añada riesgo a un inversor (derivados) se suma ahí.
+- **Parámetro.** `{ clave: 'banco.x', nombre, ayuda, defecto, min, max, cambio: 'nada' }` (`'reiniciar'` si solo se lee al crear el mundo). Interruptor: `defecto: true`. Opcionales: `grupo` (apartado del panel, si no es el de la clave), `visible(p)` y, con `opciones`, `aLaVista: true` (botones en vez de desplegable).
 
 ## De la decisión a la orden (`mercado/`)
 

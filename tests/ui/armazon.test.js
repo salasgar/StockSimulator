@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { leerRuta, escribirRuta, firmaSimulacion, deExperimento, mensajeCrear, soloConfig } from '../../js/ui/rutas.js';
 import { crearCliente, crearAmbito } from '../../js/ui/cliente.js';
 import { crearSimulador } from '../../js/trabajador/simulador.js';
-import { aTexto, deTexto, aDeslizador, deDeslizador, GRUPOS } from '../../js/ui/panel.js';
+import { aTexto, deTexto, aDeslizador, deDeslizador, GRUPOS, grupoDe } from '../../js/ui/panel.js';
 import { PARAMETROS } from '../../js/motor/motor.js';
 
 const RAIZ = new URL('../../', import.meta.url);
@@ -78,7 +78,7 @@ test('panel: los números se escriben con coma y vuelven acotados', () => {
     assert.ok(u >= 0 && u <= 1000, p.clave);
     assert.ok(Math.abs(deDeslizador(p, u) - p.defecto) <= (p.max - p.min) / 100 + (p.entero ? 1 : 0), p.clave);
   }
-  for (const p of PARAMETROS) assert.ok(GRUPOS[p.clave.split('.')[0]], `grupo sin nombre: ${p.clave}`);
+  for (const p of PARAMETROS) assert.ok(GRUPOS[grupoDe(p)], `grupo sin nombre: ${p.clave}`);
 });
 
 test('cada vista del índice cumple el contrato', async () => {

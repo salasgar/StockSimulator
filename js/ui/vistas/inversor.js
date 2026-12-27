@@ -7,6 +7,13 @@ import { MOTIVO_TEXTO, CAUSA_TEXTO } from './inversores/textos.js';
 
 let limpiar = [];
 
+/** Lo que tiene en bolsa entre lo que es suyo, y cuánto querría. */
+function textoApalancamiento({ quiere, maximo }) {
+  const que = 'lo que tiene en bolsa entre lo que es suyo; más de 1 es con dinero prestado';
+  if (quiere === null) return que;
+  return `${que}. ${quiere > 1 ? `Quiere llegar a ${numero(quiere, 2)} y el banco deja hasta ${numero(maximo, Number.isInteger(maximo) ? 0 : 1)}` : 'No quiere pedir prestado'}`;
+}
+
 export default {
   id: 'inversor', nombre: 'Inversor', orden: 5,
   icono: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3.5-6 8-6s8 2 8 6',
@@ -77,6 +84,7 @@ export default {
         h('p', {}, punto(f.familia), h('strong', {}, f.estrategiaNombre), '. ', e?.descripcion ?? ''),
         f.vive ? null : h('p', { class: 'vi-aviso' }, `Se arruinó el ${fecha(f.muere)}: ${CAUSA_TEXTO[f.causa] ?? f.causa}. Vivió ${duracion(f.muere - f.nace)}.`),
         f.vive && f.embargado ? h('p', { class: 'vi-aviso' }, 'Embargado: lleva demasiado tiempo en números rojos y el banco está vendiendo sus acciones para cobrarse.') : null,
+        f.vive && f.enLlamada ? h('p', { class: 'vi-aviso' }, 'Llamada de margen: ha perdido demasiado con dinero prestado y el banco está vendiendo sus acciones hasta que lo suyo vuelva a cubrir bastante parte de la cartera.') : null,
         h('dl', { class: 'cifras' },
           cifra(f.vive ? 'Patrimonio' : 'Llegó a tener', euros(f.vive ? f.patrimonio : f.maximo), f.vive ? 'lo que tiene menos lo que debe' : 'su máximo'),
           cifra('Nació', fechaCorta(f.nace), f.padre < 0 ? 'uno de los primeros' : `hija del inversor ${f.padre}`),
@@ -84,11 +92,13 @@ export default {
             cifra('Puesto por riqueza', `${numero(f.puestoPorRiqueza.puesto, 0)}.º de ${numero(f.puestoPorRiqueza.de, 0)}`, 'entre los vivos'),
             cifra('Dinero sin invertir', euros(f.efectivo), 'en su cuenta del banco'),
             cifra('Deuda', euros(f.deuda), 'lo que le debe al banco'),
+            cifra('Apalancamiento', f.apalancamiento.hoy === null ? 'sin patrimonio' : `${numero(f.apalancamiento.hoy, 2)} veces`, textoApalancamiento(f.apalancamiento)),
             cifra('Gastos al mes', euros(f.gastoMensual), 'los paga sí o sí'),
             cifra('Sueldo al mes', euros(f.sueldoMensual), 'lo que ingresa sin invertir'),
             cifra('Colchón', `${numero(f.mesesDeColchon, 1)} meses`, 'de gastos que cubre su cuenta'),
             cifra('En números rojos', `${numero(f.diasEnDescubierto, 0)} sesiones`, 'seguidas; a los 3 meses, embargo'),
-          ] : null),
+          ] : null,
+          f.llamadasMargen > 0 ? cifra('Llamadas de margen', numero(f.llamadasMargen, 0), `veces que el banco le ha obligado a vender; la última, el ${fechaCorta(f.ultimaLlamada)}`) : f.vive ? cifra('Llamadas de margen', 'ninguna', 'el banco nunca le ha obligado a vender por su deuda') : null),
         f.vive ? h('div', { class: 'fila-botones' }, boton(f.seguido ? 'Dejar de seguir' : 'Seguir (anotar cada día)', async () => {
           try { await cliente.seguir(f.id, !f.seguido); avisar(f.seguido ? 'Ya no se sigue.' : 'Se anotarán su patrimonio diario y todas sus operaciones desde hoy.'); } catch (err) { avisar(err.message); }
         })) : null));
