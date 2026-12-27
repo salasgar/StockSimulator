@@ -41,3 +41,29 @@ export function carteraDeMejores(ctx, yo, salida, n, aguanta = n) {
 export function porCien(x, decimales = 1) { return Number.isFinite(x) ? `${(x * 100).toFixed(decimales).replace('.', ',')} %` : 'sin dato'; }
 export function euros(centimos) { return Number.isFinite(centimos) ? `${(centimos / 100).toFixed(2).replace('.', ',')} €` : 'sin dato'; }
 export function numero(x, decimales = 1) { return Number.isFinite(x) ? x.toFixed(decimales).replace('.', ',') : 'sin dato'; }
+
+// ---------------------------------------------------------------- para las estrategias de derivados
+/** Desviación que corrigen las que tienen una parte fija en el fondo y necesitan el resto en efectivo para primas y garantías. */
+export const TOLERANCIA_FIJA = 0.005;
+/** Todo a cero salvo la parte w en el fondo índice: lo demás, en efectivo. */
+export function soloFondo(ctx, salida, w) { salida.peso.fill(0); salida.peso[ctx.FONDO_INDICE] = w; }
+/** Céntimos que tiene en el fondo índice. */
+export const valorFondo = (ctx, yo) => yo.acciones[ctx.FONDO_INDICE] * ctx.precio[ctx.FONDO_INDICE];
+/** Contratos enteros de c que mueven esos céntimos. */
+export function contratosPara(d, c, centimos) { const n = Math.trunc(centimos / d.nocional(c)); return n > 0 ? n : 0; }
+/** El primer contrato que tiene y cumple vale(c, posición), o −1. */
+export function tenido(yo, vale) {
+  const { n, c, pos } = yo.contratos;
+  for (let k = 0; k < n; k++) if (vale(c[k], pos[k])) return c[k];
+  return -1;
+}
+/** Cierra todo lo que tiene menos c: lo de antes, o lo heredado de otra estrategia. */
+export function cerrarSalvo(yo, salida, c = -1) {
+  const t = yo.contratos;
+  for (let k = 0; k < t.n; k++) if (t.c[k] !== c) salida.contrato(t.c[k], 0);
+}
+/** Pide tener n contratos c si eso cambia lo que tiene en más de su tolerancia; si no, se queda como está (y anula lo que quedara pedido de c). */
+export function ajustar(yo, salida, c, n) {
+  const hay = yo.tiene(c);
+  salida.contrato(c, Math.abs(n - hay) > yo.gc.banda * Math.abs(hay) ? n : hay);
+}
