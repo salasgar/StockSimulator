@@ -15,7 +15,7 @@ export function periodoPara(periodo, dias, puntos = Infinity) {
 /**
  * x: días; cierre y volumen: arrays de la misma longitud (un cierre NaN es un día sin precio). Los periodos van alineados al calendario
  * (día múltiplo de su longitud), de modo que al desplazarse por la gráfica las velas no cambian.
- * Devuelve { x (último día de cada vela), desde (primer día), y: { a, x, n, c, v } }: apertura, máximo, mínimo, cierre, volumen.
+ * Devuelve { x (último día de cada vela), desde (primer día), y: { a, max, min, c, v } }: apertura, máximo, mínimo, cierre y volumen.
  */
 export function hacerVelas(x, cierre, volumen, periodo) {
   const n = PERIODOS[periodo], r = [];
@@ -23,12 +23,12 @@ export function hacerVelas(x, cierre, volumen, periodo) {
   for (let q = 0; q < x.length; q++) {
     const p = cierre[q], k = Math.floor(x[q] / n);
     if (p !== p) continue;
-    if (u === null || k !== de) { r.push(u = { d0: x[q], d1: x[q], a: p, x: p, n: p, c: p, v: 0 }); de = k; }
+    if (u === null || k !== de) { r.push(u = { d0: x[q], d1: x[q], a: p, max: p, min: p, c: p, v: 0 }); de = k; }
     u.d1 = x[q]; u.c = p;
-    if (p > u.x) u.x = p;
-    if (p < u.n) u.n = p;
+    if (p > u.max) u.max = p;
+    if (p < u.min) u.min = p;
     if (volumen && volumen[q] > 0) u.v += volumen[q];
   }
   const col = (c, T = Float32Array) => T.from(r, (v) => v[c]);
-  return { x: col('d1', Float64Array), desde: col('d0', Float64Array), y: { a: col('a'), x: col('x'), n: col('n'), c: col('c'), v: col('v', Float64Array) }, periodo, paso: n };
+  return { x: col('d1', Float64Array), desde: col('d0', Float64Array), y: { a: col('a'), max: col('max'), min: col('min'), c: col('c'), v: col('v', Float64Array) }, periodo, paso: n };
 }

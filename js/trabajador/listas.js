@@ -2,9 +2,10 @@
 import { IND, IND_N, SECTORES, GEN_N, CTA, K, HIST_DIAS } from '../motor/contratos.js';
 import { ventana, genesDe, estrategiaDe } from '../motor/mundo.js';
 import { CAUSAS } from '../motor/registro/inversores.js';
+import { entradaAnalisis } from '../motor/registro/entrada.js';
 import { familiaDe } from './consultas.js';
 
-const LISTAS = { empresas, estrategias, inversores, sucesos, genes, genealogia, resultados, instantaneas };
+const LISTAS = { entrada: ({ reg }, q) => entradaAnalisis(reg, q), empresas, estrategias, inversores, sucesos, genes, genealogia, resultados, instantaneas };
 
 export function listar(sim, q) {
   const f = LISTAS[q.lista];

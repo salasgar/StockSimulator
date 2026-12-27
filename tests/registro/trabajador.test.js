@@ -78,7 +78,7 @@ test('listas y fichas: salen todas, son clonables y mirarlas no altera la simula
   assert.equal(g.valores.periodo.length, 60);
   assert.equal((await lista({ lista: 'genealogia' })).id.length, 60); await lista({ lista: 'sucesos' }); await lista({ lista: 'instantaneas' });
   const i = await f('inversor', ricos[0].id);
-  assert.ok(Math.abs(i.cartera.reduce((a, x) => a + x.valor, 0) + i.efectivo - i.deuda - i.patrimonio) < 0.01); assert.equal(i.rico.puesto, 1); assert.ok(i.genes.length >= 11);
+  assert.ok(Math.abs(i.cartera.reduce((a, x) => a + x.valor, 0) + i.efectivo - i.deuda - i.patrimonio) < 0.01); assert.equal(i.puestoPorRiqueza.puesto, 1); assert.ok(i.genes.length >= 11);
   const em = await f('empresa', 3);
   assert.ok(em.accionistas.length === 10 && em.resultados.length >= 4 && em.valor.conTiposDeHoy > 0);
   assert.equal((await f('empresa', 'indice')).fondo, true); assert.ok((await f('estrategia', 'indexado')).cartera.length > 0);

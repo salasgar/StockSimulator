@@ -65,3 +65,16 @@ cuadre(m)                                                      // { ok, dinero, 
 - `NaN` = no hay dato; `PER = Infinity` si no hay beneficios. Las caídas son positivas (0,3 = 30 % por debajo) y las volatilidades, diarias.
 - Para ordenar por algo propio: rellenar `ctx.puntos[j]` y llamar a `carteraDeMejores(ctx, yo, salida, n, aguanta)` o a `mejores(ctx)`.
 - `prepararDia(ctx)` deja lo que calcule en `ctx.comun` y lo rehace **entero cada día** (no se guarda). `porDefecto: false` = no se siembra si no se pide.
+
+## El registro (`registro/`)
+
+```js
+import { crearRegistro } from './js/motor/registro/registro.js';
+const reg = crearRegistro(m, { modo: 'resumen' });     // 'completo' en la aplicación; 'resumen' en el laboratorio
+for (…) avanzarDia(m, reg);
+reg.serie('indices', 'global'); reg.x('indices'); reg.cierres(3); reg.serie('estrategias', 'rentNeta:momentum');
+entradaAnalisis(reg, { empresas: true })               // registro/entrada.js: las series que pide el análisis
+```
+
+Solo lee: con registro y sin él, la huella es la misma. Saca todo el dinero en **euros**. Un canal nuevo es un fichero en `registro/canales/` y `npm run indices`; las claves de cada canal, en `js/trabajador/LEEME.md`.
+Quien haga desaparecer a un inversor anota `SUCESO.RUINA` con `{ inversor, casilla, causa, acciones }` **antes** de `bajaInversor`: `acciones` son los céntimos que valían las que se le quitan, y sin ellos la rentabilidad de su estrategia sale mal ese día.

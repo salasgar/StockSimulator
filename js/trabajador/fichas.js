@@ -50,14 +50,15 @@ function inversor(sim, clave) {
   const r = { ...vida(reg, id, vive ? m.patr[i] / 100 : 0), estrategiaNombre: est.nombre, representa: est.representa, vive, seguido: v.seguidos.some((s) => s.id === id), operaciones,
     hijas: parientes((k) => c.padre[k] === id), hermanas: c.padre[id] < 0 ? [] : parientes((k) => c.padre[k] === c.padre[id]) };
   if (!vive) return r;
-  const saldo = m.saldo[K + i], linea = m.lineaMargen[i], gasto = m.p['banco.gasto'] * m.macro.L / 12, w = m.patr[i];
+  const saldo = m.saldo[K + i], linea = m.lineaMargen[i], w = m.patr[i], propor = m.p['banco.fuga'] === 'proporcional';
+  const sueldo = propor ? 0 : m.p['banco.sueldo'] * m.macro.L / 12, gasto = propor ? Math.max(0, m.p['banco.gasto'] - m.p['banco.sueldo']) * w / 12 : m.p['banco.gasto'] * m.macro.L / 12;
   const cartera = carteraDe(m, reg, K + i).map(({ casilla: a, ...x }) => {
     const coste = m.coste[i * m.A + a] / 100;
     return { ...x, peso: w > 0 ? x.valor * 100 / w : NaN, coste, ganancia: coste > 0 ? x.precio / coste - 1 : NaN, porque: explicar(m, i, a) || '' };
   });
-  return { ...r, efectivo: Math.max(0, saldo) / 100, deuda: Math.max(0, -saldo) / 100, lineaMargen: linea / 100, gastoMensual: gasto / 100, sueldoMensual: m.p['banco.sueldo'] * m.macro.L / 1200,
+  return { ...r, efectivo: Math.max(0, saldo) / 100, deuda: Math.max(0, -saldo) / 100, lineaMargen: linea / 100, gastoMensual: gasto / 100, sueldoMensual: sueldo / 100,
     mesesDeColchon: saldo > 0 && gasto > 0 ? saldo / gasto : 0, diasEnDescubierto: m.diasRojo[i], embargado: m.embargado[i] === 1, proximaRevision: m.proxima[i], entusiasmo: m.entus[i],
-    cartera, genes: genesDeInversor(m, i), rico: puesto(m, w) };
+    cartera, genes: genesDeInversor(m, i), puestoPorRiqueza: puesto(m, w) };
 }
 function puesto(m, w) { let n = 1; for (let i = 0; i < m.N; i++) if (m.vivo[i] && m.patr[i] > w) n++; return { puesto: n, de: m.vivos }; }
 function nombreActivo(m, reg, x) {

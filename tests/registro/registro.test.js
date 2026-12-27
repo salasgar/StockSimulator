@@ -6,6 +6,7 @@ import { patrimonio, ajustarPorSplit, bajaEmpresa, altaEmpresa, iniciarHistoria 
 import { mover } from '../../js/motor/libro.js';
 import { crearRegistro, restaurarRegistro, RESUMEN } from '../../js/motor/registro/registro.js';
 import { crearTabla, anotarFila, columna, sumaColumnas, compactar, expandir } from '../../js/motor/registro/tabla.js';
+import { entradaAnalisis } from '../../js/motor/registro/entrada.js';
 import { hacerVelas, periodoPara } from '../../js/motor/registro/velas.js';
 import { ultimasOperaciones, patrimonioDe, seguir } from '../../js/motor/registro/inversores.js';
 import { mundo, correr, partir, arruinar } from './ayuda.js';
@@ -201,10 +202,19 @@ test('operaciones y patrimonio de cada inversor; los seguidos, a diario', () => 
   assert.deepEqual(seguir(m, v, 5, false), []);
 });
 
+test('entrada del análisis: igual con el registro completo y con el resumen, y todas las series del mismo largo', () => {
+  const [a, b] = ['completo', 'resumen'].map((modo) => { const m = mundo(15), reg = crearRegistro(m, { modo }); correr(m, 80, reg); return entradaAnalisis(reg, { desde: 10, hasta: 69, empresas: true }); });
+  assert.deepEqual(a, b); assert.equal(a.dias, 60); assert.equal(a.empresas.length, 16);
+  const mirar = (o) => { for (const v of Object.values(o)) if (ArrayBuffer.isView(v)) assert.equal(v.length, 60); else if (v && typeof v === 'object') mirar(v); };
+  mirar(a);
+  let v = 0; for (const g of a.grupos) for (const x of Object.values(a.ventas[g])) v += x[5];
+  assert.ok(v > 0);
+});
+
 test('velas: con cierres de verdad y alineadas al calendario', () => {
   const x = Float64Array.from({ length: 13 }, (_, k) => k + 3), c = [5, 4, 7, 6, 9, 3, 8, NaN, 2, 1, 5, 6, 4], v = hacerVelas(x, c, c.map(() => 10), 'semana');
   assert.deepEqual(Array.from(v.desde), [3, 5, 11, 15]); assert.deepEqual(Array.from(v.x), [4, 9, 14, 15]);
-  assert.deepEqual([v.y.a, v.y.x, v.y.n, v.y.c].map((q) => Array.from(q)), [[5, 7, 2, 4], [5, 9, 6, 4], [4, 3, 1, 4], [4, 8, 6, 4]]);
+  assert.deepEqual([v.y.a, v.y.max, v.y.min, v.y.c].map((q) => Array.from(q)), [[5, 7, 2, 4], [5, 9, 6, 4], [4, 3, 1, 4], [4, 8, 6, 4]]);
   assert.deepEqual(Array.from(v.y.v), [20, 50, 40, 10]);
   assert.equal(periodoPara('semana', 2520, 100), 'trimestre'); assert.equal(periodoPara('semana', 252, 100), 'semana');
 });
