@@ -72,7 +72,7 @@ export function compacto(v, { signo = false } = {}) {
   const [d, suf] = a >= 1e12 ? [1e12, ' B'] : a >= 1e9 ? [1e9, ' mil M'] : a >= 1e6 ? [1e6, ' M'] : [1e3, ' mil'];
   const x = v / d;
   const ax = Math.abs(x);
-  return numero(x, ax >= 100 ? 0 : ax >= 10 ? 1 : 2, { signo }).replace(/,?0+$/, '') + suf.replace(' ', ESPACIO);
+  return numero(x, ax >= 100 ? 0 : ax >= 10 ? 1 : 2, { signo }).replace(/,0+$|(,\d*?)0+$/, '$1') + suf.replace(' ', ESPACIO);
 }
 
 /** Euros (no céntimos). { compacto: true } → «2,5 M€»; { decimales } fija los céntimos (2 por defecto). */

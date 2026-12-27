@@ -71,7 +71,7 @@ export function crearArbol(contenedor, op = {}) {
       ctx.font = `11px ${FUENTE}`; ctx.fillStyle = tema.apagada; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       for (const m of marcasTiempo(t0, hoy, Math.max(2, Math.floor(area.w / 90)))) {
         const x = Math.round(aX(m.x)) + 0.5;
-        ctx.strokeStyle = tema.rejilla; ctx.beginPath(); ctx.moveTo(x, area.y); ctx.lineTo(x, area.y + area.h); ctx.stroke();
+        ctx.strokeStyle = tema.rejilla; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, area.y); ctx.lineTo(x, area.y + area.h); ctx.stroke();
         const tw = ctx.measureText(m.texto).width;
         ctx.fillText(m.texto, Math.max(tw / 2 + 2, Math.min(w - tw / 2 - 2, x)), area.y + area.h + 6);
       }
