@@ -23,7 +23,7 @@ export const F = 2;
 export const FLUJO = enumerar(['ECONOMIA', 'EMPRESAS', 'SUCESOS', 'MERCADO', 'EVOLUCION', 'MODA', 'HISTORIA', 'BANCA']);
 export const FLUJO_N = 8;
 /** Último ingrediente de la semilla del azar de un inversor: cada uso, su secuencia. */
-export const USO = enumerar(['DECIDIR', 'NACER', 'GENES', 'ATENCION', 'VIGILAR', 'EXPLICAR']);
+export const USO = enumerar(['DECIDIR', 'NACER', 'GENES', 'ATENCION', 'VIGILAR', 'EXPLICAR', 'EJECUTAR']);
 
 // ---------------------------------------------------------------- indicadores públicos (m.ind[a * IND_N + IND.X])
 // Se calculan una vez al día con los cierres hasta AYER. NaN = no hay dato todavía.

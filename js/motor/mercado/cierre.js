@@ -1,7 +1,8 @@
-// TOCÓN (tarea 04): valor liquidativo, suscripciones y reembolsos, patrimonios e índices.
+// El cierre del día: valor liquidativo de los fondos, suscripciones y reembolsos, patrimonios e índices.
 import { CTA, F, K, CONCEPTO, SECTORES } from '../contratos.js';
 import { mover } from '../libro.js';
-import { anotarCompra } from './liquidacion.js';
+import { anotarCompra, olvidarCompra } from './liquidacion.js';
+import { anotarEjecuciones } from './ejecucion.js';
 
 export const PARAMETROS = [];
 const BASE = 1000;
@@ -15,6 +16,7 @@ export function crearCierre(m) {
 
 export function pasoCierre(m) {
   valorarFondos(m);
+  anotarEjecuciones(m);
   indices(m);
   const { N, A, pos, precio, maxCompra } = m;
   for (let i = 0; i < N; i++) {
@@ -32,20 +34,21 @@ export function pasoCierre(m) {
   recordar(m);
 }
 
+/** Las suscripciones y los reembolsos se hacen al valor liquidativo de hoy. Lo que el fondo no puede pagar queda pendiente: mañana venderá. */
 function valorarFondos(m) {
   const { M, A, pos, saldo, precio, emitidas, libro: l } = m;
   for (let f = 0; f < F; f++) {
     const t = CTA.FONDO_INDICE + f, a = M + f;
     let v = saldo[t];
     for (let j = 0; j < M; j++) if (pos[t * A + j]) v += pos[t * A + j] * precio[j];
-    const p = precio[a] = Math.max(1, Math.floor(v / emitidas[a]));
+    const p = precio[a] = Math.max(1, Math.floor(v / emitidas[a]));   // a la baja: los picos son de los partícipes
     let pendiente = 0;
     m.mercado.volumen[a] = 0;
     for (const signo of [1, -1]) {                       // primero entra dinero y después sale
       for (let o = l.cabeza[a]; o >= 0; o = l.sig[o]) {
         if (l.cant[o] * signo <= 0) continue;
-        const c = l.t[o], pide = Math.abs(l.cant[o]), limite = c >= K ? m.lineaMargen[c - K] : 0;
-        const puede = signo > 0 ? (c === CTA.CENTRAL ? pide : Math.floor((saldo[c] + limite) / p)) : Math.floor(saldo[t] / p);
+        const c = l.t[o], pide = signo > 0 ? l.cant[o] : Math.min(-l.cant[o], pos[c * A + a]), limite = c >= K ? m.lineaMargen[c - K] : 0;
+        const puede = signo > 0 ? (c === CTA.CENTRAL ? pide : Math.floor((saldo[c] + limite) / p)) : Math.floor(Math.max(0, saldo[t]) / p);
         const q = Math.max(0, Math.min(pide, puede));
         if (signo < 0) pendiente += (pide - q) * p;
         if (q === 0) continue;
@@ -55,7 +58,7 @@ function valorarFondos(m) {
         emitidas[a] += signo * q;
         l.ejec[o] = signo * q;
         m.mercado.volumen[a] += q;
-        if (signo < 0 && c >= K && pos[c * A + a] === 0) { m.coste[(c - K) * A + a] = 0; m.maxCompra[(c - K) * A + a] = 0; }
+        if (signo < 0 && c >= K && pos[c * A + a] === 0) olvidarCompra(m, c - K, a);
       }
     }
     m.fondos.pendiente[f] = pendiente;

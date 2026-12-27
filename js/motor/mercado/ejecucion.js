@@ -1,48 +1,199 @@
-// TOCÓN (tarea 04): de pesos deseados a órdenes. Primero ventas; las compras, hasta donde llega la caja.
-import { K, MOTIVO, IND, IND_N } from '../contratos.js';
+// De pesos deseados a órdenes. Es igual para todas las estrategias. Lo que una estrategia decide se apunta en una lista de
+// encargos en curso (m.mercado.curso), y cada día cada encargo manda al mercado el trozo que cabe: ninguna orden pasa del 10 %
+// del volumen medio, y las compras llegan hasta donde alcanza la caja (lo vendido hoy se gasta mañana).
+import { K, GEN, GEN_N, MOTIVO, IND, IND_N, USO } from '../contratos.js';
+import { exp, ln } from '../mates.js';
+import { azarInversor } from '../azar.js';
 import { anadirOrden } from '../libro.js';
+import { estrategiaDe } from '../mundo.js';
+import { horquilla } from './liquidacion.js';
 
-export const PARAMETROS = [];
+export const PARAMETROS = [
+  { clave: 'ejecucion.vigencia', nombre: 'Vida de un encargo', ayuda: 'Sesiones que un inversor insiste en lo que decidió, si no lo ha conseguido (1 = solo ese día)', defecto: 21, min: 1, max: 252, entero: true, cambio: 'nada', avanzado: true },
+  { clave: 'ejecucion.parteVolumen', nombre: 'Tope de una orden', ayuda: 'Parte del volumen medio diario que puede pedir un inversor en un día', defecto: 0.5, min: 0.01, max: 1, cambio: 'nada', avanzado: true },
+  { clave: 'ejecucion.maxAccionista', nombre: 'Tope de accionista', ayuda: 'Parte máxima de una empresa que puede tener un inversor', defecto: 0.05, min: 0.005, max: 1, cambio: 'nada', avanzado: true },
+  { clave: 'ejecucion.limitadas', nombre: 'Órdenes limitadas de reajuste', ayuda: 'Quien revisa su cartera y la deja como está, deja puestas órdenes para vender un poco si sube y comprar un poco si baja', defecto: false, cambio: 'nada' },
+  { clave: 'ejecucion.colaPrisa', nombre: 'Cola de la prisa', ayuda: 'Exponente del sorteo de Pareto de la prisa de cada orden: cuanto más bajo, más órdenes muy impacientes', defecto: 1.5, min: 1, max: 20, cambio: 'nada', avanzado: true },
+];
+const REAJUSTE_MIN = 0.02, REAJUSTE_MAX = 0.2, PRISA_MAX = 0.22, SUELO_VOLUMEN = 0.0002, TODO = -Infinity;
 
-export function pesosAOrdenes(m, i, yo, salida) {
-  const { A, M, macro, p } = m, { gc } = yo, t = K + i;
-  const reserva = gc.colchon * p['banco.gasto'] * macro.L / 12;
-  const invertible = Math.max(0, yo.patrimonio - reserva), minimo = gc.banda * invertible / Math.max(1, gc.n);
-  const delta = gc.prisa, costes = 1 + p['mercado.comision'] + p['mercado.horquilla'] + 0.0005;
-  let caja = yo.caja + m.lineaMargen[i] - reserva;
-  let pide = 0, necesita = caja < 0 ? -caja : 0;
-  for (let a = 0; a < A; a++) {
-    const w = salida.peso[a];
-    if (w !== w || (a < M && !m.viva[a])) continue;
-    const dif = w * invertible - yo.acciones[a] * m.precio[a];
-    if (dif > minimo) { pide += dif; continue; }
-    if (dif >= 0 || (-dif < minimo && w > 0)) continue;
-    const q = w > 0 ? Math.min(yo.acciones[a], Math.ceil(-dif / m.precio[a])) : yo.acciones[a];
-    vender(m, t, a, tope(m, a, q), salida, delta, salida.motivo[a]);
-    necesita -= q * m.precio[a];
+/**
+ * Encargo e: inversor i (con su id), activo a (con el id de su empresa), resto en céntimos (> 0 comprar; −Infinity, vender todo),
+ * límite de precio y prisa δ. El límite se pone al decidir y NO persigue al precio: quien quiso comprar a 10 no paga 12 una
+ * semana después sin volver a pensarlo. Las ventas obligadas (stop, gastos) sí lo persiguen.
+ */
+export function crearEjecucion(m) {
+  m.mercado.curso = nuevoCurso(512);
+  m.mercado.cierre = m.precio.slice();      // último cierre, para notar los splits (que cambian m.precio entre un día y otro)
+}
+function nuevoCurso(cap) {
+  return { n: 0, cap, i: new Int32Array(cap), id: new Int32Array(cap), a: new Int32Array(cap), idEmp: new Int32Array(cap), dia: new Int32Array(cap),
+    resto: new Float64Array(cap), limite: new Float64Array(cap), delta: new Float64Array(cap), motivo: new Uint8Array(cap), orden: new Int32Array(cap) };
+}
+const CAMPOS = ['i', 'id', 'a', 'idEmp', 'dia', 'resto', 'limite', 'delta', 'motivo', 'orden'];
+
+/** Borradores de hoy: gastado[i], céntimos ya pedidos; tocado[i], 0 = no ha decidido, 1 = de nuevo todo, 2 + a = solo el activo a. */
+export function abrirEjecucion(m) {
+  const t = m.tmp.ejecucion || (m.tmp.ejecucion = { gastado: new Float64Array(m.N), tocado: new Int32Array(m.N), listo: new Uint8Array(m.A), forzado: new Uint8Array(m.N) });
+  t.gastado.fill(0); t.tocado.fill(0); t.forzado.fill(0);
+  const l = m.libro;                                // a estas horas solo hay órdenes forzosas del banco
+  for (let o = 0; o < l.n; o++) if (l.t[o] >= K && l.t[o] < K + m.N) t.forzado[l.t[o] - K] = 1;
+  return t;
+}
+
+function encargar(m, i, a, resto, motivo, limite, delta = 0) {
+  let c = m.mercado.curso;
+  if (c.n === c.cap) {
+    const g = nuevoCurso(2 * c.cap);
+    for (const k of CAMPOS) g[k].set(c[k]);
+    g.n = c.n;
+    c = m.mercado.curso = g;
   }
-  if (necesita > 0 && yo.caja < 0) {      // en números rojos y la estrategia no vende: un poco de cada cosa
-    let valor = 0;
-    for (let a = 0; a < A; a++) valor += yo.acciones[a] * m.precio[a];
-    const parte = Math.min(1, necesita / valor);
-    for (let a = 0; a < A; a++) if (yo.acciones[a] && salida.peso[a] !== salida.peso[a]) vender(m, t, a, Math.ceil(yo.acciones[a] * parte), salida, delta, MOTIVO.GASTO);
-  }
-  if (!(caja > 0) || !(pide > 0)) return;
-  const f = Math.min(1, caja / (pide * costes * (1 + delta)));
-  for (let a = 0; a < A; a++) {
-    const w = salida.peso[a];
+  const e = c.n++;
+  c.i[e] = i; c.id[e] = m.idInv[i]; c.a[e] = a; c.idEmp[e] = a < m.M ? m.idEmp[a] : -1; c.dia[e] = m.dia;
+  c.resto[e] = resto; c.motivo[e] = motivo; c.orden[e] = -1; c.delta[e] = delta;
+  c.limite[e] = limite > 0 ? limite : 0;             // el del día y la prisa los pone enviar()
+}
+
+/** Céntimos que el inversor quiere tener siempre en efectivo. */
+function reservaDe(m, i) { return m.genes[i * GEN_N + GEN.colchon] * m.p['banco.gasto'] * m.macro.L / 12; }
+
+/**
+ * Convierte salida.peso en encargos, que sustituyen a los que tuviera. solo ≥ 0: solo mira ese activo (le ha llamado la atención)
+ * y lo demás sigue como estaba.
+ */
+export function pesosAEncargos(m, i, yo, salida, solo = -1) {
+  const { A, M } = m, { gc } = yo, { peso, motivo } = salida, sinStops = m.p['contrafactual.anularStops'] === true, limitadas = m.p['ejecucion.limitadas'];
+  const reserva = reservaDe(m, i), invertible = Math.max(0, yo.patrimonio - reserva), minimo = gc.banda * invertible / Math.max(1, gc.n);
+  m.tmp.ejecucion.tocado[i] = solo < 0 ? 1 : 2 + solo;
+  let vende = 0;
+  for (let a = solo < 0 ? 0 : solo, fin = solo < 0 ? A : solo + 1; a < fin; a++) {
+    const w = peso[a];
     if (w !== w || (a < M && !m.viva[a])) continue;
-    const dif = w * invertible - yo.acciones[a] * m.precio[a];
-    if (dif <= minimo) continue;
-    const q = tope(m, a, Math.floor(dif * f / m.precio[a]));
-    const lim = salida.limite[a];
-    if (q > 0) anadirOrden(m, t, a, q, lim > 0 ? Math.min(lim, m.precio[a] * (1 + delta)) : m.precio[a] * (1 + delta), delta, salida.motivo[a]);
+    const tiene = yo.acciones[a] * m.precio[a], dif = w * invertible - tiene;
+    if (!(w > 0)) { if (tiene > 0 && !(sinStops && motivo[a] === MOTIVO.STOP)) { encargar(m, i, a, TODO, porQue(salida, a, -1, false), 0); vende += tiene; } continue; }
+    if (dif > minimo) encargar(m, i, a, dif, porQue(salida, a, 1, tiene > 0), salida.limite[a]);
+    else if (dif < -minimo && !(sinStops && motivo[a] === MOTIVO.STOP)) { encargar(m, i, a, dif, porQue(salida, a, -1, true), 0); vende -= dif; }
+    else if (limitadas && tiene > 0 && a < M) dejarLimitadas(m, i, a, tiene, minimo / tiene);
+  }
+  if (solo >= 0) return;
+  const mes = m.p['banco.gasto'] * m.macro.L / 12, caja = yo.caja + m.lineaMargen[i];
+  if (caja < mes && reserva - caja > vende) venderParaGastos(m, i, yo, salida, reserva - caja - vende, invertible);
+}
+/**
+ * La posición está bien al precio de hoy, pero dejaría de estarlo si el precio se moviera más de su tolerancia b. Lo deja dicho:
+ * vende si sube más de b (lo que sobraría) y compra si baja más de b (lo que faltaría). Es lo mismo que haría en la próxima revisión.
+ */
+function dejarLimitadas(m, i, a, tiene, tolerancia) {
+  if (tolerancia > REAJUSTE_MAX) return;
+  const b = Math.max(REAJUSTE_MIN, tolerancia), p = m.precio[a];
+  encargar(m, i, a, -2 * b * tiene, MOTIVO.REBALANCEO, p * (1 + b), b);
+  encargar(m, i, a, 2 * b * tiene, MOTIVO.REBALANCEO, p * (1 - b), b);
+}
+/** El motivo que da la estrategia; si no da ninguno: la moda, si es la que manda en ese sentido, o ajustar algo que ya tenía. */
+function porQue(salida, a, signo, sigue) {
+  if (salida.motivo[a] !== MOTIVO.SENAL) return salida.motivo[a];
+  return salida.moda === signo ? MOTIVO.MODA : sigue ? MOTIVO.REBALANCEO : MOTIVO.SENAL;
+}
+
+/** No llega al gasto del mes: vende lo que su estrategia menos quiere (menor peso deseado − peso actual) hasta reponer el colchón. */
+function venderParaGastos(m, i, yo, salida, falta, invertible) {
+  const { peso } = salida, listo = m.tmp.ejecucion.listo.fill(0);
+  while (falta > 0) {
+    let peor = -1, menos = Infinity, valor = 0;
+    for (let a = 0; a < m.A; a++) {
+      const v = yo.acciones[a] * m.precio[a], w = peso[a];
+      if (!(v > 0) || listo[a] || w <= 0) continue;            // lo de peso 0 ya se vende entero
+      const x = w === w ? Math.min(0, w * invertible - v) : 0;   // «no lo toco» = lo quiere como está
+      const queda = v + x, orden = x / yo.patrimonio;
+      if (orden < menos || (orden === menos && queda > valor)) { peor = a; menos = orden; valor = queda; }
+    }
+    if (peor < 0) return;
+    listo[peor] = 1;
+    if (!(valor > 0)) continue;
+    encargar(m, i, peor, valor <= falta ? TODO : -falta, MOTIVO.GASTO, 0);
+    falta -= valor;
   }
 }
-function vender(m, t, a, q, salida, delta, motivo) {
-  if (q > 0) anadirOrden(m, t, a, -q, m.precio[a] * (1 - delta), delta, motivo);
+
+/** Manda al mercado el trozo de hoy de todos los encargos vigentes y olvida los demás. */
+export function enviarEncargos(m) {
+  const c = m.mercado.curso, t = m.tmp.ejecucion, vida = m.p['ejecucion.vigencia'], sinFomo = m.p['contrafactual.pararFomo'] === true;
+  let n = 0;
+  for (let e = 0; e < c.n; e++) {
+    const i = c.i[e], a = c.a[e], hoy = c.dia[e] === m.dia, toca = t.tocado[i];
+    if (!m.vivo[i] || m.idInv[i] !== c.id[e] || m.embargado[i] || m.dia - c.dia[e] >= vida) continue;
+    if (sinFomo && estrategiaDe(m, m.estr[i]).id === 'fomo') continue;
+    if (a < m.M && (!m.viva[a] || m.idEmp[a] !== c.idEmp[e])) continue;
+    if (!hoy && (toca === 1 || toca === 2 + a)) continue;
+    if (n !== e) for (const k of CAMPOS) c[k][n] = c[k][e];
+    if (!hoy && m.precio[a] !== m.mercado.cierre[a]) c.limite[n] *= m.precio[a] / m.mercado.cierre[a];
+    c.orden[n] = -1;
+    n++;
+  }
+  c.n = n;
+  // cada tramo seguido del mismo inversor se manda de una vez; los de hoy van al final de la lista
+  for (let e = 0; e < n;) {
+    let fin = e + 1;
+    while (fin < n && c.i[fin] === c.i[e]) fin++;
+    if (!t.forzado[c.i[e]]) enviar(m, c, t, c.i[e], e, fin);
+    e = fin;
+  }
 }
-/** Ninguna orden pasa del 10 % del volumen medio (con un suelo del 0,02 % de las acciones). Los fondos no tienen tope. */
-function tope(m, a, q) {
-  return a >= m.M ? q : Math.min(q, Math.max(1, Math.floor(0.1 * m.ind[a * IND_N + IND.VOLUMEN63]), Math.floor(0.0002 * m.emitidas[a])));
+
+function enviar(m, c, t, i, ini, fin) {
+  const { A, M, precio, pos } = m, cuenta = K + i, b = cuenta * A, r = azarInversor(m, m.idInv[i], USO.EJECUTAR);
+  const prisa = m.genes[i * GEN_N + GEN.prisa], cola = -1 / m.p['ejecucion.colaPrisa'], maxAccionista = m.p['ejecucion.maxAccionista'];
+  let pide = 0, espera = 0;
+  for (let e = ini; e < fin; e++) {
+    const a = c.a[e], p = precio[a], u = r.uniforme(), vende = c.resto[e] < 0;
+    if (c.delta[e] === 0 || c.motivo[e] === MOTIVO.STOP || c.motivo[e] === MOTIVO.GASTO) {
+      const d = c.delta[e] = Math.min(PRISA_MAX, prisa * exp(cola * ln(u)));
+      c.limite[e] = vende ? p * (1 - d) : c.limite[e] > 0 ? Math.min(c.limite[e], p * (1 + d)) : p * (1 + d);
+    }
+    if (vende) {
+      const q = Math.min(pos[b + a], c.resto[e] === TODO ? Infinity : Math.ceil(-c.resto[e] / p), tope(m, a));
+      if (q > 0) c.orden[e] = anadirOrden(m, cuenta, a, -q, c.limite[e], c.delta[e], c.motivo[e]);
+    } else if (c.limite[e] >= p) pide += comprable(m, a, b, c.resto[e], maxAccionista) * coste(m, a, c.limite[e]);
+    else espera += comprable(m, a, b, c.resto[e], maxAccionista) * coste(m, a, c.limite[e]);
+  }
+  // primero, lo que se puede comprar ya; las que esperan a que baje, con lo que quede
+  const caja = m.saldo[cuenta] + m.lineaMargen[i] - reservaDe(m, i) - t.gastado[i];
+  if (!(caja > 0) || !(pide + espera > 0)) return;
+  const f = pide > 0 ? Math.min(1, caja / pide) : 0, g = espera > 0 ? Math.min(1, (caja - f * pide) / espera) : 0;
+  for (let e = ini; e < fin; e++) {
+    if (!(c.resto[e] > 0)) continue;
+    const a = c.a[e], p = precio[a], parte = c.limite[e] >= p ? f : g, q = Math.floor(parte * comprable(m, a, b, c.resto[e], maxAccionista) / p);
+    if (!(q > 0)) continue;
+    c.orden[e] = anadirOrden(m, cuenta, a, q, c.limite[e], c.delta[e], c.motivo[e]);
+    t.gastado[i] += q * p * coste(m, a, c.limite[e]);
+  }
+}
+/** Lo que puede costar, por céntimo de hoy: hasta el límite, más comisión y horquilla. */
+function coste(m, a, limite) { return a >= m.M ? 1 : limite / m.precio[a] * (1.0005 + m.p['mercado.comision'] + horquilla(m, a)); }
+/** Céntimos que puede pedir hoy: el resto, sin pasar del tope del volumen ni del tope de accionista. */
+function comprable(m, a, b, resto, maxAccionista) {
+  if (a >= m.M) return resto;
+  return Math.max(0, Math.min(resto, m.precio[a] * Math.min(tope(m, a), Math.floor(maxAccionista * m.emitidas[a]) - m.pos[b + a])));
+}
+/** Acciones que caben en una orden. Los fondos no tienen tope: siempre hay participaciones. */
+export function tope(m, a, parte = m.p['ejecucion.parteVolumen']) {
+  return a >= m.M ? Infinity : Math.max(1, Math.floor(parte * m.ind[a * IND_N + IND.VOLUMEN63]) || 0, Math.floor(SUELO_VOLUMEN * m.emitidas[a]));
+}
+
+/** Después de las subastas y de los fondos: descuenta lo ejecutado y olvida los encargos cumplidos. */
+export function anotarEjecuciones(m) {
+  const c = m.mercado.curso, l = m.libro;
+  let n = 0;
+  for (let e = 0; e < c.n; e++) {
+    const a = c.a[e], p = m.precio[a], hecho = c.orden[e] >= 0 ? l.ejec[c.orden[e]] * p : 0;
+    let resto = c.resto[e];
+    if (resto !== TODO) resto -= hecho;
+    if (resto === TODO ? m.pos[(K + c.i[e]) * m.A + a] === 0 : c.resto[e] > 0 ? resto < p : resto > -p) continue;
+    if (n !== e) for (const k of CAMPOS) c[k][n] = c[k][e];
+    c.resto[n] = resto; c.orden[n] = -1;
+    n++;
+  }
+  c.n = n;
+  m.mercado.cierre.set(m.precio);
 }
