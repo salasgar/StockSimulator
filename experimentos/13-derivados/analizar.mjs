@@ -27,6 +27,9 @@ const d = await leer(join(AQUI, 'experimento.json')), { def, motor, lib, celda, 
 if (faltan.length) { console.error(`faltan ${faltan.length} simulaciones: ${faltan.slice(0, 5).join(', ')}…`); process.exit(1); }
 const otro = existsSync(join(AQUI, 'mercado', 'experimento.json')) ? await leer(join(AQUI, 'mercado', 'experimento.json'), copiaSinLimite(salidas)) : null;
 if (otro) { if (otro.faltan.length) console.error(`mercado/: faltan ${otro.faltan.length}`); for (const [k, v] of otro.celda) if (v.length) celda.set(k, v); }
+// Añadido después de ver los resultados: los brazos sin arbitraje, para entender por qué en C la bolsa se mueve cada día algo más que sin derivados.
+const arb = existsSync(join(AQUI, 'sin-arbitraje', 'experimento.json')) ? await leer(join(AQUI, 'sin-arbitraje', 'experimento.json')) : null;
+if (arb) { if (arb.faltan.length) console.error(`sin-arbitraje/: faltan ${arb.faltan.length}`); for (const [k, v] of arb.celda) if (v.length) celda.set(k, v); }
 const CONTROL = def.brazos[0].id;
 const [inf, hec] = await Promise.all(['analisis/inferencia.js', 'analisis/hechos.js'].map((f) => importarDe(motor.dir, f)));
 
@@ -59,6 +62,7 @@ for (const [p, nombre] of [['', 'conPrima'], ['sp.', 'sinPrima']]) { const e = c
 for (const id of ['A', 'B', 'E1', 'E2', 'E3', 'M', 'M3']) if (filas.has(id)) analisis.brazos[`${id}-C`] = compara(id, 'C');
 for (const id of ['E1', 'E2', 'E3', 'M', 'M3']) if (filas.has(id)) analisis.brazos[`${id}-D`] = compara(id, 'D');
 analisis.brazos['D-B'] = compara('D', 'B'); analisis.brazos['D-A'] = compara('D', 'A'); analisis.brazos['C-B'] = compara('C', 'B'); analisis.brazos['B-A'] = compara('B', 'A'); analisis.brazos['sp.D-sp.A'] = compara('sp.D', 'sp.A');
+if (filas.has('Ca') && filas.has('Da') && filas.has('Ba')) for (const [b, a] of [['Da', 'Ca'], ['Ca', 'Ba'], ['Da', 'Ba']]) analisis.brazos[`${b}-${a}`] = compara(b, a);
 for (const id of [...celda.keys()].filter((k) => celda.get(k)[0].extra.derivados)) {
   const l = celda.get(id).map((x) => x.extra.derivados), de = (f) => l.map(f), md = (f) => R(mediana(de(f)));
   analisis.contratos[id] = { n: l.length, abiertosFuturos: md((x) => x.volumen.Futuros[1]), abiertosCompra: md((x) => x.volumen.Compra[1]), abiertosVenta: md((x) => x.volumen.Venta[1]), cobertura: md((x) => x.cobertura), coberturaPeorAnio: R(Math.max(...de((x) => x.coberturaPeorAnio))),
@@ -100,7 +104,7 @@ for (const id of ['D', 'sp.D']) {
 for (const id of ['D', 'E3', 'M', 'M3']) if (celda.has(id)) { const l = celda.get(id).flatMap((x) => x.extra.peores); analisis.peoresDias[id] = { dias: l.length, caidaMedia: R(media(l.map((x) => x.ret))), cobertura: R(media(l.map((x) => x.cobertura))), coberturaMaxima: R(Math.max(...l.map((x) => x.cobertura))), seguroDinamico: R(media(l.map((x) => x.seguro || 0))) }; }
 
 // ---------------------------------------------------------------- resultados.json, en el formato del laboratorio
-const claves = ['crashesDecada', 'crashesDentroDecada', 'caidaCrash', 'volIndice', 'volMensual', 'bajistasSiglo', 'peorDia', 'desplomesSiglo', 'inerciaMensual', 'rentReal', 'perMediano'], brazos = def.brazos.concat(otro ? otro.def.brazos.filter((b) => filas.has(b.id)) : []);
+const claves = ['crashesDecada', 'crashesDentroDecada', 'caidaCrash', 'volIndice', 'volMensual', 'bajistasSiglo', 'peorDia', 'desplomesSiglo', 'inerciaMensual', 'rentReal', 'perMediano'], brazos = def.brazos.concat(...[otro, arb].map((x) => (x ? x.def.brazos.filter((b) => filas.has(b.id)) : [])));
 const cuenta = (v) => { const i = inf.intervalo(v); return { media: R(i.valor), mediana: R(mediana(v)), bajo: R(i.bajo), alto: R(i.alto) }; };
 const r = { formato: 1, id: def.id, titulo: def.titulo, pregunta: def.pregunta, version: def.version, codigo: motor.codigo, codigoDistinto: false, modelo: lib.VERSION_MODELO, anios: def.anios, calentamiento: def.calentamiento, semillas: def.semillas, control: CONTROL, principal: def.principal,
   faltan: [], desconocidas: [], recortado: 0, analisis,

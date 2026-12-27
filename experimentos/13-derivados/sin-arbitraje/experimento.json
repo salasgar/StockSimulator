@@ -1,0 +1,34 @@
+{
+ "id": "13-derivados-sin-arbitraje",
+ "titulo": "E13. Comprobación añadida después: sin arbitraje",
+ "pregunta": "En C la bolsa se mueve cada día algo más que sin derivados. ¿Es porque el arbitraje compra y vende fondo índice y la otra mitad de su operación, la de la mesa, no llega a la bolsa?",
+ "version": 1,
+ "brazos": [
+  {
+   "id": "Ca",
+   "nombre": "Contratos, pero la mesa se cubre fuera de la bolsa (nadie arbitra)",
+   "cambios": {
+    "derivados.activo": true,
+    "derivados.cobertura": "fuera"
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  },
+  {
+   "id": "Da",
+   "nombre": "Con derivados (nadie arbitra)",
+   "cambios": {
+    "derivados.activo": true
+   },
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  },
+  {
+   "id": "Ba",
+   "nombre": "Sin derivados, con la gente de D (nadie arbitra)",
+   "cambios": {},
+   "poblacion": {"apalancado":2,"aportacion":2,"aprendiz":2,"baja-volatilidad":2,"banco-central":2,"calidad":2,"comprar-mantener":2,"contraria":2,"dividendos":2,"equiponderada":2,"esperar-caida":2,"fomo":2,"growth":2,"imitador":2,"indexado":2,"medias-moviles":2,"momentum":2,"mono":2,"multifactor":2,"per":2,"permabear":2,"rotacion-sectorial":2,"sesenta-cuarenta":2,"stop-loss":2,"valor-intrinseco":2,"asegurado":1,"aseguradora":1,"bajista":1,"calls-cubiertas":1,"loteria":1,"seguro-dinamico":1,"tendencia-futuros":1,"valor-cubierto":1}
+  }
+ ],
+ "semillas": "1301-1312",
+ "anios": 25,
+ "calentamiento": 5
+}

@@ -569,12 +569,12 @@ Medido en el experimento 13 con 40 bolsas nuevas (semillas 1301 a 1340) de 25 a�
 Nadie dejó de pagar en 2000 años simulados, y el precio de la bolsa no se disparó ni se hundió del todo en ninguna.
 
 **Los hechos del apartado 12, con los derivados encendidos.** Deja de cumplirse el **14** (se negocia más cuando el precio se mueve): 0,14, y se pide 0,15; sin derivados, en las mismas semillas, 0,17. El 12 no se cumple, pero tampoco sin derivados cuando se mide desde el año 6. La
-inercia de un mes a otro sube a 0,148, al borde del 0,15. Los demás se cumplen. Quien use la bolsa con derivados tiene que saber que está algo peor calibrada que la de fábrica.
+inercia de un mes a otro queda en 0,148, al borde del 0,15, pero eso viene de la gente nueva y no de los contratos. Los demás se cumplen. Quien use la bolsa con derivados tiene que saber que está algo peor calibrada que la de fábrica.
 
 ### 17.4 ¿Estabilizan?
 
 No. Se compara la misma bolsa con la mesa cubriéndose dentro y fuera de ella. Crashes por siglo: +0,9 (−0,7 a 2,4) sobre 24, que según el criterio escrito antes es «no se nota»; sin la prima exterior, +2,0 (0,7 a 3,4) sobre 11, que es «desestabilizan».
-La bolsa se mueve menos de un día para otro (−0,6 puntos de volatilidad anual) y más de un mes para otro (+0,5), porque la mesa reparte sus órdenes en muchos días.
+La bolsa se mueve menos de un día para otro (−0,6 puntos de volatilidad anual) y algo más de un mes para otro (+0,5).
 
 **El resultado depende de dos decisiones de diseño.** Con los topes al triple, +3,3 (−0,3 a 7,3). Si además la mesa opera a cualquier precio, +7,0 (3,7 a 10,3); solo con esto último, +5,7 (1,3 a 10,3). De fábrica, en los cinco peores días de cada bolsa la cobertura es el 0,05 % de las ventas: el
 precio límite impide que se repita un 1987. Está todo en `experimentos/13-derivados/`.
