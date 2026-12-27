@@ -4,7 +4,7 @@ import { Azar } from '../azar.js';
 import { acotar, exp, ln, pot } from '../mates.js';
 
 /** Usos del azar de una empresa: cada uno, su secuencia. */
-export const PARA = Object.freeze({ NOTICIAS: 0, RESULTADOS: 1, SECTOR: 2, OPV: 3, PRIMA: 4 });
+export const PARA = Object.freeze({ NOTICIAS: 0, RESULTADOS: 1, SECTOR: 2, OPV: 3, PRIMA: 4, RACHAS: 5 });
 const EMPRESAS = 0x0e000000;      // separa estas semillas de las de los inversores
 
 /**

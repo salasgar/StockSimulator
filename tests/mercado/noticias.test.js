@@ -85,7 +85,7 @@ test('la prima exigida: baja el valor de todas según su beta, no toca los benef
   pasoEconomia(m);
   const c = m.macro, x = c.noticiaPrima;
   assert.ok(x !== 0 && c.prima !== 0);
-  cerca(c.valorPrima, -c.prima / (Math.log(2) / 4 + 0.04), 1e-12, 'un punto de prima, un 4,7 % de precio');
+  cerca(c.valorPrima, -c.prima / (Math.log(2) / 6 + 0.04), 1e-12, 'un punto de prima, un 6,4 % de precio');
   const beneficio = m.fund[2 * FUND_N + FUND.BENEF_ESP];
   decidir(m); decidir(m);
   for (const j of [1, 2, 6]) cerca(m.mercado.noticia[j], m.beta[j] * x, 1e-9, `empresa ${j}`);
@@ -98,7 +98,7 @@ test('la prima exigida: baja el valor de todas según su beta, no toca los benef
   assert.ok(sin.macro.prima === 0 && sin.macro.valorPrima === 0 && sin.macro.noticiaPrima === 0);
   let suma = 0, n = 0;
   for (let d = 0; d < 252 * 40; d++) { m.dia++; const a = c.valorPrima; pasoEconomia(m); if (a > -0.3 && a < 0.3) { suma += (c.valorPrima - a) ** 2; n++; } }
-  cerca(Math.sqrt(suma / n * 252), 0.025 / (Math.log(2) / 4 + 0.04), 0.012, 'agitación anual que trae');
+  cerca(Math.sqrt(suma / n * 252), 0.026 / (Math.log(2) / 6 + 0.04), 0.025, 'agitación anual que trae');
 });
 
 test('diferencias de opinión: la lectura media es la noticia, y quien la lee mejor que el mercado compra y quien peor, vende', () => {
@@ -124,4 +124,20 @@ test('diferencias de opinión: la lectura media es la noticia, y quien la lee me
   recordarNoticia(m, 3, 0.04, 0.01, true); cerca(m.mercado.falta[3], 0.03, 1e-12, 'falta');
   recordarNoticia(m, 3, 0, 0, true); cerca(m.mercado.falta[3], 0.03 * 2 ** (-1 / m.p['atencion.memoria']), 1e-9, 'olvido');
   recordarNoticia(m, 3, 0, 0, false); assert.equal(m.mercado.falta[3], 0, 'empresa nueva');
+});
+
+test('rachas: el tamaño medio de las noticias no cambia, las épocas duran lo que se pide y las malas noticias traen más', () => {
+  const serie = (mas) => {
+    const m = crearMundo({ ...P, ...mas }, 3), c = m.macro, r = [], x = [];
+    for (let d = 0; d < 252 * 300; d++) { m.dia++; r.push(c.racha); pasoEconomia(m); x.push(c.noticiaPrima); }
+    return { r, x };
+  };
+  const { r, x } = serie({}), n = r.length, ln = r.map(Math.log), media = ln.reduce((a, b) => a + b, 0) / n;
+  const cov = (h) => { let s = 0; for (let t = 0; t + h < n; t++) s += (ln[t] - media) * (ln[t + h] - media); return s / (n - h); };
+  cerca(r.reduce((a, b) => a + b * b, 0) / n, 1, 0.12, 'media de los cuadrados');
+  cerca(cov(50) / cov(0), 0.5, 0.1, 'a las 50 sesiones, la mitad');
+  let suben = 0, malas = 0;
+  for (let t = 0; t + 1 < n; t++) if (x[t] < -0.015) { malas++; if (r[t + 1] > r[t]) suben++; }
+  assert.ok(malas > 500 && suben / malas > 0.7, `${suben} de ${malas}`);
+  assert.ok(serie({ 'economia.rachas': 0 }).r.every((y) => y === 1), 'apagadas');
 });

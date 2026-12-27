@@ -11,6 +11,8 @@ import { PARA, azarEmpresa, tipoEmpresas, competencia, sumarCapital, inversion, 
 
 export const PARAMETROS = [
   { clave: 'empresas.noticias', nombre: 'Noticias', ayuda: 'Cada día llegan noticias de cada empresa, de su sector y de toda la economía que cambian el beneficio que se espera', defecto: true, cambio: 'nada' },
+  { clave: 'empresas.noticiaComun', nombre: 'Tamaño de las noticias de la economía', ayuda: 'Lo que cambia en un día normal, por una noticia general, el beneficio que se espera de todas las empresas', defecto: 0.0065, min: 0, max: 0.02, cambio: 'nada', avanzado: true },
+  { clave: 'empresas.noticiaPropia', nombre: 'Tamaño de las noticias de una empresa', ayuda: 'Lo que cambia en un día normal, por una noticia suya, el beneficio que se espera de ella', defecto: 0.010, min: 0, max: 0.03, cambio: 'nada', avanzado: true },
   { clave: 'empresas.sorpresas', nombre: 'Sorpresas en los resultados', ayuda: 'Al publicar, lo que se aparta de lo previsto cambia también lo que se espera después', defecto: true, cambio: 'nada' },
   { clave: 'empresas.recompras', nombre: 'Recompras de acciones', ayuda: 'La empresa a la que le sobra caja compra sus propias acciones y las amortiza. Apagado: reparte lo que le sobra como dividendo', defecto: true, cambio: 'nada' },
   { clave: 'empresas.ruido', nombre: 'Suerte en el negocio', ayuda: 'Cuánto cambia por azar la rentabilidad de una empresa en un trimestre', defecto: 0.012, min: 0, max: 0.05, unidad: 'puntos', cambio: 'nada', avanzado: true },
@@ -106,14 +108,14 @@ export function pasoEmpresas(m) {
   const { fund, econ, p } = m;
   econ.divHoy.fill(0);
   sumarCapital(m);
-  const noticias = p['empresas.noticias'], comun = noticias ? 0.005 * azarEmpresa(m, -1, PARA.NOTICIAS).student(4) : 0;
+  const noticias = p['empresas.noticias'], comun = noticias ? p['empresas.noticiaComun'] * m.macro.racha * azarEmpresa(m, -1, PARA.NOTICIAS).student(4) : 0;
   const deSector = m.tmp.deSector || (m.tmp.deSector = new Float64Array(SECTORES.length));
   for (let s = 0; s < SECTORES.length; s++) deSector[s] = noticias ? (esEnergia(s) ? 0.008 : 0.004) * azarEmpresa(m, -2 - s, PARA.SECTOR).student(4) : 0;
   for (let j = 0; j < m.M; j++) {
     if (!m.viva[j]) continue;
     const f = j * FUND_N;
     let x = 0.996 * fund[f + FUND.X];
-    if (noticias) x += 0.010 * azarEmpresa(m, m.idEmp[j], PARA.NOTICIAS).student(4) + m.beta[j] * comun + deSector[m.sector[j]];
+    if (noticias) x += p['empresas.noticiaPropia'] * azarEmpresa(m, m.idEmp[j], PARA.NOTICIAS).student(4) + m.beta[j] * comun + deSector[m.sector[j]];
     fund[f + FUND.X] = acotar(x, -1, 1);
     if (m.dia % DIAS_TRIM === fund[f + FUND.FASE]) { if (j === m.banco) publicarBanco(m, j); else publicar(m, j); }
     ponerEsperado(m, j);
