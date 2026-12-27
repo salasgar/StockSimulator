@@ -1,0 +1,28 @@
+--- a/js/motor/mercado/ejecucion.js
++++ b/js/motor/mercado/ejecucion.js
+@@ -56,6 +56,8 @@
+   c.limite[e] = limite > 0 ? limite : 0;             // el del día y la prisa los pone enviar()
+ }
+ 
++const SIGUE = new WeakMap();
++function sigueDe(m) { let x = SIGUE.get(m); if (!x) SIGUE.set(m, x = new Int32Array(m.N * m.A)); return x; }
+ /** Céntimos que el inversor quiere tener siempre en efectivo. */
+ function reservaDe(m, i) { return m.genes[i * GEN_N + GEN.colchon] * m.p['banco.gasto'] * m.macro.L / 12; }
+ 
+@@ -70,6 +72,7 @@
+   let vende = 0;
+   for (let a = solo < 0 ? 0 : solo, fin = solo < 0 ? A : solo + 1; a < fin; a++) {
+     const w = peso[a];
++    if (w !== w && solo < 0) sigueDe(m)[i * A + a] = m.dia + 1;
+     if (w !== w || (a < M && !m.viva[a])) continue;
+     const tiene = yo.acciones[a] * m.precio[a], dif = w * invertible - tiene;
+     if (!(w > 0)) { if (tiene > 0 && !(sinStops && motivo[a] === MOTIVO.STOP)) { encargar(m, i, a, TODO, porQue(salida, a, -1, false), 0); vende += tiene; } continue; }
+@@ -143,7 +146,7 @@
+     const hoy = c.dia[e] === m.dia;
+     if (sinFomo && estrategiaDe(m, m.estr[i]).id === 'fomo') continue;
+     if (a < m.M && (!m.viva[a] || m.idEmp[a] !== c.idEmp[e])) continue;
+-    if (!hoy && (toca === 1 || toca === 2 + a)) continue;
++    if (!hoy && (toca === 2 + a || (toca === 1 && !(estrategiaDe(m, m.estr[i]).matizable && sigueDe(m)[i * m.A + a] === m.dia + 1)))) continue;
+     if (n !== e) for (const k of CAMPOS) c[k][n] = c[k][e];
+     if (!hoy && m.precio[a] !== m.mercado.cierre[a]) c.limite[n] *= m.precio[a] / m.mercado.cierre[a];
+     if (!hoy) c.limite[n] *= segunNoticia(m, i, a);

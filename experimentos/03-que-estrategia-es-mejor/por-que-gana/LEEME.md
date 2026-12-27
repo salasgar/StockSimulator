@@ -4,7 +4,7 @@ Los programas y las tablas del apartado «Por qué gana comprar y mantener» de 
 buscar una explicación. Hacen falta Node y Python con `numpy`.
 
 ```
-node volcar.mjs <carpeta> 201 202 …            # repite esas simulaciones y guarda lo crudo de cada día (unos 200 MB por semilla)
+node volcar.mjs <carpeta> 201 202 …            # repite esas simulaciones y guarda lo crudo de cada día (unos 250 MB por semilla)
 python3 uno.py <carpeta>/s201 <carpeta>/s202 … # y lo mismo con los demás .py: cada uno explica en su primera línea qué calcula
 node variantes.mjs <fichero.jsonl> sin-recompras '{"empresas.recompras":false}' 201 202 …   # la ventaja de cada estrategia con una regla cambiada
 python3 juntar.py <fichero.jsonl>              # la compara con la variante normal, que tiene que estar hecha en laboratorio/salidas/

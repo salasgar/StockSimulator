@@ -6,7 +6,7 @@ import { explicarCrash } from '../../js/motor/analisis/explicar.js';
 import { hechosEstilizados, HECHOS } from '../../js/motor/analisis/hechos.js';
 import { listaCaidas, ganadoresPerdedores, cascada, conNombres, ventanaContrafactual, mecanismosPosibles, MECANISMOS } from '../../js/ui/vistas/crashes/calculos.js';
 import { primerDia, bandaDe } from '../../js/ui/vistas/crashes/comun.js';
-import { darFormato, textoRango, estadoHecho, resumenHechos, etiquetasDe, valoresDe, DE_FUERA } from '../../js/ui/vistas/crashes/realismo-calculos.js';
+import { darFormato, textoRango, estadoHecho, resumenHechos, etiquetasDe, valoresDe, DE_FUERA, inercia } from '../../js/ui/vistas/crashes/realismo-calculos.js';
 import { medidasDe, filasDe, diferenciasDe, semillasDe, avisosDe, buscarEnIndice, estrategiasDeBrazo } from '../../js/ui/vistas/experimentos/analisis.js';
 import { medida, escribir, porGrupos, nombreEstrategia, cambiosEnPalabras } from '../../js/ui/vistas/experimentos/medidas.js';
 import { bloques, trozos } from '../../js/ui/vistas/experimentos/markdown.js';
@@ -119,4 +119,14 @@ test('con una simulación de verdad se explican las caídas y se miden los hecho
   const claves = Object.keys(aplanar(resumenSimulacion(e)));
   assert.ok(claves.length > 100);
   assert.deepEqual(claves.filter((k) => !medida(k, []).conocida), [], 'medidas del análisis sin nombre en español');
+});
+
+test('inercia: una serie al azar da lo mismo a cualquier plazo; una que se encadena, más cuanto más largo', () => {
+  let s = 7;
+  const azar = () => { s = (s * 48271) % 2147483647; return s / 2147483647 - 0.5; };
+  const serie = (parte) => { const p = [100]; let r = 0; for (let i = 0; i < 252 * 60; i++) { r = parte * r + azar() * 0.02; p.push(p[i] * Math.exp(r)); } return p; };
+  const a = inercia(serie(0)), b = inercia(serie(0.9));
+  assert.ok(Math.abs(a.volMes / a.volDia - 1) < 0.1 && Math.abs(a.volAnio / a.volDia - 1) < 0.25 && Math.abs(a.acfMes) < 0.1);
+  assert.ok(b.volMes > 1.5 * b.volDia);
+  assert.ok(Number.isNaN(inercia([1, 1.1, 1.05]).volAnio) && Number.isNaN(inercia([1, 1.1, 1.05]).acfMes));
 });

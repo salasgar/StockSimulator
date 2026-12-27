@@ -79,3 +79,23 @@ export function resumenHechos(hechos) {
   const cuantos = (l) => ({ medidos: l.length, cumplen: l.filter((x) => x.cumple).length }), com = cuantos(medidos.filter((x) => !x.calibra));
   return { comprueban: com.medidos, cumplenComprueban: com.cumplen, medidos: medidos.length, cumplen: medidos.filter((x) => x.cumple).length, calibran: cal.length, cumplenCalibran: cal.filter((x) => x.cumple).length };
 }
+
+/**
+ * La inercia del índice, que no está entre los 17 hechos: cuánto se mueve (al año) según el plazo con que se mida, y cuánto se parece un mes al anterior. Sin
+ * inercia, los plazos dan lo mismo. Las mismas cuentas que datos/inercia.mjs, para poder ponerlas al lado. Faltan (NaN) si no hay al menos cuatro tramos.
+ */
+export function inercia(precios) {
+  const n = precios.length - 1, c = new Float64Array(n + 1);
+  const m = Math.log(precios[n] / precios[0]) / n;
+  for (let i = 1; i <= n; i++) c[i] = Math.log(precios[i] / precios[0]) - m * i;
+  const vol = (q) => {
+    if (n < 4 * q) return NaN;
+    let s = 0;
+    for (let i = 0; i + q <= n; i++) s += (c[i + q] - c[i]) ** 2;
+    return Math.sqrt(s / (n - q + 1) / q * n / (n - q + 1) * 252);
+  };
+  const k = Math.floor(n / 21), x = Array.from({ length: k }, (_, i) => c[21 * i + 21] - c[21 * i]), media = x.reduce((a, b) => a + b, 0) / k;
+  let arriba = 0, abajo = 0;
+  for (let i = 0; i < k; i++) { abajo += (x[i] - media) ** 2; if (i) arriba += (x[i] - media) * (x[i - 1] - media); }
+  return { volDia: vol(1), volMes: vol(21), volTrimestre: vol(63), volAnio: vol(252), acfMes: k >= 24 ? arriba / abajo : NaN };
+}

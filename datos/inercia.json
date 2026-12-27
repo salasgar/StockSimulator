@@ -1,0 +1,382 @@
+{
+ "titulo": "La inercia del índice: cuánto se mueve la bolsa según el plazo con que se mida",
+ "como": "node datos/inercia.mjs <carpeta>",
+ "fuente": "Bolsa de EE. UU.: Kenneth R. French, Data Library, factores diarios (CRSP), con dividendos; ventanas de 40 años, que se solapan. Simulador: semillas 101 a 108, 40 años tras 5 de rodaje.",
+ "real": {
+  "ventanas": {
+   "mediana": {
+    "volDia": 0.1467,
+    "volMes": 0.1605,
+    "volTrimestre": 0.1604,
+    "volAnio": 0.1631,
+    "acfMes": 0.0119,
+    "acfDia": 0.1213,
+    "acfDiaPrimeraMitad": 0.1394,
+    "acfDiaSegundaMitad": 0.1414,
+    "crashesSiglo": 16.5261
+   },
+   "minimo": {
+    "volDia": 0.1158,
+    "volMes": 0.1421,
+    "volTrimestre": 0.1451,
+    "volAnio": 0.1517,
+    "acfMes": -0.0385,
+    "acfDia": -0.0433,
+    "acfDiaPrimeraMitad": 0.0481,
+    "acfDiaSegundaMitad": -0.1054,
+    "crashesSiglo": 7.3893
+   },
+   "maximo": {
+    "volDia": 0.1821,
+    "volMes": 0.2021,
+    "volTrimestre": 0.215,
+    "volAnio": 0.228,
+    "acfMes": 0.0935,
+    "acfDia": 0.2027,
+    "acfDiaPrimeraMitad": 0.2446,
+    "acfDiaSegundaMitad": 0.2427,
+    "crashesSiglo": 27.1138
+   },
+   "cada": {
+    "1927-1966": {
+     "volDia": 0.1788,
+     "volMes": 0.2021,
+     "volTrimestre": 0.215,
+     "volAnio": 0.228,
+     "acfMes": 0.0935,
+     "acfDia": 0.0864,
+     "acfDiaPrimeraMitad": 0.0722,
+     "acfDiaSegundaMitad": 0.1476,
+     "crashesSiglo": 27.1138
+    },
+    "1937-1976": {
+     "volDia": 0.1323,
+     "volMes": 0.1567,
+     "volTrimestre": 0.1599,
+     "volAnio": 0.1707,
+     "acfMes": 0.0639,
+     "acfDia": 0.1614,
+     "acfDiaPrimeraMitad": 0.116,
+     "acfDiaSegundaMitad": 0.2313,
+     "crashesSiglo": 16.5261
+    },
+    "1947-1986": {
+     "volDia": 0.1158,
+     "volMes": 0.1421,
+     "volTrimestre": 0.1451,
+     "volAnio": 0.1517,
+     "acfMes": 0.0119,
+     "acfDia": 0.2027,
+     "acfDiaPrimeraMitad": 0.1394,
+     "acfDiaSegundaMitad": 0.2427,
+     "crashesSiglo": 7.3893
+    },
+    "1957-1996": {
+     "volDia": 0.1256,
+     "volMes": 0.1493,
+     "volTrimestre": 0.1544,
+     "volAnio": 0.1518,
+     "acfMes": -0.004,
+     "acfDia": 0.1863,
+     "acfDiaPrimeraMitad": 0.2446,
+     "acfDiaSegundaMitad": 0.1414,
+     "crashesSiglo": 10.0089
+    },
+    "1967-2006": {
+     "volDia": 0.1467,
+     "volMes": 0.1605,
+     "volTrimestre": 0.1613,
+     "volAnio": 0.1631,
+     "acfMes": -0.0147,
+     "acfDia": 0.1213,
+     "acfDiaPrimeraMitad": 0.2431,
+     "acfDiaSegundaMitad": 0.0468,
+     "crashesSiglo": 17.5209
+    },
+    "1977-2016": {
+     "volDia": 0.1681,
+     "volMes": 0.1621,
+     "volTrimestre": 0.1612,
+     "volAnio": 0.1644,
+     "acfMes": 0.0195,
+     "acfDia": 0.0141,
+     "acfDiaPrimeraMitad": 0.1411,
+     "acfDiaSegundaMitad": -0.0449,
+     "crashesSiglo": 14.9851
+    },
+    "1987-2026": {
+     "volDia": 0.1821,
+     "volMes": 0.1665,
+     "volTrimestre": 0.1604,
+     "volAnio": 0.1611,
+     "acfMes": -0.0385,
+     "acfDia": -0.0433,
+     "acfDiaPrimeraMitad": 0.0481,
+     "acfDiaSegundaMitad": -0.1054,
+     "crashesSiglo": 17.5802
+    }
+   }
+  },
+  "todo": {
+   "volDia": 0.1712,
+   "volMes": 0.1812,
+   "volTrimestre": 0.1859,
+   "volAnio": 0.1924,
+   "acfMes": 0.0452,
+   "acfDia": 0.047,
+   "acfDiaPrimeraMitad": 0.1023,
+   "acfDiaSegundaMitad": -0.0081,
+   "crashesSiglo": 20.0759
+  }
+ },
+ "simulador": {
+  "mediana": {
+   "volDia": 0.1388,
+   "volMes": 0.1893,
+   "volTrimestre": 0.2184,
+   "volAnio": 0.216,
+   "acfMes": 0.2279,
+   "acfDia": 0.0451,
+   "acfDiaPrimeraMitad": 0.1198,
+   "acfDiaSegundaMitad": -0.0232,
+   "crashesSiglo": 13.75
+  },
+  "minimo": {
+   "volDia": 0.1227,
+   "volMes": 0.1663,
+   "volTrimestre": 0.1885,
+   "volAnio": 0.1606,
+   "acfMes": 0.1773,
+   "acfDia": 0.0133,
+   "acfDiaPrimeraMitad": 0.0945,
+   "acfDiaSegundaMitad": -0.1447,
+   "crashesSiglo": 7.5
+  },
+  "maximo": {
+   "volDia": 0.1586,
+   "volMes": 0.2294,
+   "volTrimestre": 0.2774,
+   "volAnio": 0.2997,
+   "acfMes": 0.3112,
+   "acfDia": 0.0716,
+   "acfDiaPrimeraMitad": 0.127,
+   "acfDiaSegundaMitad": 0.0334,
+   "crashesSiglo": 27.5
+  },
+  "cada": {
+   "101": {
+    "volDia": 0.1227,
+    "volMes": 0.1663,
+    "volTrimestre": 0.1885,
+    "volAnio": 0.172,
+    "acfMes": 0.2103,
+    "acfDia": 0.0679,
+    "acfDiaPrimeraMitad": 0.1031,
+    "acfDiaSegundaMitad": 0.0334,
+    "crashesSiglo": 7.5
+   },
+   "102": {
+    "volDia": 0.1307,
+    "volMes": 0.1872,
+    "volTrimestre": 0.2182,
+    "volAnio": 0.2173,
+    "acfMes": 0.2782,
+    "acfDia": 0.0564,
+    "acfDiaPrimeraMitad": 0.1262,
+    "acfDiaSegundaMitad": -0.0291,
+    "crashesSiglo": 12.5
+   },
+   "103": {
+    "volDia": 0.1401,
+    "volMes": 0.1816,
+    "volTrimestre": 0.204,
+    "volAnio": 0.2071,
+    "acfMes": 0.1932,
+    "acfDia": 0.0133,
+    "acfDiaPrimeraMitad": 0.1225,
+    "acfDiaSegundaMitad": -0.0613,
+    "crashesSiglo": 12.5
+   },
+   "104": {
+    "volDia": 0.1375,
+    "volMes": 0.1969,
+    "volTrimestre": 0.2451,
+    "volAnio": 0.2705,
+    "acfMes": 0.2935,
+    "acfDia": 0.0409,
+    "acfDiaPrimeraMitad": 0.1202,
+    "acfDiaSegundaMitad": -0.0131,
+    "crashesSiglo": 25
+   },
+   "105": {
+    "volDia": 0.1502,
+    "volMes": 0.2148,
+    "volTrimestre": 0.2774,
+    "volAnio": 0.2997,
+    "acfMes": 0.3112,
+    "acfDia": 0.0241,
+    "acfDiaPrimeraMitad": 0.127,
+    "acfDiaSegundaMitad": -0.1447,
+    "crashesSiglo": 15
+   },
+   "106": {
+    "volDia": 0.1586,
+    "volMes": 0.2294,
+    "volTrimestre": 0.2672,
+    "volAnio": 0.2663,
+    "acfMes": 0.2368,
+    "acfDia": 0.0716,
+    "acfDiaPrimeraMitad": 0.1194,
+    "acfDiaSegundaMitad": 0.0246,
+    "crashesSiglo": 27.5
+   },
+   "107": {
+    "volDia": 0.1489,
+    "volMes": 0.1914,
+    "volTrimestre": 0.2186,
+    "volAnio": 0.2148,
+    "acfMes": 0.219,
+    "acfDia": 0.0408,
+    "acfDiaPrimeraMitad": 0.0945,
+    "acfDiaSegundaMitad": -0.0595,
+    "crashesSiglo": 22.5
+   },
+   "108": {
+    "volDia": 0.1335,
+    "volMes": 0.1791,
+    "volTrimestre": 0.1966,
+    "volAnio": 0.1606,
+    "acfMes": 0.1773,
+    "acfDia": 0.0493,
+    "acfDiaPrimeraMitad": 0.112,
+    "acfDiaSegundaMitad": -0.0174,
+    "crashesSiglo": 12.5
+   }
+  }
+ },
+ "sinNoticiasDeFuera": {
+  "mediana": {
+   "volDia": 0.0958,
+   "volMes": 0.1387,
+   "volTrimestre": 0.1507,
+   "volAnio": 0.1336,
+   "acfMes": 0.1549,
+   "acfDia": 0.0616,
+   "acfDiaPrimeraMitad": 0.1348,
+   "acfDiaSegundaMitad": -0.0093,
+   "crashesSiglo": 5
+  },
+  "minimo": {
+   "volDia": 0.0908,
+   "volMes": 0.1135,
+   "volTrimestre": 0.1158,
+   "volAnio": 0.1007,
+   "acfMes": 0.077,
+   "acfDia": 0.0152,
+   "acfDiaPrimeraMitad": 0.072,
+   "acfDiaSegundaMitad": -0.0587,
+   "crashesSiglo": 0
+  },
+  "maximo": {
+   "volDia": 0.1,
+   "volMes": 0.1499,
+   "volTrimestre": 0.1734,
+   "volAnio": 0.1601,
+   "acfMes": 0.261,
+   "acfDia": 0.1006,
+   "acfDiaPrimeraMitad": 0.1654,
+   "acfDiaSegundaMitad": 0.0489,
+   "crashesSiglo": 7.5
+  },
+  "cada": {
+   "101": {
+    "volDia": 0.0982,
+    "volMes": 0.1413,
+    "volTrimestre": 0.1505,
+    "volAnio": 0.1265,
+    "acfMes": 0.1515,
+    "acfDia": 0.0836,
+    "acfDiaPrimeraMitad": 0.1442,
+    "acfDiaSegundaMitad": 0.0187,
+    "crashesSiglo": 5
+   },
+   "102": {
+    "volDia": 0.1,
+    "volMes": 0.1386,
+    "volTrimestre": 0.1532,
+    "volAnio": 0.1544,
+    "acfMes": 0.1888,
+    "acfDia": 0.0152,
+    "acfDiaPrimeraMitad": 0.0987,
+    "acfDiaSegundaMitad": -0.0587,
+    "crashesSiglo": 5
+   },
+   "103": {
+    "volDia": 0.0958,
+    "volMes": 0.143,
+    "volTrimestre": 0.151,
+    "volAnio": 0.1358,
+    "acfMes": 0.148,
+    "acfDia": 0.1006,
+    "acfDiaPrimeraMitad": 0.1654,
+    "acfDiaSegundaMitad": 0.0131,
+    "crashesSiglo": 5
+   },
+   "104": {
+    "volDia": 0.0959,
+    "volMes": 0.1499,
+    "volTrimestre": 0.1734,
+    "volAnio": 0.1601,
+    "acfMes": 0.2464,
+    "acfDia": 0.1005,
+    "acfDiaPrimeraMitad": 0.1522,
+    "acfDiaSegundaMitad": 0.0489,
+    "crashesSiglo": 7.5
+   },
+   "105": {
+    "volDia": 0.0908,
+    "volMes": 0.1227,
+    "volTrimestre": 0.1339,
+    "volAnio": 0.1314,
+    "acfMes": 0.1583,
+    "acfDia": 0.0278,
+    "acfDiaPrimeraMitad": 0.072,
+    "acfDiaSegundaMitad": -0.0146,
+    "crashesSiglo": 0
+   },
+   "106": {
+    "volDia": 0.0969,
+    "volMes": 0.1285,
+    "volTrimestre": 0.1289,
+    "volAnio": 0.1158,
+    "acfMes": 0.077,
+    "acfDia": 0.0565,
+    "acfDiaPrimeraMitad": 0.1277,
+    "acfDiaSegundaMitad": -0.0198,
+    "crashesSiglo": 0
+   },
+   "107": {
+    "volDia": 0.093,
+    "volMes": 0.1135,
+    "volTrimestre": 0.1158,
+    "volAnio": 0.1007,
+    "acfMes": 0.0923,
+    "acfDia": 0.0383,
+    "acfDiaPrimeraMitad": 0.0977,
+    "acfDiaSegundaMitad": -0.0294,
+    "crashesSiglo": 2.5
+   },
+   "108": {
+    "volDia": 0.095,
+    "volMes": 0.1389,
+    "volTrimestre": 0.161,
+    "volAnio": 0.1493,
+    "acfMes": 0.261,
+    "acfDia": 0.0668,
+    "acfDiaPrimeraMitad": 0.1418,
+    "acfDiaSegundaMitad": -0.004,
+    "crashesSiglo": 5
+   }
+  }
+ }
+}

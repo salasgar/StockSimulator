@@ -3,8 +3,9 @@ import { h, boton } from '../controles.js';
 import { crearGrafica, crearHistograma } from '../graficas/graficas.js';
 import { hechosEstilizados } from '../../motor/analisis/hechos.js';
 import { rentabilidades, absolutos, autocorrelacion } from '../../motor/analisis/estadistica.js';
+import { numero, porcentaje } from '../formato.js';
 import { explica, seccion, tablaSimple, primerDia, alAvanzar } from './crashes/comun.js';
-import { estadoHecho, resumenHechos, textoRango, etiquetasDe, valoresDe, darFormato, SIGNIFICADO, ETIQUETAS, DE_FUERA } from './crashes/realismo-calculos.js';
+import { estadoHecho, resumenHechos, textoRango, etiquetasDe, valoresDe, darFormato, SIGNIFICADO, ETIQUETAS, DE_FUERA, inercia } from './crashes/realismo-calculos.js';
 
 let sesion = null;
 
@@ -15,9 +16,9 @@ export default {
   montar(cont, cliente) {
     const s = sesion = { grafs: [], vivo: true };
     const rodaje = cliente.info.parametros['evolucion.rodaje'] ?? 0;
-    const cuerpo = h('div', { class: 'cr-bloque' }); let referencia = null, ocho = null;
+    const cuerpo = h('div', { class: 'cr-bloque' }); let referencia = null, ocho = null, plazos = null;
     const leer = (ruta) => fetch(ruta).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([leer('datos/referencia-real.json'), leer('datos/realismo.json')]).then(([a, b]) => { referencia = a; ocho = b?.punto ?? null; if (s.e && s.vivo) pintar(s.e); });
+    Promise.all([leer('datos/referencia-real.json'), leer('datos/realismo.json'), leer('datos/inercia.json')]).then(([a, b, c]) => { referencia = a; ocho = b?.punto ?? null; plazos = c; if (s.e && s.vivo) pintar(s.e); });
     cont.append(h('div', {}, h('h2', {}, '¿Se parece a una bolsa de verdad?'),
       explica('Diecisiete cosas que se cumplen en casi todas las bolsas reales, medidas en esta simulación. No todas valen lo mismo: unas se usaron para ajustar el simulador, otras vienen puestas desde fuera y solo unas pocas son una prueba de verdad. Cada una lleva su etiqueta.')),
     cuerpo,
@@ -35,6 +36,13 @@ export default {
           h('div', {}, h('dt', {}, 'De calibración'), h('dd', {}, `${r.cumplenCalibran} de ${r.calibran} se cumplen`), h('dd', { class: 'cr-ayuda' }, 'Se ajustó el simulador para que salieran')),
           h('div', {}, h('dt', {}, 'De comprobación'), h('dd', {}, `${r.cumplenComprueban} de ${r.comprueban} se cumplen`), h('dd', { class: 'cr-ayuda' }, 'No se usaron para ajustar: son la prueba'))),
         h('div', { class: 'fila-botones' }, boton('Volver a medir', () => repetir.ya()))));
+      const suya = inercia(e.global), pct = (v) => (Number.isFinite(v) ? porcentaje(v, { decimales: 1 }) : '—'), dos = (v) => (Number.isFinite(v) ? numero(v, 2) : '—');
+      const filaPlazo = (k, nombre, f) => [nombre, f(suya[k]), f(plazos?.simulador.mediana[k]), plazos ? `${f(plazos.real.ventanas.mediana[k])} (de ${f(plazos.real.ventanas.minimo[k])} a ${f(plazos.real.ventanas.maximo[k])})` : '—'];
+      cuerpo.append(seccion('Uno que no cumple: la inercia',
+        explica('No está entre los 17: se miró después, y la bolsa simulada falla. De un día a otro se mueve como una real. De un mes a otro o de un año a otro, bastante más, porque las subidas y las bajadas se encadenan durante semanas. Ayuda a quien sigue la tendencia, perjudica a quien compra lo que cae y puede alargar las caídas.'),
+        tablaSimple(['Cuánto se mueve el índice en un año, medido…', 'Esta simulación', 'Ocho simulaciones (mediana)', 'La bolsa de EE. UU. desde 1927'], [
+          filaPlazo('volDia', 'de un día a otro', pct), filaPlazo('volMes', 'de un mes a otro', pct), filaPlazo('volTrimestre', 'de un trimestre a otro', pct), filaPlazo('volAnio', 'de un año a otro', pct),
+          filaPlazo('acfMes', 'Cuánto se parece un mes al anterior (0 = nada, 1 = del todo)', dos)], { apilada: true })));
       cuerpo.append(seccion('Cómo leer las etiquetas', h('dl', { class: 'cr-leyenda' }, Object.keys(ETIQUETAS).map((id) => h('div', {}, h('dt', {}, chip(id)), h('dd', {}, ETIQUETAS[id].que, ` Hechos ${cuales(id)}.`)))),
         explica('Las noticias de fuera son de dos tipos: las que cambian lo que se le pide a la bolsa a cambio del riesgo, y las rachas (épocas en que las noticias son más grandes). Las inventa el programa al azar; ningún inversor las causa. La columna «Sin noticias de fuera» dice qué sale al apagarlas.')));
       const lista = (l) => h('ul', { class: 'cr-valores' }, l.map((v) => h('li', {}, v)));

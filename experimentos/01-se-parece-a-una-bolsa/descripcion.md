@@ -31,14 +31,16 @@ Los límites de cada rasgo se fijaron antes, a partir de datos de la bolsa de Es
 
 Los seis rasgos que no están en la tabla se cumplen en los dos casos. Entre paréntesis, el intervalo del 95 %: lo que puede variar la media por la suerte de las veinte bolsas.
 
-**Los crashes van a menos con los años.** En los primeros veinte años hay unos 27 por siglo, y a partir de ahí bastantes menos. Por eso la cifra cambia según cuántos años se miren.
+**Con los crashes acierta más o menos en cuántos hay.** Contados igual, en la bolsa de Estados Unidos salen 20 por siglo desde 1926.
+
+**Y van a menos con los años.** En los primeros veinte años hay unos 27 por siglo, y a partir de ahí bastantes menos. Por eso la cifra cambia según cuántos años se miren.
 
 **Lo que se esperaba y no ha salido.** Se esperaba que los monos fallaran también en tres o cuatro rasgos más, como que lo de ayer no sirva para adivinar lo de hoy o cuánto cambian de manos las acciones. No fallan.
 
 # Lo que no se puede concluir
 
 - **Que el modelo explique la bolsa.** Que dos cosas se parezcan no significa que funcionen igual. Que los días agitados vengan juntos, por ejemplo, está puesto desde fuera: las noticias del programa ya llegan a rachas.
-- **Que no se pueda adivinar nada.** Lo de ayer apenas dice nada de lo de hoy, pero ese rasgo solo mira un día. En ocho bolsas miradas aparte, el índice tenía rachas de semanas y meses, más que una serie al azar. Y el valor cercano a cero es la media de una primera mitad con algo de inercia y una segunda con un poco de rebote.
+- **Que se mueva como una bolsa a cualquier plazo.** Este es un rasgo que no estaba en la lista, se miró después **y no se cumple**. En ocho bolsas aparte, el índice se mueve de un día a otro como el de Estados Unidos (13,9 y 14,7 % al año), pero de un año a otro, bastante más (21,6 y 16,3 %). Es porque tiene inercia: cada mes se parece algo al anterior (0,23, cuando en la real es casi 0). «Lo de ayer no sirve para adivinar lo de hoy» no lo ve, porque solo mira un día.
 - **Que cumpla de sobra.** Hay demasiadas caídas del 20 %: en 12 de las 20 bolsas se pasa del límite, y el rasgo se da por bueno solo porque en las caídas se mira la media. Con la bolsa de en medio, 34, no pasaría. Y la relación entre lo que se negocia y lo que se mueve el precio es mucho más débil que en la bolsa real (0,17 frente a 0,28-0,63).
 - **Que los 17 aciertos sean 17 pruebas.** Once de los rasgos se usaron para ajustar el programa (con otras semillas). Solo seis son una comprobación limpia, y cuatro de esos seis los cumple a menudo hasta una serie de números al azar.
 
