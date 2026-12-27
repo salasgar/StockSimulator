@@ -2,12 +2,12 @@
   "id": "02-liga-de-monos",
   "titulo": "E2. La liga de monos",
   "pregunta": "Si las 25 estrategias fueran la misma (el mono, que compra al azar) con 25 nombres distintos, ¿cuánto ganaría la mejor por pura suerte? ¿Y cuánto se separan dos mitades idénticas de una misma estrategia dentro de la mezcla normal?",
-  "hipotesis": "La mejor de 25 monos idénticos saca una ventaja positiva y una cuota final muy por encima de la que le toca (1/25), solo por suerte; ese es el listón que tiene que superar cualquier estrategia de E3. En la etiqueta gemela (momentum partido en dos mitades iguales), la diferencia A − A′ no se aparta de 0 más de lo que da el azar.",
-  "control": "Es el control de E3. La liga (liga) son los mismos 1000 inversores repartidos en 25 etiquetas del mono; la gemela es la mezcla normal con el momentum partido en dos etiquetas idénticas.",
+  "hipotesis": "Escrita antes de mirar. La mejor de 25 estrategias idénticas, que compran al azar, gana al índice y acaba con mucho más dinero del que le toca (1 de cada 25 euros), solo por suerte. Eso es lo que tiene que superar cualquier estrategia para poder decir que es buena. Al partir el momentum en dos mitades iguales, la diferencia entre las dos no se aparta de cero más de lo que da el azar.",
+  "control": "este experimento es, a su vez, el control de «¿Qué estrategia es mejor?». En la liga, los mismos 1000 inversores se reparten en 25 grupos con nombres distintos y la misma regla: comprar al azar. En la otra variante están todas las estrategias, y los que siguen el momentum se separan en dos grupos idénticos.",
   "version": 1,
   "brazos": [
-    { "id": "liga", "nombre": "Liga de monos (25 etiquetas del mono)", "cambios": { "evolucion.control": "ligaMonos" } },
-    { "id": "gemela", "nombre": "Mezcla normal con el momentum partido en dos", "cambios": { "evolucion.control": "gemela", "evolucion.gemela": "momentum" } }
+    { "id": "liga", "nombre": "Liga de monos: 25 grupos que compran al azar", "cambios": { "evolucion.control": "ligaMonos" } },
+    { "id": "gemela", "nombre": "Todas las estrategias, con el momentum partido en dos mitades iguales", "cambios": { "evolucion.control": "gemela", "evolucion.gemela": "momentum" } }
   ],
   "ligaMonos": "liga",
   "semillas": "201-220", "anios": 50, "calentamiento": 5,
