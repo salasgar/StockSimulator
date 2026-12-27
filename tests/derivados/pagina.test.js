@@ -11,7 +11,7 @@ import { crearSimulador } from '../../js/trabajador/simulador.js';
 import { mesa, camara } from '../../js/motor/mundo.js';
 import { PEQUENO } from './comunes.js';
 
-const m = crearMundo({ ...PEQUENO, 'mundo.composicion': composicion(3, 4) }, 9), reg = crearRegistro(m);
+const m = crearMundo({ ...PEQUENO, 'mundo.composicion': composicion(3, 4) }, 12), reg = crearRegistro(m);
 while (m.dia < 800) avanzarDia(m, reg);
 const sim = { m, reg, inst: null }, d = m.deriv, serie = (c) => reg.serie('derivados', c), ultimo = (c) => serie(c).at(-1), cap = m.mercado.capitalizacion;
 const casi = (a, b, e, t) => assert.ok(Math.abs(a - b) <= e * Math.max(1e-9, Math.abs(b)), `${t}: ${a} ≠ ${b}`);

@@ -168,7 +168,7 @@ test('quiebra de la mesa con el banco sin capital: el banco no pone un céntimo,
   ponerSaldo(m, CTA.BANCO, 0);
   let acciones = 0;
   for (let j = 0; j < m.M; j++) acciones += m.pos[t * m.A + j] * m.precio[j];
-  const S = Math.round(0.8 * m.precio[m.M]);
+  const S = Math.round(0.5 * m.precio[m.M]);
   mover(m, camara(m), CTA.REAL, d.fondo - 1e4, CONCEPTO.OTROS); d.fondo = 1e4;
   ponerSaldo(m, t, -Math.round(acciones) + 1e6);
   const [sa, sb, sz] = [a, b, z].map((i) => m.saldo[K + i]);
