@@ -2,17 +2,21 @@
 // m.embargado[i]: 0 libre, 1 embargo por descubierto, 2 llamada de margen. Con 1 o 2 el inversor no decide: vende el banco.
 import { CTA, CONCEPTO, IND, IND_N, K, MOTIVO, SUCESO } from '../contratos.js';
 import { mover, anadirOrden, anotarSuceso } from '../libro.js';
-import { estrategiaDe } from '../mundo.js';
+import { estrategiaDe, riesgoTotal, apalancamientoDe, sembrarDeuda, todosSeEndeudan } from '../mundo.js';
 import { apuntar, fotografiar } from './cuentas.js';
 
+const conCredito = (p) => p['banco.margen'] !== false;
+
 export const PARAMETROS = [
-  { clave: 'banco.margen', nombre: 'Crédito para comprar', ayuda: 'El banco presta para comprar acciones a las estrategias que lo usan', defecto: true, cambio: 'nada' },
-  { clave: 'banco.apalancamiento', nombre: 'Apalancamiento máximo', ayuda: 'Cartera, en veces el patrimonio, que se puede tener al comprar a crédito', defecto: 2, min: 1, max: 5, cambio: 'nada' },
-  { clave: 'banco.interesMargen', nombre: 'Interés del crédito para comprar', ayuda: 'Lo que se suma al tipo oficial', defecto: 0.025, min: 0, max: 0.2, unidad: 'puntos', cambio: 'nada', avanzado: true },
-  { clave: 'banco.mantenimiento', nombre: 'Garantía mínima', ayuda: 'Si el patrimonio baja de esta parte de la cartera, el banco vende (llamada de margen). 0 = nunca', defecto: 0.30, min: 0, max: 0.6, cambio: 'nada', avanzado: true },
-  { clave: 'banco.restitucion', nombre: 'Garantía tras la llamada', ayuda: 'El banco vende hasta que el patrimonio vuelve a ser esta parte de la cartera', defecto: 0.45, min: 0.05, max: 0.9, cambio: 'nada', avanzado: true },
-  { clave: 'banco.topeCreditoBolsa', nombre: 'Tope del crédito (bolsa)', ayuda: 'Crédito total para comprar, en partes de la capitalización', defecto: 0.03, min: 0, max: 0.2, cambio: 'nada', avanzado: true },
-  { clave: 'banco.topeCreditoCapital', nombre: 'Tope del crédito (banco)', ayuda: 'Crédito total para comprar, en veces el capital del banco: si pierde dinero, lo recorta', defecto: 1, min: 0, max: 10, cambio: 'nada', avanzado: true },
+  // true y false son los valores de cuando era un interruptor: los enlaces y los experimentos de antes siguen diciendo lo mismo
+  { clave: 'banco.margen', nombre: 'Quién puede endeudarse para invertir', ayuda: 'El banco presta dinero para comprar en bolsa. Con «Todos», cada inversor tiene un rasgo que dice cuánto quiere endeudarse para seguir su propia estrategia: la mitad empieza sin querer nada prestado, y el rasgo se hereda con pequeños cambios',
+    defecto: true, opciones: [{ valor: false, nombre: 'Nadie' }, { valor: true, nombre: 'Solo la estrategia Apalancado' }, { valor: 'todos', nombre: 'Todos' }], cambio: 'nada', grupo: 'apalancamiento', aLaVista: true },
+  { clave: 'banco.apalancamiento', nombre: 'Apalancamiento máximo', ayuda: 'Cartera, en veces el patrimonio, que deja tener el banco al comprar a crédito: con 2, por cada euro tuyo te presta otro', defecto: 2, min: 1, max: 10, unidad: 'veces', cambio: 'nada', grupo: 'apalancamiento', visible: conCredito },
+  { clave: 'banco.interesMargen', nombre: 'Interés del crédito para comprar', ayuda: 'Lo que se suma al tipo oficial', defecto: 0.025, min: 0, max: 0.2, unidad: 'puntos', cambio: 'nada', avanzado: true, grupo: 'apalancamiento', visible: conCredito },
+  { clave: 'banco.mantenimiento', nombre: 'Garantía mínima', ayuda: 'Si el patrimonio baja de esta parte de la cartera, el banco vende (llamada de margen). 0 = nunca. Vale para un máximo de 2 veces; con uno mayor se rebaja en proporción (con 10, a la quinta parte)', defecto: 0.30, min: 0, max: 0.6, cambio: 'nada', grupo: 'apalancamiento', visible: conCredito },
+  { clave: 'banco.restitucion', nombre: 'Garantía tras la llamada', ayuda: 'El banco vende hasta que el patrimonio vuelve a ser esta parte de la cartera. Se rebaja igual que la garantía mínima', defecto: 0.45, min: 0.05, max: 0.9, cambio: 'nada', avanzado: true, grupo: 'apalancamiento', visible: conCredito },
+  { clave: 'banco.topeCreditoBolsa', nombre: 'Tope del crédito (bolsa)', ayuda: 'Todo lo que presta el banco para comprar, en partes de lo que vale la bolsa. Si todos pueden endeudarse, este tope y el siguiente son los que mandan: para ver una bolsa muy endeudada hay que subir los dos', defecto: 0.03, min: 0, max: 0.5, cambio: 'nada', grupo: 'apalancamiento', visible: conCredito },
+  { clave: 'banco.topeCreditoCapital', nombre: 'Tope del crédito (banco)', ayuda: 'Todo lo que presta el banco para comprar, en veces su capital: si pierde dinero, recorta el crédito y obliga a vender', defecto: 1, min: 0, max: 10, cambio: 'nada', grupo: 'apalancamiento', visible: conCredito },
   { clave: 'banco.plazoEmbargo', nombre: 'Plazo del embargo', ayuda: 'Sesiones seguidas en descubierto que aguanta el banco antes de embargar', defecto: 63, min: 1, max: 504, entero: true, unidad: 'sesiones', cambio: 'nada' },
   { clave: 'banco.costasEmbargo', nombre: 'Costas del embargo', ayuda: 'Parte de la deuda que se añade al embargar', defecto: 0.03, min: 0, max: 0.2, cambio: 'nada', avanzado: true },
 ];
@@ -36,29 +40,26 @@ export function pasoRiesgos(m) {
   fotografiar(m);
 }
 
-function valorCartera(m, i) {
-  const { A, pos, precio } = m, b = (K + i) * A;
-  let v = 0;
-  for (let a = 0; a < A; a++) if (pos[b + a] !== 0) v += pos[b + a] * precio[a];
-  return v;
-}
-
 /**
  * Línea de margen: la deuda que ya tiene, más lo que aún podría pedir (patrimonio × (apalancamiento − 1)) mientras quede tope.
- * La deuda con garantía suficiente no pasa nunca a descubierto; la que no la tiene dispara la llamada de margen.
+ * La deuda con garantía suficiente no pasa nunca a descubierto; la que no la tiene dispara la llamada de margen. A quien se endeuda por su rasgo se le
+ * reserva lo que él quiere, no el máximo: así el tope se reparte entre lo que de verdad se pide.
  */
 function concederMargen(m) {
   const { saldo, lineaMargen, embargado, p, banca: b, tmp } = m, abierto = p['banco.margen'], congelado = p['contrafactual.congelarCredito'];
-  const mas = p['banco.apalancamiento'] - 1, minima = p['banco.mantenimiento'], vuelta = Math.max(minima, p['banco.restitucion']);
+  const maximo = p['banco.apalancamiento'], todos = todosSeEndeudan(m);
+  // las garantías están puestas para 2×; con un máximo mayor quien pidiera el máximo nacería ya con la llamada: se rebajan en proporción
+  const rebaja = Math.min(1, 2 / maximo), minima = p['banco.mantenimiento'] * rebaja, vuelta = Math.max(minima, p['banco.restitucion'] * rebaja);
   b.topeCredito = Math.floor(Math.min(p['banco.topeCreditoBolsa'] * m.mercado.capitalizacion, p['banco.topeCreditoCapital'] * Math.max(0, saldo[CTA.BANCO])));
   const quien = tmp.margen || (tmp.margen = new Int32Array(m.N)), nuevo = tmp.margenNuevo || (tmp.margenNuevo = new Float64Array(m.N));
   let n = 0, debido = 0, pedido = 0;
   for (let i = 0; i < m.N; i++) {
     if (!m.vivo[i]) continue;
-    const usa = abierto && estrategiaDe(m, m.estr[i]).apalanca === true;
+    if (todos) sembrarDeuda(m, i);
+    const porRegla = abierto && estrategiaDe(m, m.estr[i]).apalanca === true, veces = porRegla ? maximo : apalancamientoDe(m, i), usa = porRegla || veces > 1;
     if ((!usa && lineaMargen[i] === 0) || embargado[i] === EMBARGO) { lineaMargen[i] = 0; if (embargado[i] === LLAMADA) embargado[i] = 0; continue; }
-    const deuda = Math.max(0, -saldo[K + i]), cartera = valorCartera(m, i), neto = cartera + saldo[K + i];
-    const cabe = usa && neto > 0 ? Math.floor(neto * mas) : 0;
+    const { deuda, expuesto: cartera, neto } = riesgoTotal(m, i);
+    const cabe = usa && neto > 0 ? Math.floor(neto * (veces - 1)) : 0;
     let linea = !usa ? Math.min(lineaMargen[i], deuda) : lineaMargen[i] > 0 || deuda <= cabe ? deuda : 0;
     if (cartera === 0) linea = 0;                  // sin garantía no hay crédito
     if (congelado || linea === 0) { if (embargado[i] === LLAMADA) embargado[i] = 0; }

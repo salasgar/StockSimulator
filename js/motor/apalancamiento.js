@@ -1,0 +1,47 @@
+// Cuánto quiere endeudarse cada inversor para seguir su propia estrategia, y el riesgo total que lleva encima.
+// Solo cuenta con banco.margen = 'todos'. La estrategia sigue diciendo QUÉ comprar; el rasgo, con cuántas veces su dinero lo hace.
+import { K, USO, DIAS_ANIO, GEN_N, GEN_DEUDA, RASGO_DEUDA } from './contratos.js';
+import { exp, ln } from './mates.js';
+import { azarInversor } from './azar.js';
+import { estrategiaDe } from './plantel.js';
+
+/**
+ * ¿Puede endeudarse hoy cualquiera? (Las otras dos posiciones de la regla: false, nadie; true, solo las estrategias con apalanca: true.) En el rodaje, aún
+ * no: como entonces nadie desaparece, los arruinados por su deuda se quedarían años debiendo cada vez más. Así, además, los años de rodaje son los
+ * mismos con la regla puesta o sin ella, y lo que cambie después se debe a ella.
+ */
+export const todosSeEndeudan = (m) => m.p['banco.margen'] === 'todos' && m.dia >= Math.round(m.p['evolucion.rodaje'] * DIAS_ANIO);
+
+/**
+ * Siembra el rasgo de quien aún no lo tiene (0 = sin sembrar): por igual entre −1 y 1, así que la mitad empieza sin querer deuda. Se hace el
+ * primer día que la regla está en «todos», no al nacer: así la siembra de los demás genes es la misma con la regla puesta o sin ella.
+ */
+export function sembrarDeuda(m, i) {
+  const k = i * GEN_N + GEN_DEUDA;
+  if (m.genes[k] === 0) m.genes[k] = RASGO_DEUDA.min + (RASGO_DEUDA.max - RASGO_DEUDA.min) * azarInversor(m, m.idInv[i], USO.DEUDA).uniforme();
+}
+
+/**
+ * Con cuántas veces su patrimonio quiere jugar: 1 = solo lo suyo. Con el rasgo g > 0, máximo^g (el máximo es el del banco: con 2×, g = 1 pide 2;
+ * con 10×, 10). Las estrategias que ya se endeudan por su propia regla no usan el rasgo: sería endeudarse dos veces.
+ */
+export function apalancamientoDe(m, i) {
+  if (!todosSeEndeudan(m)) return 1;
+  const g = m.genes[i * GEN_N + GEN_DEUDA];
+  if (!(g > 0) || estrategiaDe(m, m.estr[i]).apalanca === true) return 1;
+  return Math.max(1, exp(g * ln(m.p['banco.apalancamiento'])));
+}
+
+/**
+ * Riesgo total del inversor i a los precios de m.precio, en céntimos: { expuesto, neto, deuda, veces }. Es LA cuenta con la que el banco mira las
+ * garantías. Hoy lo expuesto es la cartera. Los derivados tienen que sumarse AQUÍ: a `expuesto`, lo que mueven (en valor absoluto), y a `neto`, lo que
+ * valen hoy, con su signo. Devuelve siempre el mismo objeto: no se guarda.
+ */
+export function riesgoTotal(m, i) {
+  const { A, pos, precio } = m, t = K + i, b = t * A, r = m.tmp.riesgo || (m.tmp.riesgo = { expuesto: 0, neto: 0, deuda: 0, veces: 0 });
+  let v = 0;
+  for (let a = 0; a < A; a++) if (pos[b + a] !== 0) v += pos[b + a] * precio[a];
+  r.expuesto = v; r.neto = v + m.saldo[t]; r.deuda = Math.max(0, -m.saldo[t]);
+  r.veces = r.neto > 0 ? v / r.neto : v > 0 ? Infinity : 0;
+  return r;
+}

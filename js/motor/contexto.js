@@ -1,8 +1,8 @@
 // Lo que ve una estrategia: ctx (el mercado, solo lectura) y yo (el inversor que decide). Son objetos únicos que se
 // rellenan cada vez: no se guardan referencias. Aquí NO se exponen m, V_r, V_n ni nada de otros inversores.
-import { IND_N, GEN_N, MEM_N, COMUNES_N, GENES_COMUNES, GEN, K, USO } from './contratos.js';
+import { IND_N, GEN_N, MEM_N, COMUNES_N, PROPIOS_MAX, GENES_COMUNES, GEN, K, USO } from './contratos.js';
 import { azarInversor } from './azar.js';
-import { patrimonio, ventana, estrategiaDe } from './mundo.js';
+import { patrimonio, ventana, estrategiaDe, apalancamientoDe } from './mundo.js';
 import { ranking, z, carterasRicos } from './indicadores.js';
 
 /** El contexto de hoy. Llamar después de pasoIndicadores. */
@@ -72,19 +72,23 @@ export function prepararEstrategias(m) {
   return ctx;
 }
 
-/** Carga al inversor i en el objeto `yo` y siembra su azar del día. */
+/**
+ * Carga al inversor i en el objeto `yo` y siembra su azar del día. Quien quiere endeudarse (banco.margen = 'todos') decide como si lo que está dispuesto
+ * a pedir ya fuera suyo: `patrimonio` es el suyo por su apalancamiento, `caja` lleva sumado ese crédito y los pesos se miden sobre el total. Así cada
+ * estrategia aplica su regla de siempre a más dinero, también las que nunca venden o las que solo gastan el efectivo que les sobra.
+ */
 export function cargarYo(m, i, uso = USO.DECIDIR) {
   const { A, precio } = m, t = m.tmp;
   if (!t.yo) {
     t.yo = { id: 0, edad: 0, caja: 0, patrimonio: 0, acciones: new Float64Array(A), peso: new Float64Array(A), coste: new Float64Array(A),
-      maxCompra: new Float64Array(A), g: new Float64Array(GEN_N - COMUNES_N), gc: {}, mem: null };
+      maxCompra: new Float64Array(A), g: new Float64Array(PROPIOS_MAX), gc: {}, mem: null };
     t.memorias = [];
     for (const g of GENES_COMUNES) t.yo.gc[g.clave] = 0;
   }
-  const yo = t.yo, b = (K + i) * A, c = i * A, g = i * GEN_N, w = patrimonio(m, i);
+  const yo = t.yo, b = (K + i) * A, c = i * A, g = i * GEN_N, suyo = patrimonio(m, i), veces = suyo > 0 ? apalancamientoDe(m, i) : 1, w = veces > 1 ? Math.floor(suyo * veces) : suyo;
   yo.id = m.idInv[i];
   yo.edad = m.dia - m.nace[i];
-  yo.caja = m.saldo[K + i];
+  yo.caja = m.saldo[K + i] + (w - suyo);
   yo.patrimonio = w;
   /** Efectivo que la ejecución nunca gasta (su colchón): lo invertible es patrimonio − reserva. */
   yo.reserva = m.genes[g + GEN.colchon] * m.p['banco.gasto'] * m.macro.L / 12;
@@ -96,7 +100,7 @@ export function cargarYo(m, i, uso = USO.DECIDIR) {
     yo.maxCompra[a] = m.maxCompra[c + a];
   }
   for (const q of GENES_COMUNES) yo.gc[q.clave] = m.genes[g + GEN[q.clave]];
-  for (let k = COMUNES_N; k < GEN_N; k++) yo.g[k - COMUNES_N] = m.genes[g + k];
+  for (let k = COMUNES_N; k < COMUNES_N + PROPIOS_MAX; k++) yo.g[k - COMUNES_N] = m.genes[g + k];
   yo.mem = t.memorias[i] || (t.memorias[i] = m.memoria.subarray(i * MEM_N, (i + 1) * MEM_N));
   usarEstrategia(m, m.estr[i]);
   azarInversor(m, yo.id, uso);

@@ -129,7 +129,7 @@ export function cambiosEnPalabras(cambios, parametros) {
     if (!q) return `${k}: ${v}`;
     const opcion = q.opciones?.find((o) => o.valor === v)?.nombre;
     const parte = typeof v === 'number' && (/^Parte /.test(q.ayuda) || /^Parte /.test(q.nombre)) && !q.unidad;
-    const texto = parte ? porcentaje(v, { decimales: v < 0.01 && v > 0 ? 2 : 0 }) : typeof v === 'boolean' ? (v ? 'sí' : 'no') : opcion ?? (typeof v !== 'number' ? String(v) : q.unidad === 'puntos' ? `${numero(v * 100)} punto${Math.abs(v) === 0.01 ? '' : 's'}` : `${numero(v)}${q.unidad && !['puntos', 'trayectoria'].includes(q.unidad) ? ` ${q.unidad}` : ''}`);
+    const texto = parte ? porcentaje(v, { decimales: v < 0.01 && v > 0 ? 2 : 0 }) : opcion ?? (typeof v === 'boolean' ? (v ? 'sí' : 'no') : (typeof v !== 'number' ? String(v) : q.unidad === 'puntos' ? `${numero(v * 100)} punto${Math.abs(v) === 0.01 ? '' : 's'}` : `${numero(v)}${q.unidad && !['puntos', 'trayectoria'].includes(q.unidad) ? ` ${q.unidad}` : ''}`));
     return `${q.nombre}${q.nombre.endsWith('?') ? ' ' : ': '}${texto}`;
   });
 }

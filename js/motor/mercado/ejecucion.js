@@ -5,7 +5,7 @@ import { K, GEN, GEN_N, MOTIVO, IND, IND_N, USO } from '../contratos.js';
 import { exp, ln } from '../mates.js';
 import { azarInversor } from '../azar.js';
 import { anadirOrden } from '../libro.js';
-import { estrategiaDe } from '../mundo.js';
+import { estrategiaDe, apalancamientoDe } from '../mundo.js';
 import { horquilla } from './liquidacion.js';
 import { segunNoticia, precioDeHoy } from './opinion.js';
 
@@ -78,8 +78,10 @@ export function pesosAEncargos(m, i, yo, salida, solo = -1) {
     else if (limitadas && tiene > 0 && a < M) dejarLimitadas(m, i, a, tiene, minimo / tiene);
   }
   if (solo >= 0) return;
-  const mes = m.p['banco.gasto'] * m.macro.L / 12, caja = yo.caja + m.lineaMargen[i];
-  if (caja < mes && reserva - caja > vende) venderParaGastos(m, i, yo, salida, reserva - caja - vende, invertible);
+  const mes = m.p['banco.gasto'] * m.macro.L / 12, saldo = m.saldo[K + i], caja = saldo + m.lineaMargen[i];
+  // quien invierte a crédito porque quiere no vende para rehacer el colchón entero (lo volvería a pedir mañana): solo para el gasto del mes
+  const meta = saldo < 0 && apalancamientoDe(m, i) > 1 ? Math.min(mes, reserva) : reserva;
+  if (caja < mes && meta - caja > vende) venderParaGastos(m, i, yo, salida, meta - caja - vende, invertible);
 }
 /** Lo que pesa de media una posición de la cartera deseada: la banda se mide sobre eso, tenga una (un fondo), n o las que salgan. */
 function tipica(m, yo, peso) {

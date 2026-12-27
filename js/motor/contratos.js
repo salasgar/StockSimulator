@@ -23,7 +23,7 @@ export const F = 2;
 export const FLUJO = enumerar(['ECONOMIA', 'EMPRESAS', 'SUCESOS', 'MERCADO', 'EVOLUCION', 'MODA', 'HISTORIA', 'BANCA']);
 export const FLUJO_N = 8;
 /** Último ingrediente de la semilla del azar de un inversor: cada uso, su secuencia. */
-export const USO = enumerar(['DECIDIR', 'NACER', 'GENES', 'ATENCION', 'VIGILAR', 'EXPLICAR', 'EJECUTAR', 'OPINION']);
+export const USO = enumerar(['DECIDIR', 'NACER', 'GENES', 'ATENCION', 'VIGILAR', 'EXPLICAR', 'EJECUTAR', 'OPINION', 'DEUDA']);
 
 // ---------------------------------------------------------------- indicadores públicos (m.ind[a * IND_N + IND.X])
 // Se calculan una vez al día con los cierres hasta AYER. NaN = no hay dato todavía.
@@ -132,5 +132,8 @@ export const GENES_COMUNES = Object.freeze([
 ].map(Object.freeze));
 export const GEN = enumerar(GENES_COMUNES.map((g) => g.clave));
 export const COMUNES_N = GENES_COMUNES.length;
+/** El último hueco es el rasgo del apalancamiento (apalancamiento.js). No es un gen común más: metido entre ellos correría los de cada estrategia. 0 = sin sembrar. */
+export const GEN_DEUDA = GEN_N - 1;
+export const RASGO_DEUDA = Object.freeze({ clave: 'apalancamiento', nombre: 'Apalancamiento', ayuda: 'Con cuántas veces su dinero quiere invertir (1 = sin pedir prestado)', min: -1, max: 1, escala: 'lineal', entero: false });
 /** Genes propios que caben en una estrategia. */
-export const PROPIOS_MAX = GEN_N - COMUNES_N;
+export const PROPIOS_MAX = GEN_N - COMUNES_N - 1;

@@ -1,7 +1,7 @@
 // Mutación (doc. 3, 2.6). Los genes se mueven en su escala llevada a [0, 1] (logarítmica en los «log»), con rebote en los bordes:
 // sin selección, cada gen acaba uniforme en su escala, así que lo que se aparte de eso es selección. El rango de un gen es también
 // el tope de la mutación (el `periodo` se siembra en el tramo de cada estrategia, pero muta en todo su rango).
-import { GEN_N, COMUNES_N } from '../contratos.js';
+import { GEN_N, GEN_DEUDA, RASGO_DEUDA, COMUNES_N } from '../contratos.js';
 import { genesDe, valorGen, unidadGen, sembrarGenes } from '../mundo.js';
 
 export const PARAMETROS = [
@@ -37,6 +37,7 @@ export function mutar(m, i, r) {
   const genes = genesDe(m, m.estr[i]), s = p['mutacion.sigma'];
   for (let k = 0; k < GEN_N; k++) {
     const z = r.normal();
+    if (k === GEN_DEUDA && s > 0 && m.genes[base + k] !== 0) m.genes[base + k] = valorGen(RASGO_DEUDA, rebotar(unidadGen(RASGO_DEUDA, m.genes[base + k]) + s * z));
     if (k >= genes.length || (cambia && k >= COMUNES_N) || !(s > 0)) continue;
     const g = genes[k];
     if (g.entero && g.max - g.min === 1) {

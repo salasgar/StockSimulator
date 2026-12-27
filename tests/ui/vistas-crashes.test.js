@@ -83,7 +83,7 @@ test('experimentos: medidas y cambios con su nombre en español y su unidad', ()
   assert.equal(nombreEstrategia('mono#3', est), 'Mono n.º 3'); assert.equal(nombreEstrategia('momentum#gemela', est), 'Momentum (gemela)');
   assert.equal(medida('loQueSea').conocida, false);
   assert.deepEqual(porGrupos(['volIndice', 'crashesDecada', 'nuevaRara']).map((g) => g.medidas.length), [1, 1, 1]);
-  assert.deepEqual(cambiosEnPalabras({ 'moda.F': 0, 'banco.margen': false, 'central.sesgo': -0.02, 'evolucion.control': 'ligaMonos' }, PARAMETROS).map((t) => t.split(': ')[1]), ['0', 'no', '−2 puntos', 'Liga de monos']);
+  assert.deepEqual(cambiosEnPalabras({ 'moda.F': 0, 'banco.margen': false, 'central.sesgo': -0.02, 'evolucion.control': 'ligaMonos' }, PARAMETROS).map((t) => t.split(': ')[1]), ['0', 'Nadie', '−2 puntos', 'Liga de monos']);
   const b = { columnas: ['ventaja', 'cuotaFinal'], estrategias: { a: [[0.01, 0, 0.02], [0.5, 0, 1]], b: [[0.03, 0.01, 0.05], [0.2, 0, 1]], c: [[-0.05, -0.06, -0.04], [0.3, 0, 1]] },
     comparacion: [{ etiqueta: 'a', pHolm: 0.4 }, { etiqueta: 'b', pHolm: 0.01, superaMonos: false }, { etiqueta: 'c', pHolm: 0.01, superaMonos: false }] };
   assert.deepEqual(estrategiasDeBrazo(b).map((f) => [f.etiqueta, f.veredicto]), [['b', 'gana, pero no más que un mono con suerte'], ['a', 'puede ser suerte'], ['c', 'pierde con claridad']]);

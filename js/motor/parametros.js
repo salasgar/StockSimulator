@@ -25,6 +25,7 @@ export function validar(clave, valor, avisos = []) {
     return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, Number(v)]));
   }
   if (q.opciones) {
+    if (typeof q.defecto === 'boolean' && (String(valor) === '1' || String(valor) === '0')) valor = String(valor) === '1';   // un interruptor que creció
     const o = q.opciones.map((x) => (x !== null && typeof x === 'object' ? x.valor : x)).find((x) => String(x) === String(valor));
     if (o === undefined) throw new Error(`${clave}: «${valor}» no es una de sus opciones`);
     return o;

@@ -2,7 +2,7 @@
 // m.estr[i] es un índice en m.plantel (lista de etiquetas), NUNCA en INDICE.js: así añadir un fichero de estrategia no
 // cambia las simulaciones que no la usan. Etiqueta = id de la estrategia, o 'id#algo' para tener varias copias iguales
 // (liga de monos: 'mono#1' … 'mono#25'; etiqueta gemela: 'momentum' y 'momentum#b').
-import { GENES_COMUNES, GEN, GEN_N, COMUNES_N } from './contratos.js';
+import { GENES_COMUNES, GEN, GEN_N, GEN_DEUDA, COMUNES_N } from './contratos.js';
 import { exp, ln } from './mates.js';
 import { ESTRATEGIAS } from './estrategias/INDICE.js';
 
@@ -75,7 +75,7 @@ export function sembrarGenes(m, i, azar, comunes = true) {
   const est = estrategiaDe(m, m.estr[i]), genes = genesDe(m, m.estr[i]), base = i * GEN_N;
   for (let k = comunes ? 0 : COMUNES_N; k < GEN_N; k++) {
     const u = azar.uniforme();
-    if (k >= genes.length) { m.genes[base + k] = 0; continue; }
+    if (k >= genes.length) { if (comunes || k !== GEN_DEUDA) m.genes[base + k] = 0; continue; }   // el rasgo de la deuda no es de la estrategia: se conserva
     m.genes[base + k] = k === GEN.periodo ? valorGen(genes[k], u, est.periodo[0], est.periodo[1]) : valorGen(genes[k], u);
   }
 }
