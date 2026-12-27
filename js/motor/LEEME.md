@@ -25,6 +25,7 @@ cuadre(m)                                                      // { ok, dinero, 
 | Qué | Lo escribe | Lo lee |
 |---|---|---|
 | `m.macro.{y, pi, ipc, pib}`, `m.econ.{Vr, Vn}` (céntimos por la empresa entera; solo para medir) | `economia/ciclo`, `economia/valor` | todos; `Vr`/`Vn`, solo el registro |
+| `m.macro.{prima, valorPrima, noticiaPrima}`: puntos de más que se piden hoy a la bolsa, lo que eso cambia su valor (logaritmo) y lo que ha cambiado hoy; `m.macro.racha`: tamaño de las noticias generales (1 = lo normal). **Vienen de fuera** | `economia/prima` | `decisiones`, `exposicion`, `empresas`, registro |
 | `m.macro.{i, iL, iNeutral, iDeposito, ultimoMov, diaUltimoMov, diaUltimaSubida, diaUltimaBajada}` | `banca/central` | todos |
 | `m.macro.{L, Wmedio}` (céntimos por inversor) | `evolucion/poblacion`, a fin de mes | banca, ejecución |
 | `m.fund`, `m.emitidas`, `m.viva`…, `m.econ.divHoy` | `economia/*` | indicadores, cierre, registro |
@@ -45,7 +46,8 @@ cuadre(m)                                                      // { ok, dinero, 
 | `m.precio[a ≥ M]`, `m.patr`, `m.maxCompra`, `m.mercado.{indGlobal, indTotal, indEqui, indSector, capitalizacion}` | `mercado/cierre` | todos |
 | `m.mercado.previo` (cierre anterior) | `mercado/cierre` al acabar; los splits lo ajustan | |
 | `m.mercado.curso` (encargos en curso), `m.creador.*` (`sigma`, `sigmaInd`, `rescates` y `retirado`, en céntimos acumulados) | `mercado/ejecucion`, `mercado/creador` | registro |
-| `m.mercado.noticia[j]` (cuánto ha cambiado hoy, en logaritmo, el beneficio esperado por acción; como mucho ±0,2 al día, y el resto queda para mañana), `m.mercado.espera` (quién no ha tomado aún su primera decisión) | `mercado/decisiones` | `creador`, `ejecucion`, `institucional` |
+| `m.mercado.noticia[j]` (cuánto ha cambiado hoy, en logaritmo, lo que vale una acción: el beneficio esperado, más `beta` × `macro.noticiaPrima`; como mucho ±0,2 al día, y el resto queda para mañana), `m.mercado.espera` (quién no ha tomado aún su primera decisión) | `mercado/decisiones` | `creador`, `ejecucion`, `institucional` |
+| `m.mercado.{reciente, pendiente}[j]`: las noticias que aún se recuerdan, y esas menos lo que se ha movido el precio (`falta(m, j)` junta las dos) | `mercado/opinion`, desde `decisiones` | `mercado/opinion` |
 | `m.ind`, `m.hist`, `m.ricos` | `indicadores`, `historia` | todos |
 | `m.flujo[concepto]`, `m.flujoEstr[e·CONCEPTO_N + concepto]` (con signo), `m.sucesos` | `mover`, `anotarSuceso`; **solo lo de hoy** | registro |
 
@@ -68,6 +70,8 @@ cuadre(m)                                                      // { ok, dinero, 
 - Lo decidido queda como encargo hasta cumplirse, hasta la siguiente revisión o 21 sesiones (las que no son `matizable` lo renuevan al precio del día). Su precio límite se fija al decidir y no persigue al mercado, salvo
   motivo STOP o GASTO; solo lo mueve una noticia, tanto como diga el gen `atencion` de su dueño.
 - **Noticias.** El creador pone en su cotización `creador.noticias` de cada una; el resto del ajuste lo hacen las órdenes. Quien se fija en una empresa fuera de turno elige con más probabilidad la que más llama la atención.
+- **Quien se fija en una empresa que ya tiene** (solo las `matizable`) cambia el tamaño de esa posición, no la elección: por cómo lee la noticia de hoy (`atencion.dispersion`) y por lo que las recientes dicen que le falta al precio (`atencion.memoria`).
+  Nunca pasa del doble de lo que pide su estrategia. Quien pone una orden nueva parte de la cotización de hoy (`ejecucion.cotizacion`).
 - La `banda` se mide sobre lo que pesa de media una posición de la cartera deseada, tenga una o muchas.
 - Las primeras decisiones se reparten por `mundo.llegada` años; hasta la suya, cada inversor se queda con la cartera igual que traía. Aun así, los 2-3 primeros años son de arranque: no los enseñes ni los midas (`evolucion.rodaje`).
 - Si `salida.motivo[a]` se deja en 0, se pone solo: SENAL (entra o sale del todo), REBALANCEO (ajusta lo que ya tenía), MODA o GASTO. Los stops tienen que poner `MOTIVO.STOP`.
