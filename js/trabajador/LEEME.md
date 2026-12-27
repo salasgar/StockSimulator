@@ -61,6 +61,7 @@ Respuesta: `{ x: Float64Array, y: { clave: Float32Array }, paso, unidades, nombr
 | `flujos` | `compras:momentum:SENAL, ventas:fondos:FONDO` | importes por grupo y motivo. Grupos: las estrategias, `fondos, empresas, central, real`. No sumes `fondos` a los inversores: es su mismo dinero |
 | `genes` | `p10:momentum:periodo, p50:…, p90:…, media:…, media:mono:testigo1` y, si la simulación empezó con el crédito abierto a todos, `media:mono:apalancamiento` (en veces) | a fin de mes |
 | `banca` | `tipo, tipoLargo, tipoNeutral, inflacion, brecha, credito, creditoMargen, prestamos, depositos, enDescubierto, embargados, forzosas, perdidas, ayudas, cajaBanco` (su capital), `compraCentral, carteraCentral`… | a diario |
+| `derivados` | `miedo, real21, prima, iv80…iv110, coste, futuro, volumenFuturos/Compra/Venta, abiertosFuturos/Compra/Venta, putcall, delta, gamma, vega, capital, fondo, coberturaCompra, coberturaVenta, impagos, recortado, puesto, quiebras, resultado:momentum, primas:momentum` | a diario, **solo si la simulación nació con derivados** (mira `info.canales`). Volúmenes y contratos abiertos, en partes de la bolsa. `NaN` mientras el mercado está cerrado. `gamma` < 0: la mesa, al cubrirse, compra cuando sube y vende cuando baja. `impagos`, `recortado`, `puesto`, `quiebras`, `resultado` y `primas` son acumulados desde que abrió |
 | `inversor` | `[5, 17]` | patrimonio a fin de mes, y a diario desde que se le sigue. Cada uno con su propia x: `xDe[5]` |
 
 **Velas:** `{ serie: 'velas', quien: 3 | 'indice' | 'global' | 'sector:energia', periodo: 'semana' | 'mes' | 'trimestre' | 'anio', desde, hasta, puntos, ajuste }` → `{ x, desde, y: { a, max, min, c, v }, periodo,
@@ -73,10 +74,11 @@ paso, unidad, nombre }`. Si no caben en `puntos`, sale el periodo siguiente: mir
 | `empresas` | `mini: 40` (puntos de una minigráfica del último año), `quebradas: true` | `{ dia, filas, fondos }`: precio, `variacion: { d1, d5, d21, d63, d252, d1260 }`, capitalización, PER, dividendo… |
 | `estrategias` | `desde, hasta` | `{ filas, indice }`: inversores, cuota, `rentabilidad` anual, `brutaAnual, volatilidad, caidaMaxima, ventaja` (media anual del logaritmo menos la del índice con dividendos), ruinas, costes. **Es una sola simulación: no dice qué estrategia es mejor** |
 | `inversores` | `orden: 'ricos' \| 'pobres' \| 'antiguos' \| 'nuevos' \| 'arruinados' \| 'azar', estrategia, linaje, limite` | `{ total, filas }` |
-| `sucesos` | `tipos, empresa, inversor, desde, hasta, limite` | del más nuevo al más viejo; sin `tipos` no salen ruinas, nacimientos, márgenes ni embargos |
+| `sucesos` | `tipos, empresa, inversor, desde, hasta, limite` | del más nuevo al más viejo; sin `tipos` no salen ruinas, nacimientos, márgenes, embargos, ni los `vencimiento` e `impago` de los derivados |
 | `genes` | `genes: ['periodo', 'nervio'], estrategia` | un valor por inversor vivo, para histogramas y dispersiones, con `patrimonio, estr` y `definiciones` |
 | `genealogia` | `vivas: true, linaje` | columnas `id, padre, linaje, estr, nace, muere, causa, maximo` |
 | `resultados` | `empresa, limite` | cuentas trimestrales publicadas |
+| `derivados` | | `{ hay: false }` si no los hay. Si no: `{ abierto, abreDia, porQuiebra, miedo, bolsa, volumenBolsa, subyacentes: [{ u, id, nombre, simbolo, precio, sigma, coste }], contratos: [{ c, u, subyacente, simbolo, tipo: 'futuro' \| 'compra' \| 'venta', vence, quedan, precioPactado, tamano, prima, compra, vende, sigma, delta, abiertos, neto, volumen }], mesa: { capital, objetivo, delta, gamma, vega, coberturaHoy, quiebras, ultimaQuiebra, puesto, devuelto }, camara: { fondo, impagos, cuantosImpagos, adelantos, recortado }, resultados: [{ estrategia, inversores, primas, resultado }] }`. `prima`, `compra` y `vende`, por contrato entero (dividir entre `tamano` para verlo por acción) |
 | `instantaneas` | | días desde los que se puede lanzar un contrafactual sin repetir mucho |
 | `entrada` | `desde, hasta, empresas: true` | la entrada de las funciones de `js/motor/analisis/`, que son puras y se pueden llamar en la página (ver `js/motor/registro/entrada.js`). Pide solo el tramo que haga falta |
 
@@ -84,7 +86,7 @@ paso, unidad, nombre }`. Si no caben en `puntos`, sale el periodo siguiente: mir
 
 - `empresa` (id, `'indice'` o `'equi'`): lo de la tabla más `cuentas, valor, accionistas` (los 10 mayores), `resultados, sucesos`. De una quebrada quedan nombre, fechas, resultados y sucesos.
 - `inversor` (id): `patrimonio, efectivo, deuda, gastoMensual, mesesDeColchon, diasEnDescubierto, embargado, puestoPorRiqueza: { puesto, de }, cartera: [{ nombre, peso, coste, ganancia, porque }], genes: [{ nombre, ayuda, valor, media, min,
-  max, escala, comun }], apalancamiento: { hoy, garantia, maximo, quiere }` (en veces; `quiere: null` si no se endeuda por su cuenta), `enLlamada, llamadasMargen, ultimaLlamada, operaciones` (32 últimas; todas, si se le sigue), `padre, hijas, hermanas`. Si ya no vive: `vive: false`, `muere, causa`.
+  max, escala, comun }], apalancamiento: { hoy, garantia, maximo, quiere }` (en veces; `quiere: null` si no se endeuda por su cuenta), `enLlamada, llamadasMargen, ultimaLlamada, operaciones` (32 últimas; todas, si se le sigue), `padre, hijas, hermanas`. Si ya no vive: `vive: false`, `muere, causa`. Con derivados, además `contratos: [{ c, u, subyacente, simbolo, tipo, vence, quedan, precioPactado, tamano, posicion, valor }], garantia, debeCamara`; su `patrimonio` ya cuenta lo que valen sus opciones.
 - `estrategia` (etiqueta): textos, genes, cartera conjunta y sus 5 más ricos.
 - `banco`: `balance: { prestamos, creditoMargen, descubiertos, depositos, capital }, solvencia, beneficioPorMes, embargados`, su cotización y `credito: { quien, activoParaTodos, maximo, interes, endeudados, quieren, mediaVeces, sobreBolsa, topeSobreBolsa, llamadasUltimoAnio, arruinadosConDeuda, perdidoConArruinados }`. `central`: tipos, inflación, `modo, mandos, movimientos`, cartera.
 

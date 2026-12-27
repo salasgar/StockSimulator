@@ -15,7 +15,7 @@ qué hay que rehacer.
 ## Reglas
 
 - Los módulos de una carpeta solo importan de la suya y de `contratos.js`, `mates.js`, `azar.js`, `libro.js` y `mundo.js` (que
-  reexporta lo útil de `historia.js` y `plantel.js`). `mercado/` y `evolucion/` pueden además `contexto.js`. Lo demás se lee en `m`.
+  reexporta lo útil de `historia.js` y `plantel.js`). `mercado/`, `evolucion/` y `derivados/` pueden además `contexto.js`. Lo demás se lee en `m`.
 - El dinero se mueve con `mover(m, de, a, centimos, CONCEPTO.X)`, siempre entero (`Math.floor`/`round` antes). Dinero «nuevo» = `CTA.REAL`, que puede ser negativa: `dotar(m, cuenta, centimos, concepto)`.
 - Caja de una empresa: **`cuentaEmpresa(m, j)`**, nunca `K+N+j` a pelo (la del banco es `CTA.BANCO`).
 - Azar: `const r = azar(m, FLUJO.ECONOMIA)` → `r.uniforme()`, `r.normal()`, `r.student(4)`, `r.entero(n)`. Por inversor, `azarInversor(m, m.idInv[i], USO.X)`.
@@ -66,7 +66,7 @@ qué hay que rehacer.
 - **Genes.** El gen `k` está en `m.genes[i*GEN_N + k]`; `genesDe(m, e)[k]` lo describe; `unidadGen`/`valorGen` pasan a [0, 1] y vuelven. `m.estr[i]` es un índice en `m.plantel` (etiquetas: `mono`, `mono#2`…), no en `INDICE.js`.
 - **Apalancamiento** (`apalancamiento.js`, reexportado por `mundo.js`). `banco.margen` = `false` (nadie), `true` (solo las estrategias con `apalanca: true`; de fábrica) o `'todos'` (a partir del rodaje). Con «todos», el último hueco de
   genes (`GEN_DEUDA`, de −1 a 1; 0 = sin sembrar) dice cuánto quiere cada uno, y `apalancamientoDe(m, i)` lo da en veces. `cargarYo` ya entrega a la estrategia `patrimonio`, `caja` y pesos sobre ese dinero: para el patrimonio
-  de verdad, `patrimonio(m, i)`. **`riesgoTotal(m, i)` → `{ expuesto, neto, deuda, veces }` es la única cuenta con la que el banco mira las garantías**: lo que añada riesgo a un inversor (derivados) se suma ahí.
+  de verdad, `patrimonio(m, i)`. **`riesgoTotal(m, i)` → `{ expuesto, neto, deuda, veces, vendible, prestable }` es la única cuenta con la que el banco mira las garantías**; con derivados, `expuesto` incluye lo que mueven sus futuros y las opciones que ha vendido.
 - **Parámetro.** `{ clave: 'banco.x', nombre, ayuda, defecto, min, max, cambio: 'nada' }` (`'reiniciar'` si solo se lee al crear el mundo). Interruptor: `defecto: true`. Opcionales: `grupo` (apartado del panel, si no es el de la clave), `visible(p)` y, con `opciones`, `aLaVista: true` (botones en vez de desplegable).
 
 ## De la decisión a la orden (`mercado/`)
@@ -96,6 +96,28 @@ qué hay que rehacer.
 - `prepararDia(ctx)` deja lo que calcule en `ctx.comun` y lo rehace **entero cada día** (no se guarda). `porDefecto: false` = no se siembra si no se pide.
 - `fijaExposicion: true` si la regla ya dice qué parte del dinero va en bolsa (60/40, banco central, apalancado…): entonces la capa común no la multiplica por `exposicion.base`.
 
+## Opciones y futuros (`derivados/`)
+
+Apagado de fábrica. **Con `derivados.activo` en `false` no hay `m.deriv` ni claves `derivados.*` en `m.p`**: en el motor se pregunta por `m.deriv`, nunca por el parámetro. Solo se enciende al crear el mundo.
+
+- Al otro lado de todos los contratos está **la mesa** (`mesa(m)`), y en medio **la cámara** (`camara(m)`): son las dos últimas casillas de inversor, con `vivo = 0`. Quien recorra inversores sin mirar `vivo` tiene que parar en `nInversores(m)`.
+  La mesa puede tener acciones **en negativo** (hasta un 2 % de la empresa). `saldo[camara] === m.deriv.fondo` después de cada paso, y `cuadre` lo comprueba.
+- `derivadosComun.js` (reexportado por `mundo.js`): estado, posiciones, garantía, cobros y pagos, ruina y bipartición. En `derivados/`: `contratos` (salidas, splits, quiebras), `cotizacion` (volatilidad, sonrisa, Black 76), `mesa` (topes, subasta de volatilidad, cobertura, capital, quiebra),
+  `camara` (pedidos, liquidación, impagos), `vista` (lo que ven las estrategias) y `derivados` (los tres pasos del día).
+- Tres pasos en `dia.js`: `abrirDerivados` (tras los sucesos), `negociarDerivados` (antes de la subasta: ahí pone la mesa sus órdenes, `MOTIVO.COBERTURA`) y `cerrarDerivados` (tras el cierre). No gastan sorteos ni tocan un precio.
+- **Qué vale cada cosa** (`w`, `cot`: céntimos enteros por contrato): `w[c]` es el valor al último cierre, y es con lo que están hechas las cuentas (`valor[i]`, `patrimonio`); `cot[c]`, el de esta mañana. En un futuro, `w` es el precio a plazo por el tamaño y la posición vale 0: se liquida cada noche.
+- Quien mueva dinero entre un cliente y la mesa: `cobraCliente(m, i, x)` y `pagaCliente(m, i, x)`, nunca `mover` a pelo. Las posiciones, con `cambiarPosicion(d, i, c, q)`, y después `medirCliente(m, i)`.
+
+**Una estrategia de derivados** lleva `derivados: true, porDefecto: false, matizable: false, fijaExposicion: true, apalanca: false`. A quien tenga contratos con una estrategia sin `derivados: true` se le cierran.
+
+- `ctx.deriv` es `null` si están apagados, si aún no han abierto o si la mesa ha quebrado: hay que mirarlo siempre. No se guarda de un día a otro.
+- `const c = ctx.deriv.buscar(u, DER.VENTA, 60, 0.9)`: el contrato más parecido (sesiones, precio pactado / precio de hoy), o −1. `u`: 0, el índice; `ctx.deriv.de(a)` da el de un activo y `ctx.deriv.activo(u)` al revés (−1, casilla vacía; hay `1 + 3·derivados.empresas`).
+- Por contrato: `prima(c, 1)` lo que cuesta comprarlo y `prima(c, −1)` lo que dan por venderlo, `nocional`, `delta` (con signo), `sigma`, `quedan` (la de hoy cuenta), `garantia(c, signo)`, `precioPactado`. Por subyacente: `coste`, `ventaja` (> 0: conviene tener el fondo y vender el futuro) y `real` (volatilidad de un mes). Y `miedo`.
+- `salida.contrato(c, objetivo, volLimite)`: la **posición** que quiere tener, con signo (0 = cerrar). No nombrar un contrato es dejarlo como está. `yo.tiene(c)`, `yo.contratos` (`{ n, c, pos }`) y `yo.valorContratos`, lo que ya hay.
+- Un pedido insiste 5 sesiones y a menudo se hace a trozos, por los topes de la mesa: no vuelvas a pedir lo mismo en otro contrato si `yo.tiene` aún va por la mitad. Caben 8 contratos distintos y 4 pedidos. Se paga **al cierre** de hoy, no al precio que se ve. El día que vence no se hace nada: se deja vencer.
+- Lo invertible en bolsa es `yo.patrimonio − yo.reserva`, y la reserva ya incluye la garantía, lo pedido y lo que valen sus opciones: los pesos se dicen sobre el resto.
+- `m.deriv.rechazos` cuenta, por motivos (`RECHAZO`), los contratos pedidos y no hechos: lo primero que hay que mirar si una estrategia no opera.
+
 ## El registro (`registro/`)
 
 ```js
@@ -106,5 +128,5 @@ reg.serie('indices', 'global'); reg.x('indices'); reg.cierres(3); reg.serie('est
 entradaAnalisis(reg, { empresas: true })               // registro/entrada.js: las series que pide el análisis
 ```
 
-Solo lee: con registro y sin él, la huella es la misma. Saca todo el dinero en **euros**. Un canal nuevo es un fichero en `registro/canales/` y `npm run indices`; las claves de cada canal, en `js/trabajador/LEEME.md`.
+Solo lee: con registro y sin él, la huella es la misma. Saca todo el dinero en **euros**. Un canal nuevo es un fichero en `registro/canales/` y `npm run indices` (con `hay: (m) => …` si no siempre existe); las claves de cada canal, en `js/trabajador/LEEME.md`.
 Quien haga desaparecer a un inversor anota `SUCESO.RUINA` con `{ inversor, casilla, causa, acciones }` **antes** de `bajaInversor`: `acciones` son los céntimos que valían las que se le quitan, y sin ellos la rentabilidad de su estrategia sale mal ese día.
