@@ -4,7 +4,7 @@
   "id": "01-se-parece-a-una-bolsa",
   "titulo": "E1. ¿Se parece a una bolsa?",
   "pregunta": "¿Salen en el mercado simulado los 17 hechos típicos de las bolsas reales, con semillas que no se usaron para calibrar? ¿Y salen también si todos los inversores son monos que compran al azar?",
-  "resultados": false
+  "resultados": true
  },
  {
   "carpeta": "02-liga-de-monos",
