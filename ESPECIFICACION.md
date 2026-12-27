@@ -1,6 +1,6 @@
 # Especificación del modelo
 
-Qué simula este programa, con qué reglas y con qué números, para que cualquiera pueda entenderlo, repetirlo o rebatirlo. Describe la versión 4 del
+Qué simula este programa, con qué reglas y con qué números, para que cualquiera pueda entenderlo, repetirlo o rebatirlo. Describe la versión 5 del
 modelo (`VERSION_MODELO` en `js/motor/contratos.js`). Si el texto y el código no coinciden, es un error: manda el código y hay que corregir el texto.
 
 **Es una simulación educativa. No predice la bolsa y no es consejo de inversión.**
@@ -34,7 +34,7 @@ Es lo primero que hay que preguntar a un modelo así, porque casi cualquier curv
 |---|---|---|
 | Noticias de cada empresa, de su sector y de toda la economía, que cambian el beneficio que se espera | `empresas.noticiaPropia`, `empresas.noticiaComun` | Buena parte del movimiento diario |
 | Sorpresas al publicar resultados, suerte en el negocio, empresas que se quedan anticuadas o dan con un gran producto | `empresas.sorpresa`, `empresas.ruido`, `empresas.giros` | Saltos de una empresa; las quiebras |
-| Noticias que cambian **lo que se pide a la bolsa** por encima del dinero seguro (la prima) | `economia.prima` | Más de la mitad de la varianza del índice (sin ellas, su volatilidad baja del 13,9 al 9,4 %), la mitad de la correlación entre acciones (hecho 8) y **casi todas las caídas de más del 50 %**: de 4,7 por siglo a 0,6 |
+| Noticias que cambian **lo que se pide a la bolsa** por encima del dinero seguro (la prima) | `economia.prima` | Cuatro décimas partes de la varianza del índice (sin ellas, su volatilidad baja del 16,1 al 12,3 %) y un tercio de la correlación entre acciones (hecho 8). Con las rachas, **la mayoría de las caídas de más del 50 %**: de 2,5 por siglo a 0,6 sin las dos |
 | **Rachas de noticias**: épocas en que las noticias generales son más grandes, sobre todo tras las malas | `economia.rachas`, `economia.rachasMalas` | **Que los días movidos vengan juntos (hecho 6) y que las bajadas traigan más nervios (hecho 7) se deben a esto.** Sin las rachas, los dos desaparecen. También una parte de los días extremos del índice (hecho 3) |
 | Producción, inflación, recesiones | `economia.choques`, `economia.recesiones` | El ciclo de los beneficios y de los tipos |
 
@@ -43,8 +43,8 @@ Es lo primero que hay que preguntar a un modelo así, porque casi cualquier curv
 - cuánto se negocia, y que se negocie más cuando hay noticias;
 - cuánto tarda el precio en recoger una noticia, y cuánta deja de recoger;
 - que las acciones caras o baratas lo sean durante años (el PER) y las modas;
-- casi todos los crashes, pero solo si llegan noticias fuertes: con las mismas noticias y todos comprando al azar hay ocho veces menos (17,6 y 2,2 por siglo en bolsas de 50 años);
-- que la bolsa tenga inercia de una semana a otra, más que una real (apartado 14);
+- casi todos los crashes, pero solo si llegan noticias fuertes: con las mismas noticias y todos comprando al azar hay ocho veces menos (17,6 y 2,2 por siglo en bolsas de 50 años, con la versión 4);
+- que la bolsa tenga algo de inercia de una semana a otra, más que una real (apartado 14);
 - qué estrategias crecen y cuáles desaparecen.
 
 **Depende de las reglas de la subasta, y no de las estrategias,** que lo que hizo la bolsa ayer apenas diga nada de lo que hará hoy: con todos los inversores comprando al azar sale igual, y si el creador de mercado no pone la noticia en
@@ -105,8 +105,8 @@ fondo cambia de golpe, a mejor o a peor. Del beneficio salen los intereses de su
 `X' = 0,996·X + propia + β·general + del sector`, con sorteos de colas anchas (t de Student de 4 grados): desviación diaria de 0,8 % la propia, 0,65 % la general y 0,4 % la del
 sector (0,8 % en energía). Al publicar se añade la sorpresa (`empresas.sorpresa`, 2 %).
 
-**La prima exigida.** Hay además noticias generales que no cambian los beneficios, sino lo que se pide por tener bolsa en vez de dinero seguro. Cambia unos 2,1 puntos al año y se deshace
-a medias en 6 años; con eso oscila unos 4 puntos (desviación típica, medida: 3,9), por debajo de los 5,5 que estima Cochrane (2011) para EE. UU. Cada punto más quita alrededor de un 6,4 % del valor. A veces la prima total
+**La prima exigida.** Hay además noticias generales que no cambian los beneficios, sino lo que se pide por tener bolsa en vez de dinero seguro. Cambia unos 1,6 puntos al año y se deshace
+a medias en 6 años; con eso oscila unos 3 puntos (desviación típica), por debajo de los 5,5 que estima Cochrane (2011) para EE. UU. Cada punto más quita alrededor de un 6,4 % del valor. A veces la prima total
 sale negativa, cosa difícil de defender.
 
 **Las rachas.** El tamaño de las noticias generales y de la prima se multiplica por un factor que cambia despacio (la mitad se pasa en 50 sesiones) y que sube sobre todo tras las malas
@@ -129,6 +129,10 @@ uno descontado con los tipos de hoy y otro con el tipo neutral, los dos con una 
 **El banco central** se reúne cada 31 sesiones y va despacio (un 25 % del camino) hacia lo que pide la regla de Taylor: `1 % + π + 0,5·(π − 2 %) + 0,5·y`, en pasos de 0,25 puntos y sin bajar de
 0. Todos sus demás instrumentos (sesgo, rescatar la bolsa, ir contra las burbujas, comprar deuda o acciones) están apagados de fábrica: se encienden en los experimentos. El tipo largo tiende a la
 media del oficial y el neutral (3 %) más 1,2 puntos.
+
+**Un cambio de tipos con el que nadie contaba es noticia** (`central.noticias` 1): un tipo impuesto, un sesgo que empieza o acaba, un rescate de la bolsa. El tipo largo recoge ese mismo día la mitad del cambio, y el valor de las acciones varía un 5 %
+por cada punto de sorpresa: el tipo largo se mueve medio punto y los beneficios se cobran, de media, a unos diez años. En EE. UU. se ha medido alrededor de un 4 % por punto (Bernanke y Kuttner, 2005). Lo que sigue la regla de Taylor es público y lento, y no se
+cuenta como noticia. Tampoco «ir contra el viento».
 
 **El banco comercial** es una de las empresas que cotizan (4 % de la bolsa al empezar). Paga por los depósitos el 80 % del tipo oficial menos 0,2 puntos, presta a la economía y a las
 empresas, cobra las comisiones y sufre la morosidad, las quiebras y las ruinas. Si se queda sin capital, amplía, y si nadie compra lo rescata el Estado.
@@ -204,7 +208,7 @@ lo que compró por su regla. Permabear se rearma cuando la bolsa recupera la mit
 **Cuánto tener en bolsa.** Las estrategias dicen *qué* comprar. Una capa común decide *cuánto* de ese dinero va a bolsa, salvo en las cuatro que no miran nada (mono, indexado, aportación, comprar y mantener) y en la
 equiponderada:
 
-`parte = [0,85 + 3·(prima percibida − 3,5 %) + 0,35·entusiasmo] · [1 − 0,4·nervio·agitación]`
+`parte = [0,85 + 3·(prima percibida − 3,5 %) + 0,2·entusiasmo] · [1 − 0,4·nervio·agitación]`
 
 La prima percibida es el beneficio esperado entre el precio, más un 2 % de crecimiento, menos el tipo largo (o un 4,5 % fijo, según el gen de atención a los tipos). La agitación es la volatilidad reciente del índice
 sobre un 1 % diario, menos 1. En las estrategias que ya fijan su parte en bolsa (60/40, apalancado, permabear, banco central, medias móviles) el 0,85 es 1. Tres detalles de la cuenta: la prima percibida se queda entre −5 y 12 %; la agitación, entre
@@ -215,19 +219,19 @@ y no la ve barata solo porque haya caído por eso. Es lo único de «dentro» de
 lo reparten entre las que hay. Stop-loss, FOMO, esperar la caída y medias móviles también esperan con dinero parado. En tres simulaciones, stop-loss tenía sin invertir entre el 75 y el 84 % de lo suyo; medias móviles, entre el 58 y el 74; FOMO, entre el
 53 y el 58; valor intrínseco, entre el 38 y el 59; PER, entre el 23 y el 26; indexado, entre el 2 y el 3. **Al comparar estrategias, eso se mezcla con lo bien o mal que eligen.** Poner `exposicion.base` a 1 y `exposicion.v` a 0 no lo quita.
 
-**La tolerancia común frena las reglas propias.** Quien lo tiene todo en un fondo solo opera si la diferencia es grande. Por eso el 60/40 corrige sus porcentajes mucho menos de lo que dice su regla (en una simulación, dejó pasar el 83 % de las veces que
-le tocaba), el apalancado reajusta menos y la aportación mensual se junta en pagos más grandes.
+**Cuánto se dejan desviar.** La mayoría tiene una tolerancia común, el gen de la tabla del apartado 7. El 60/40 y el apalancado usan la de su propia regla, y la aportación periódica paga cada cuota entera, sin tolerancia. (Hasta la versión 4 la común mandaba
+sobre todas, y esas tres hacían mucho menos de lo que dice su regla.)
 
 ## 8. De la decisión al precio
 
 ### 8.1 Las órdenes
 
 Lo que quiere el inversor se compara con lo que tiene; si la diferencia pasa de su tolerancia, se convierte en un encargo. Cada sesión manda la parte que cabe: hasta la mitad del volumen medio diario, sin pasar del 5 % de las
-acciones de una empresa y sin gastar lo que no tiene. El encargo vale 21 sesiones o hasta la siguiente revisión, que lo sustituye por otro, y **su precio límite no persigue al mercado**, salvo en stops y ventas para gastos; sí se corrige con las noticias, según lo atento que esté cada uno. Los que no
+acciones de una empresa y sin gastar lo que no tiene. El encargo vale 21 sesiones o hasta la siguiente revisión, que lo sustituye por otro, y **su precio límite no persigue al mercado**, salvo en stops y ventas para gastos. Sí se corrige con las noticias: acompaña a la cotización, que es
+pública, y sobre eso, a la lectura de cada uno, según lo atento que esté. Los que no
 miran nada lo renuevan.
 
-**Un fallo conocido:** stop-loss y FOMO no vuelven a pedir lo que les quedó a medias, así que pierden esas compras en su siguiente revisión (cada 1 a 10 sesiones) y tienen más dinero parado del que les toca. Se han repetido sin el fallo las variantes principales de tres experimentos: el orden de las
-estrategias no cambia, la moda sigue disparando los crashes cuando es mucha, y una conclusión se cae: que el crédito, la moda, las ventas automáticas, los tipos y las quiebras juntos añadan crashes ya no se distingue de la suerte. Se corregirá cuando se vuelva a tocar el modelo, porque obliga a repetir los experimentos.
+**Una compra a medias sigue en pie.** Si en su siguiente revisión la estrategia no dice nada nuevo de esa empresa, lo que faltaba se vuelve a pedir. Importa sobre todo en stop-loss y FOMO, que revisan cada 1 a 10 sesiones. (Hasta la versión 4 lo perdían.)
 
 Una orden es una rampa: se ejecuta entera hasta cierto precio y va a menos hasta su límite. La anchura es la prisa del inversor multiplicada por un sorteo de Pareto (exponente 1,5): casi siempre poca prisa,
 de vez en cuando muchísima. Paga un 0,05 % de comisión y una horquilla del 0,15 % más un 5 % de la volatilidad diaria.
@@ -257,13 +261,13 @@ Las dos primeras son discutibles: acercan el precio a la noticia y mueven juntas
 
 ### 8.4 Los fondos
 
-Hay dos, uno que pesa las empresas por su tamaño y otro que las pesa por igual. Se compran y se venden al valor de cierre; el fondo manda después sus órdenes a la subasta. Cobran un 0,10 % y un 0,25 % al año.
+Hay dos, uno que pesa las empresas por su tamaño y otro que las pesa por igual. Se compran y se venden al valor de cierre. Lo que entra o sale ese día se pide en la subasta del mismo día, con un límite un 2 % más allá de la cotización. Cobran un 0,10 % y un 0,25 % al año.
 
 **Entrar y salir de un fondo es gratis para quien lo hace:** no paga comisión ni horquilla, y lo que cuestan las operaciones del fondo lo pagan entre todos sus partícipes. Favorece un poco a las siete estrategias que usan fondos (indexado, equiponderada,
 aportación, 60/40, apalancado, permabear y banco central), sobre todo a las que entran y salen.
 
-**Invertir un día tarde cuesta.** El dinero que entra al cierre no se invierte hasta la sesión siguiente, y tras las entradas grandes la bolsa suele subir. El fondo índice pierde por eso unos **0,30 puntos al año** (± 0,11; veinte simulaciones). Hay que
-tenerlo en cuenta en cualquier comparación con «indexarse».
+**Indexarse rinde un poco menos que el índice.** El fondo índice se queda **0,26 puntos al año** por debajo (± 0,02; ocho simulaciones de 40 años): 0,10 son su gasto, y el resto, lo que cuesta operar y el efectivo que guarda, que no se han medido por separado. (Hasta la
+versión 4 el dinero que entraba se invertía un día tarde; con las mismas ocho semillas perdía 0,31.) Hay que tenerlo en cuenta en cualquier comparación con «indexarse».
 
 ## 9. La moda
 
@@ -290,21 +294,23 @@ bajaba a unos 700); el criterio, entre 0,7 y 1,3 veces la de referencia, era ant
 
 Calibrar no es hacer trampas si se sabe contra qué, cuándo y qué se ha mirado:
 
-- Los 17 hechos y sus rangos aceptables se escribieron **antes** de ajustar. Se ajustó contra los hechos 1 a 9, 14 y 15. Los demás (10 a 13, 16 y 17) son comprobación.
+- Los 17 hechos y sus rangos aceptables se escribieron **antes** de ajustar. Se ajustó contra los hechos 1 a 9, 14 y 15. Los demás (10 a 13, 16 y 17) son comprobación. En la versión 5 se
+  añadió el 18, que un mes no predice el siguiente, con su rango también escrito antes de ajustar.
 - **Nunca se ha mirado qué estrategia gana** mientras se ajustaba: el programa de calibrar no lo calcula. (Antes, al integrar las piezas, sí se vio en una simulación que dos estrategias, el imitador y las medias móviles, desaparecían; se comprobó que cumplían su regla y se
   dejaron como estaban.)
-- Los mecanismos se desarrollaron con otras semillas (de la 1 a la 7, sobre todo). Ajuste final, con las semillas 11 a 18; la tabla de más abajo, con las semillas 101 a 108, que nadie había mirado. Los números se congelaron antes de verla.
+- Los mecanismos se desarrollaron con otras semillas (de la 1 a la 7, sobre todo). Ajuste de la versión 4, con las semillas 11 a 18, y comprobación con las 101 a 108. Ajuste de la versión 5, con las 31 a 36; las tablas de más
+  abajo, con las semillas 401 a 408, que nadie había mirado. Los números se congelaron antes de verlas.
 
 **Lo que se cambió por el camino, y hay que saber:**
 
 1. **El hecho 5 tenía de partida un rango de ±0,10 y se amplió a [−0,10, 0,20]**, porque la bolsa de EE. UU. da entre 0,12 y 0,20 en cuatro ventanas de 40 años entre 1937 y 2006. Se hizo sabiendo ya que el prototipo daba
-   autocorrelaciones altas. El modelo cumple también el ±0,10 de partida: en las ocho simulaciones finales está entre 0,014 y 0,072.
+   autocorrelaciones altas. El modelo cumple también el ±0,10 de partida: en las ocho simulaciones finales está entre −0,026 y 0,037.
 2. **El hecho 14 era de comprobación y pasó a calibración**, porque dos mecanismos (diferencias de opinión y cotización de hoy) se añadieron pensando en él.
 3. Las rachas de noticias se añadieron porque ningún mecanismo de los inversores daba agrupación (hecho 6). La prima exigida se añadió, y las noticias generales se agrandaron de un 0,5 a un 0,65 % diario, porque el índice se movía poco (hecho 1). El tamaño de la
    prima se fijó por debajo de la estimación de Cochrane (2011); el de las rachas no tiene una fuente que lo mida.
 4. Las quiebras y las recompras se ajustaron mirando sus propias frecuencias: que salgan parecidas a las reales no prueba nada.
 
-**Mandos movidos en el ajuste final:**
+**Mandos movidos en el ajuste de la versión 4:**
 
 | Parámetro | Antes | Ahora | Por qué |
 |---|---|---|---|
@@ -316,35 +322,61 @@ Calibrar no es hacer trampas si se sabe contra qué, cuándo y qué se ha mirado
 
 Se probaron y se descartaron, porque no mejoraban nada: `ejecucion.colaPrisa` 2 y `atencion.discrepar` 0,4. En total, 9 combinaciones de 8 simulaciones.
 
+**La versión 5** corrige cuatro errores (compras a medias que se perdían, fondos que invertían un día tarde, tolerancias propias que no mandaban y carteras con un hueco sin invertir), hace que las órdenes ya puestas acompañen a la cotización cuando llega una noticia, y que un
+cambio de tipos por sorpresa sea noticia. Con eso se movieron dos mandos:
+
+| Parámetro | Antes | Ahora | Por qué |
+|---|---|---|---|
+| `economia.prima` | 0,021 | 0,016 | Las órdenes puestas con el precio viejo absorbían una cuarta parte de cada noticia general el primer día. Al dejar de hacerlo, el índice se movía de más, y las noticias de fuera pueden ser más pequeñas |
+| `exposicion.moda` | 0,35 | 0,2 | La moda sigue lo que se ha ganado en el último trimestre y encadenaba unos meses con otros (hecho 18). Su fuerza no tenía fuente |
+
+Se probaron cinco combinaciones de 6 simulaciones de 30 años. La elegida cumplía 17 de los 18 hechos; la versión 4, con las mismas semillas, 16.
+
+**Versión 4 y versión 5, con las mismas ocho semillas (401 a 408):** las dos cumplen los 18 hechos en la mediana. Lo que cambia:
+
+| | Versión 4 | Versión 5 | |
+|---|---|---|---|
+| Lo que el índice recoge de una noticia general el primer día | 75 % | 98 % | mejor |
+| Cuánto se parece una semana a la anterior | 0,20 | 0,12 | mejor |
+| Cuánto se parece un mes al anterior | 0,14 (4 de 8 cumplen) | 0,09 (6 de 8) | mejor. Con estas ocho la diferencia (−0,03 ± 0,02) no descarta el azar; con las 101 a 108, que se miraron después, pasa de 0,23 a 0,12 (−0,09 ± 0,03) |
+| Correlación entre acciones | 0,17 | 0,19 | mejor |
+| Lo que pierde el fondo índice frente al índice, al año | 0,31 puntos | 0,26 puntos | mejor |
+| Volatilidad diaria del índice, al año | 13,6 % | 16,1 % | las dos, dentro de lo real |
+| Al mes, menos extremos que al día | 7 de 8 cumplen | 6 de 8 | peor |
+| Las bajadas, más bruscas que las subidas | 7 de 8 | 6 de 8 | peor |
+| Rentabilidad real | 5,0 % | 4,7 % | peor: más lejos de la real |
+| Crashes por siglo (media) | 17 | 20 | parece que más: +2,7 ± 1,4 con las dieciséis semillas (EE. UU. desde 1926: 20) |
+
 ## 12. ¿Se parece a una bolsa?
 
-Ocho simulaciones (semillas 101 a 108) de 40 años cada una, después de 5 de rodaje. «Cumplen» cuenta las simulaciones que cumplen el hecho por separado; el criterio fijado de antemano se aplica a la mediana. Los mismos datos
+Ocho simulaciones (semillas 401 a 408) de 40 años cada una, después de 5 de rodaje. «Cumplen» cuenta las simulaciones que cumplen el hecho por separado; el criterio fijado de antemano se aplica a la mediana. Los mismos datos
 están en `datos/realismo.json`.
 
 | Hecho | Qué se mide | Aceptable | Bolsa real | Mediana | Mínimo y máximo | Cumplen | ¿Se cumple? |
 |---|---|---|---|---|---|---|---|
-| 1. Volatilidad del índice | desviación típica anual | 12,0 a 22,0 % | 11,6 a 18,2 % | 13,9 % | 12,3 % a 15,8 % | 8 de 8 | sí |
-| 2. Volatilidad de una acción | desviación típica anual, mediana de las empresas | 22,0 a 45,0 % | 23,0 a 30,0 % | 30,1 % | 28,4 % a 31,8 % | 8 de 8 | sí |
-| 3. Días extremos del índice | curtosis en exceso (0 = campana de Gauss) | 4,00 a 30,0 | 5,10 a 40,0 | 10,2 | 5,14 a 15,6 | 8 de 8 | sí |
-| 4. Exponente de cola | Hill, 2,5 % de días más movidos (menor = más extremos) | 2,20 a 4,50 | 2,80 a 3,80 | 3,19 | 2,76 a 3,74 | 8 de 8 | sí |
-| 5. Lo de ayer no predice lo de hoy | autocorrelación de la rentabilidad diaria, 1 día | −0,100 a 0,200 | −0,043 a 0,200 | 0,046 | 0,014 a 0,072 | 8 de 8 | sí |
-| 6. Los días movidos vienen juntos | autocorrelación del tamaño del movimiento diario, a 1 día | 0,150 a 0,500 | 0,190 a 0,350 | 0,195 | 0,126 a 0,245 | 7 de 8 | sí |
-|  | a 20 días | desde 0,080 | 0,120 a 0,250 | 0,129 | 0,064 a 0,174 |  |  |
-|  | a 60 días | desde 0,030 | 0,045 a 0,190 | 0,072 | 0,018 a 0,106 |  |  |
-| 7. Las bajadas traen más nervios que las subidas | correlación entre lo que hace hoy el índice y el tamaño de sus movimientos en los 5 días siguientes | −0,250 a −0,020 | −0,110 a −0,081 | −0,041 | −0,075 a −0,030 | 8 de 8 | sí |
-| 8. Las acciones se mueven juntas | correlación semanal media entre pares de empresas | 0,150 a 0,500 | 0,150 a 0,430 | 0,168 | 0,151 a 0,229 | 8 de 8 | sí |
-|  | de más en las caídas | desde 0,000 | 0,240 | 0,057 | 0,030 a 0,203 |  |  |
-| 9. PER del mercado | mediana | 12,0 a 22,0 | 12,4 a 21,4 | 13,1 | 12,5 a 16,1 | 7 de 8 | sí |
-|  | p90 / p10 | desde 1,50 | 2,10 a 3,30 | 1,70 | 1,37 a 1,97 |  |  |
-| 10. Rentabilidad real de la bolsa *(comprobación)* | anual compuesta, con dividendos y sin inflación | 4,0 a 9,0 % | 5,5 a 8,1 % | 5,5 % | 4,2 % a 6,3 % | 8 de 8 | sí |
-| 11. Lo que la bolsa da de más sobre las letras *(comprobación)* | anual compuesta | 2,0 a 7,0 % | 4,8 a 8,0 % | 4,1 % | 3,5 % a 5,6 % | 8 de 8 | sí |
-| 12. Caídas de más del 20 % *(comprobación)* | por siglo (media) | 8,33 a 33,3 | 17,0 a 38,0 | 31,3 | 22,5 a 47,5 | 6 de 8 | sí |
-|  | profundidad media | −50,0 a −25,0 % | −35,0 a −29,0 % | −34,2 % | −46,5 % a −29,5 % |  |  |
-| 13. Caídas de más del 50 % *(comprobación)* | por siglo, desde el máximo histórico (media) | 0,00 a 5,00 | 2,30 a 5,00 | 4,69 | 2,50 a 5,00 | 8 de 8 | sí |
-| 14. Se negocia más cuando el precio se mueve | correlación entre el volumen y el tamaño del movimiento, mediana de las empresas | 0,150 a 1,000 | 0,280 a 0,630 | 0,163 | 0,115 a 0,199 | 6 de 8 | sí |
-| 15. Rotación | negociado al año entre capitalización | 0,30 a 3,00 | 0,51 a 4,10 | 0,68 | 0,60 a 0,76 | 8 de 8 | sí |
-| 16. Al mes, menos extremos que al día *(comprobación)* | curtosis mensual menos diaria | hasta 0,00 | −31,0 a −3,60 | −5,88 | −11,4 a −0,58 | 8 de 8 | sí |
-| 17. Las bajadas son más bruscas que las subidas *(comprobación)* | asimetría de la rentabilidad diaria del índice | hasta 0,00 | −1,60 a −0,14 | −0,43 | −1,13 a −0,22 | 8 de 8 | sí |
+| 1. Volatilidad del índice | desviación típica anual | 12,0 a 22,0 % | 11,6 a 18,2 % | 16,1 % | 14,8 % a 17,1 % | 8 de 8 | sí |
+| 2. Volatilidad de una acción | desviación típica anual, mediana de las empresas | 22,0 a 45,0 % | 23,0 a 30,0 % | 32,2 % | 31,5 % a 34,6 % | 8 de 8 | sí |
+| 3. Días extremos del índice | curtosis en exceso (0 = campana de Gauss) | 4,00 a 30,0 | 5,10 a 40,0 | 8,04 | 4,26 a 14,9 | 8 de 8 | sí |
+| 4. Exponente de cola | Hill, 2,5 % de días más movidos (menor = más extremos) | 2,20 a 4,50 | 2,80 a 3,80 | 3,29 | 3,21 a 3,66 | 8 de 8 | sí |
+| 5. Lo de ayer no predice lo de hoy | autocorrelación de la rentabilidad diaria, 1 día | −0,100 a 0,200 | −0,043 a 0,200 | −0,007 | −0,026 a 0,037 | 8 de 8 | sí |
+| 6. Los días movidos vienen juntos | autocorrelación del tamaño del movimiento diario, a 1 día | 0,150 a 0,500 | 0,190 a 0,350 | 0,176 | 0,157 a 0,213 | 6 de 8 | sí |
+|  | a 20 días | desde 0,080 | 0,120 a 0,250 | 0,110 | 0,040 a 0,124 |  |  |
+|  | a 60 días | desde 0,030 | 0,045 a 0,190 | 0,058 | 0,033 a 0,071 |  |  |
+| 7. Las bajadas traen más nervios que las subidas | correlación entre lo que hace hoy el índice y el tamaño de sus movimientos en los 5 días siguientes | −0,250 a −0,020 | −0,110 a −0,081 | −0,044 | −0,054 a −0,021 | 8 de 8 | sí |
+| 8. Las acciones se mueven juntas | correlación semanal media entre pares de empresas | 0,150 a 0,500 | 0,150 a 0,430 | 0,190 | 0,159 a 0,220 | 8 de 8 | sí |
+|  | de más en las caídas | desde 0,000 | 0,240 | 0,066 | 0,038 a 0,108 |  |  |
+| 9. PER del mercado | mediana | 12,0 a 22,0 | 12,4 a 21,4 | 14,1 | 12,2 a 15,4 | 8 de 8 | sí |
+|  | p90 / p10 | desde 1,50 | 2,10 a 3,30 | 1,87 | 1,50 a 2,00 |  |  |
+| 10. Rentabilidad real de la bolsa *(comprobación)* | anual compuesta, con dividendos y sin inflación | 4,0 a 9,0 % | 5,5 a 8,1 % | 4,7 % | 3,9 % a 5,6 % | 7 de 8 | sí |
+| 11. Lo que la bolsa da de más sobre las letras *(comprobación)* | anual compuesta | 2,0 a 7,0 % | 4,8 a 8,0 % | 3,9 % | 3,2 % a 4,5 % | 8 de 8 | sí |
+| 12. Caídas de más del 20 % *(comprobación)* | por siglo (media) | 8,33 a 33,3 | 17,0 a 38,0 | 31,6 | 22,5 a 40,0 | 4 de 8 | sí |
+|  | profundidad media | −50,0 a −25,0 % | −35,0 a −29,0 % | −32,8 % | −35,3 % a −29,0 % |  |  |
+| 13. Caídas de más del 50 % *(comprobación)* | por siglo, desde el máximo histórico (media) | 0,00 a 5,00 | 2,30 a 5,00 | 2,50 | 0,00 a 5,00 | 8 de 8 | sí |
+| 14. Se negocia más cuando el precio se mueve | correlación entre el volumen y el tamaño del movimiento, mediana de las empresas | 0,150 a 1,000 | 0,280 a 0,630 | 0,171 | 0,136 a 0,227 | 6 de 8 | sí |
+| 15. Rotación | negociado al año entre capitalización | 0,30 a 3,00 | 0,51 a 4,10 | 0,61 | 0,54 a 0,68 | 8 de 8 | sí |
+| 16. Al mes, menos extremos que al día *(comprobación)* | curtosis mensual menos diaria | hasta 0,00 | −31,0 a −3,60 | −3,23 | −11,3 a 5,34 | 6 de 8 | sí |
+| 17. Las bajadas son más bruscas que las subidas *(comprobación)* | asimetría de la rentabilidad diaria del índice | hasta 0,00 | −1,60 a −0,14 | −0,27 | −0,46 a 0,50 | 6 de 8 | sí |
+| 18. Un mes no predice el siguiente *(añadido en la versión 5)* | autocorrelación de la rentabilidad de 21 sesiones | −0,100 a 0,150 | −0,039 a 0,094 | 0,093 | 0,022 a 0,235 | 6 de 8 | sí |
 
 **Cuánto vale cumplirlos.** Un paseo al azar sin nada dentro cumple a menudo los hechos 1, 5, 12, 13, 16 y 17: cumplirlos dice poco. Los que distinguen una bolsa del ruido son 3, 4, 6, 7, 8 y 14. Y la propia bolsa de EE. UU. incumple alguno
 en varias ventanas de 40 años.
@@ -352,9 +384,12 @@ en varias ventanas de 40 años.
 Además: 
 
 - las cuentas cuadran al céntimo todos los años en todas las simulaciones comprobadas;
+- el creador de mercado no ha necesitado que el banco lo rescate en ninguna de las ocho.
+
+Y, medido solo con la versión 4:
+
 - la población se queda entre 0,97 y 1,04 veces la de referencia en los años 20 a 55 (3 simulaciones), y entre 0,92 y 1,01 en los años 70 a 100 (otras 3, dos de ellas con un parámetro todavía sin ajustar del todo);
-- quiebra entre un 0,4 y un 0,75 % de las empresas al año (4 simulaciones), algo menos del 1 % que se buscaba;
-- el creador de mercado no ha necesitado que el banco lo rescate en ninguna de esas 4 simulaciones.
+- quiebra entre un 0,4 y un 0,75 % de las empresas al año (4 simulaciones), algo menos del 1 % que se buscaba.
 
 ## 13. Qué debe cada hecho a cada regla
 
@@ -364,104 +399,108 @@ Las mismas ocho semillas, apagando una cosa cada vez, sin volver a ajustar lo de
 
 | Hecho | **Todo puesto** | Sin prima ni rachas | Sin prima | Sin rachas | Sin sorpresas al publicar | El creador no lee noticias | Sin inferencia entre acciones | Sin las dos, ni cotización de hoy |
 |---|---|---|---|---|---|---|---|---|
-| 1. Volatilidad del índice | 13,9 % · 8 | **9,6 %** · 0 | **9,4 %** · 0 | 13,8 % · 8 | 14,0 % · 8 | 12,2 % · 4 | 14,0 % · 8 | **11,7 %** · 4 |
-| 2. Volatilidad de una acción | 30,1 % · 8 | 27,0 % · 8 | 26,8 % · 8 | 30,4 % · 8 | 29,6 % · 8 | 27,0 % · 8 | 30,9 % · 8 | 27,4 % · 8 |
-| 3. Días extremos del índice | 10,2 · 8 | 6,29 · 5 | 8,88 · 8 | 6,64 · 6 | 9,93 · 8 | 9,55 · 8 | 10,2 · 8 | 10,6 · 8 |
-| 4. Exponente de cola | 3,19 · 8 | 4,21 · 7 | 3,44 · 8 | 4,12 · 8 | 3,29 · 8 | 3,25 · 8 | 3,17 · 8 | 3,06 · 8 |
-| 5. Lo de ayer no predice lo de hoy | 0,046 · 8 | 0,063 · 8 | 0,067 · 8 | 0,036 · 8 | 0,051 · 8 | 0,139 · 8 | 0,053 · 8 | 0,123 · 7 |
-| 6. Los días movidos vienen juntos | 0,195 / 0,129 / 0,072 · 7 | **0,069 / 0,001 / 0,008** · 0 | **0,137 / 0,077 / 0,052** · 2 | **0,052 / 0,002 / 0,008** · 0 | 0,191 / 0,127 / 0,078 · 7 | 0,186 / 0,111 / 0,065 · 7 | 0,183 / 0,131 / 0,077 · 7 | 0,249 / 0,164 / 0,096 · 8 |
-| 7. Las bajadas traen más nervios que las subidas | −0,041 · 8 | **−0,009** · 1 | **−0,009** · 1 | **−0,004** · 0 | −0,042 · 8 | −0,048 · 8 | −0,042 · 8 | −0,075 · 8 |
-| 8. Las acciones se mueven juntas | 0,168 / 0,057 · 8 | **0,092 / 0,019** · 0 | **0,082 / 0,034** · 0 | 0,163 / 0,013 · 5 | 0,175 / 0,062 · 8 | 0,172 / 0,069 · 7 | 0,166 / 0,068 · 8 | **0,147 / 0,076** · 4 |
-| 9. PER del mercado | 13,1 / 1,70 · 7 | 14,8 / 1,53 · 5 | 14,7 / 1,55 · 5 | 13,6 / 1,62 · 7 | 13,4 / 1,78 · 7 | 13,4 / 1,72 · 7 | 13,3 / 1,77 · 7 | 13,4 / 1,72 · 7 |
-| 10. Rentabilidad real de la bolsa | 5,5 % · 8 | 4,4 % · 7 | 4,8 % · 8 | 5,1 % · 8 | 5,5 % · 8 | 5,3 % · 8 | 5,4 % · 8 | 5,6 % · 8 |
-| 11. Lo que la bolsa da de más sobre las letras | 4,1 % · 8 | 3,6 % · 8 | 3,8 % · 8 | 4,0 % · 8 | 4,2 % · 8 | 4,3 % · 8 | 4,2 % · 8 | 4,3 % · 8 |
-| 12. Caídas de más del 20 % | 31,3 / −34,2 % · 6 | 15,6 / −30,2 % · 7 | 16,9 / −29,0 % · 7 | 32,8 / −32,0 % · 6 | 31,9 / −34,0 % · 5 | 30,0 / −33,2 % · 6 | 32,5 / −34,1 % · 6 | 28,4 / −33,6 % · 7 |
-| 13. Caídas de más del 50 % | 4,69 · 8 | 0,31 · 8 | 0,63 · 8 | 1,88 · 8 | 4,06 · 8 | 3,13 · 8 | 3,75 · 8 | 3,44 · 8 |
-| 14. Se negocia más cuando el precio se mueve | 0,163 · 6 | 0,168 · 6 | 0,163 · 6 | 0,152 · 4 | 0,159 · 6 | **0,108** · 0 | 0,149 · 4 | **0,126** · 2 |
-| 15. Rotación | 0,68 · 8 | 0,67 · 8 | 0,68 · 8 | 0,70 · 8 | 0,67 · 8 | 0,80 · 8 | 0,65 · 8 | 0,75 · 8 |
-| 16. Al mes, menos extremos que al día | −5,88 · 8 | −4,84 · 8 | −6,22 · 8 | −4,94 · 8 | −7,79 · 7 | −6,29 · 7 | −7,07 · 8 | −6,57 · 8 |
-| 17. Las bajadas son más bruscas que las subidas | −0,43 · 8 | −0,27 · 8 | −0,36 · 5 | −0,28 · 7 | −0,49 · 8 | −0,57 · 8 | −0,53 · 8 | −0,89 · 8 |
+| 1. Volatilidad del índice | 16,1 % · 8 | 12,6 % · 8 | 12,3 % · 6 | 15,8 % · 8 | 16,1 % · 8 | **11,8 %** · 4 | 15,6 % · 8 | **11,0 %** · 2 |
+| 2. Volatilidad de una acción | 32,2 % · 8 | 29,5 % · 8 | 29,4 % · 8 | 32,1 % · 8 | 31,9 % · 8 | 25,5 % · 8 | 31,7 % · 8 | 26,7 % · 8 |
+| 3. Días extremos del índice | 8,04 · 8 | 4,36 · 5 | 9,60 · 8 | **2,65** · 1 | 7,71 · 8 | 7,87 · 8 | 8,58 · 8 | 9,43 · 8 |
+| 4. Exponente de cola | 3,29 · 8 | 4,19 · 7 | 3,57 · 8 | 4,30 · 7 | 3,38 · 8 | 3,42 · 8 | 3,27 · 8 | 3,33 · 8 |
+| 5. Lo de ayer no predice lo de hoy | −0,007 · 8 | −0,002 · 8 | −0,001 · 8 | −0,011 · 8 | −0,006 · 8 | 0,082 · 8 | 0,012 · 8 | 0,089 · 8 |
+| 6. Los días movidos vienen juntos | 0,176 / 0,110 / 0,058 · 6 | **0,056 / 0,008 / 0,004** · 0 | 0,158 / 0,080 / 0,037 · 4 | **0,050 / 0,007 / 0,003** · 0 | 0,171 / 0,114 / 0,059 · 6 | 0,204 / 0,094 / 0,045 · 5 | 0,174 / 0,123 / 0,051 · 7 | 0,234 / 0,125 / 0,074 · 8 |
+| 7. Las bajadas traen más nervios que las subidas | −0,044 · 8 | **−0,009** · 0 | **−0,013** · 3 | **−0,004** · 0 | −0,044 · 7 | −0,049 · 8 | −0,045 · 7 | −0,080 · 8 |
+| 8. Las acciones se mueven juntas | 0,190 / 0,066 · 8 | **0,125 / 0,012** · 0 | **0,122 / 0,040** · 0 | 0,183 / 0,005 · 5 | 0,187 / 0,071 · 8 | **0,146 / 0,063** · 4 | 0,180 / 0,057 · 7 | **0,117 / 0,051** · 1 |
+| 9. PER del mercado | 14,1 / 1,87 · 8 | 14,5 / 1,63 · 7 | 14,8 / 1,68 · 8 | 14,2 / 1,72 · 8 | 14,0 / 1,78 · 8 | 14,5 / 1,86 · 7 | 14,2 / 1,79 · 8 | 14,4 / 1,83 · 8 |
+| 10. Rentabilidad real de la bolsa | 4,7 % · 7 | 4,6 % · 8 | 4,8 % · 8 | 4,7 % · 7 | 4,8 % · 8 | 4,9 % · 8 | 4,8 % · 8 | 5,0 % · 7 |
+| 11. Lo que la bolsa da de más sobre las letras | 3,9 % · 8 | 3,6 % · 8 | 3,8 % · 8 | 3,7 % · 8 | 4,1 % · 8 | 4,1 % · 8 | 3,9 % · 8 | 4,2 % · 8 |
+| 12. Caídas de más del 20 % | 31,6 / −32,8 % · 4 | 18,1 / −29,9 % · 8 | 20,3 / −29,1 % · 8 | **34,7 / −28,5 %** · 4 | 31,9 / −32,1 % · 3 | 23,8 / −29,9 % · 8 | 32,5 / −31,3 % · 3 | 24,4 / −31,3 % · 7 |
+| 13. Caídas de más del 50 % | 2,50 · 8 | 0,63 · 8 | 1,56 · 8 | 1,25 · 8 | 2,19 · 8 | 1,56 · 8 | 3,13 · 7 | 1,56 · 8 |
+| 14. Se negocia más cuando el precio se mueve | 0,171 · 6 | 0,193 · 7 | 0,190 · 7 | 0,173 · 6 | 0,164 · 5 | **0,123** · 3 | 0,177 · 6 | **0,144** · 4 |
+| 15. Rotación | 0,61 · 8 | 0,61 · 8 | 0,60 · 8 | 0,60 · 8 | 0,60 · 8 | 0,75 · 8 | 0,60 · 8 | 0,76 · 8 |
+| 16. Al mes, menos extremos que al día | −3,23 · 6 | −1,78 · 6 | −4,69 · 8 | −1,82 · 6 | −3,41 · 6 | −2,48 · 7 | −3,09 · 7 | −4,73 · 6 |
+| 17. Las bajadas son más bruscas que las subidas | −0,27 · 6 | −0,14 · 7 | −0,11 · 5 | −0,02 · 4 | −0,26 · 6 | −0,38 · 8 | −0,17 · 6 | −0,78 · 8 |
+| 18. Un mes no predice el siguiente | 0,093 · 6 | 0,044 · 8 | 0,110 · 5 | 0,042 · 8 | 0,109 · 7 | 0,119 · 6 | 0,105 · 5 | 0,144 · 5 |
 
 **Lo que hacen los inversores**
 
 | Hecho | **Todo puesto** | Sin diferencias de opinión | Sin memoria de las noticias | Sin ver la cotización de hoy | Nadie reacciona a las noticias | Sin moda | Sin nervio | Sin mirar la prima ni los tipos | Sin crédito | Umbral de reproducción 3 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1. Volatilidad del índice | 13,9 % · 8 | 14,0 % · 8 | 13,9 % · 7 | 12,1 % · 6 | 13,5 % · 8 | 13,6 % · 8 | 13,5 % · 8 | 14,3 % · 8 | 13,6 % · 8 | 13,5 % · 8 |
-| 2. Volatilidad de una acción | 30,1 % · 8 | 30,7 % · 8 | 27,6 % · 8 | 28,3 % · 8 | 26,4 % · 8 | 30,8 % · 8 | 29,9 % · 8 | 31,0 % · 8 | 29,7 % · 8 | 29,6 % · 8 |
-| 3. Días extremos del índice | 10,2 · 8 | 9,77 · 8 | 10,4 · 8 | 11,0 · 8 | 8,00 · 8 | 9,56 · 8 | 9,79 · 8 | 8,83 · 8 | 10,3 · 8 | 10,1 · 8 |
-| 4. Exponente de cola | 3,19 · 8 | 3,23 · 8 | 3,18 · 8 | 3,30 · 8 | 3,31 · 8 | 3,12 · 8 | 3,23 · 8 | 3,30 · 8 | 3,24 · 8 | 3,16 · 8 |
-| 5. Lo de ayer no predice lo de hoy | 0,046 · 8 | 0,048 · 8 | 0,008 · 8 | 0,105 · 8 | 0,020 · 8 | 0,064 · 8 | 0,047 · 8 | 0,063 · 8 | 0,057 · 8 | 0,042 · 8 |
-| 6. Los días movidos vienen juntos | 0,195 / 0,129 / 0,072 · 7 | 0,194 / 0,130 / 0,079 · 7 | 0,184 / 0,128 / 0,086 · 7 | 0,195 / 0,105 / 0,061 · 6 | 0,202 / 0,124 / 0,084 · 7 | 0,187 / 0,114 / 0,078 · 7 | 0,194 / 0,116 / 0,075 · 7 | 0,201 / 0,124 / 0,072 · 6 | 0,192 / 0,129 / 0,072 · 7 | 0,195 / 0,130 / 0,076 · 7 |
-| 7. Las bajadas traen más nervios que las subidas | −0,041 · 8 | −0,040 · 8 | −0,041 · 8 | −0,042 · 8 | −0,035 · 8 | −0,037 · 8 | −0,025 · 7 | −0,047 · 8 | −0,038 · 8 | −0,035 · 8 |
-| 8. Las acciones se mueven juntas | 0,168 / 0,057 · 8 | 0,169 / 0,060 · 6 | 0,183 / 0,078 · 6 | 0,164 / 0,072 · 7 | 0,189 / 0,093 · 8 | 0,157 / 0,052 · 6 | 0,165 / 0,040 · 7 | 0,189 / 0,074 · 8 | 0,171 / 0,059 · 7 | 0,155 / 0,067 · 6 |
-| 9. PER del mercado | 13,1 / 1,70 · 7 | 13,4 / 1,75 · 7 | 13,7 / 1,60 · 5 | 13,5 / 1,72 · 7 | 13,9 / 1,62 · 8 | 14,2 / 1,78 · 7 | 13,7 / 1,66 · 7 | 12,9 / 1,97 · 5 | 14,0 / 1,70 · 7 | 14,9 / 1,71 · 7 |
-| 10. Rentabilidad real de la bolsa | 5,5 % · 8 | 5,3 % · 8 | 5,4 % · 8 | 5,3 % · 8 | 5,4 % · 8 | 5,1 % · 8 | 5,5 % · 8 | 6,0 % · 8 | 5,5 % · 8 | 5,4 % · 8 |
-| 11. Lo que la bolsa da de más sobre las letras | 4,1 % · 8 | 4,1 % · 8 | 4,3 % · 8 | 4,0 % · 8 | 4,3 % · 8 | 4,0 % · 8 | 4,3 % · 8 | 5,1 % · 8 | 4,4 % · 8 | 4,1 % · 8 |
-| 12. Caídas de más del 20 % | 31,3 / −34,2 % · 6 | 33,4 / −33,5 % · 5 | 31,6 / −34,3 % · 6 | 30,3 / −33,6 % · 6 | 32,8 / −36,8 % · 4 | 31,6 / −30,7 % · 5 | 29,7 / −32,6 % · 6 | **35,6 / −35,5 %** · 3 | 31,6 / −32,4 % · 6 | 28,4 / −34,0 % · 7 |
-| 13. Caídas de más del 50 % | 4,69 · 8 | 4,38 · 8 | 2,81 · 7 | 3,75 · 8 | 4,69 · 7 | 2,50 · 8 | 2,81 · 8 | **6,56** · 5 | 2,81 · 8 | 3,44 · 8 |
-| 14. Se negocia más cuando el precio se mueve | 0,163 · 6 | **0,137** · 2 | **0,118** · 0 | **0,133** · 0 | **−0,081** · 0 | 0,169 · 6 | 0,174 · 6 | 0,152 · 5 | 0,156 · 5 | **0,131** · 2 |
-| 15. Rotación | 0,68 · 8 | 0,60 · 8 | 0,47 · 8 | 0,69 · 8 | 0,32 · 6 | 0,72 · 8 | 0,68 · 8 | 0,58 · 8 | 0,67 · 8 | 0,66 · 8 |
-| 16. Al mes, menos extremos que al día | −5,88 · 8 | −6,92 · 8 | −5,31 · 7 | −7,71 · 8 | −4,57 · 8 | −6,44 · 8 | −7,14 · 8 | −5,36 · 7 | −7,24 · 8 | −5,56 · 8 |
-| 17. Las bajadas son más bruscas que las subidas | −0,43 · 8 | −0,32 · 8 | −0,58 · 8 | −0,59 · 8 | −0,22 · 8 | −0,53 · 8 | −0,35 · 8 | −0,46 · 8 | −0,48 · 8 | −0,36 · 8 |
+| 1. Volatilidad del índice | 16,1 % · 8 | 16,3 % · 8 | 15,6 % · 8 | **11,6 %** · 1 | 16,3 % · 8 | 15,8 % · 8 | 15,5 % · 8 | 16,3 % · 8 | 15,6 % · 8 | 15,7 % · 8 |
+| 2. Volatilidad de una acción | 32,2 % · 8 | 31,9 % · 8 | 30,0 % · 8 | 26,2 % · 8 | 30,7 % · 8 | 32,0 % · 8 | 32,1 % · 8 | 32,7 % · 8 | 31,8 % · 8 | 31,6 % · 8 |
+| 3. Días extremos del índice | 8,04 · 8 | 7,46 · 7 | 7,43 · 7 | 7,13 · 7 | 7,57 · 7 | 7,62 · 8 | 7,28 · 7 | 6,97 · 7 | 7,19 · 8 | 7,26 · 7 |
+| 4. Exponente de cola | 3,29 · 8 | 3,36 · 8 | 3,48 · 8 | 3,57 · 8 | 3,43 · 8 | 3,39 · 8 | 3,34 · 8 | 3,45 · 8 | 3,42 · 8 | 3,45 · 8 |
+| 5. Lo de ayer no predice lo de hoy | −0,007 · 8 | 0,006 · 8 | −0,009 · 8 | 0,071 · 8 | −0,008 · 8 | −0,001 · 8 | −0,002 · 8 | 0,006 · 8 | −0,026 · 8 | −0,009 · 8 |
+| 6. Los días movidos vienen juntos | 0,176 / 0,110 / 0,058 · 6 | 0,184 / 0,111 / 0,047 · 6 | 0,176 / 0,104 / 0,063 · 6 | **0,207 / 0,069 / 0,034** · 2 | 0,181 / 0,110 / 0,059 · 6 | 0,167 / 0,116 / 0,052 · 6 | 0,168 / 0,105 / 0,051 · 6 | 0,176 / 0,105 / 0,061 · 7 | 0,172 / 0,113 / 0,047 · 6 | 0,173 / 0,109 / 0,058 · 7 |
+| 7. Las bajadas traen más nervios que las subidas | −0,044 · 8 | −0,042 · 7 | −0,044 · 8 | −0,053 · 8 | −0,041 · 8 | −0,039 · 7 | −0,032 · 5 | −0,051 · 7 | −0,037 · 7 | −0,038 · 7 |
+| 8. Las acciones se mueven juntas | 0,190 / 0,066 · 8 | 0,188 / 0,061 · 8 | 0,201 / 0,091 · 8 | **0,146 / 0,053** · 4 | 0,214 / 0,081 · 8 | 0,180 / 0,063 · 8 | 0,181 / 0,026 · 7 | 0,207 / 0,091 · 8 | 0,171 / 0,061 · 8 | 0,176 / 0,060 · 7 |
+| 9. PER del mercado | 14,1 / 1,87 · 8 | 14,2 / 1,80 · 7 | 14,4 / 1,76 · 7 | 14,5 / 1,90 · 8 | 14,4 / 1,83 · 8 | 14,6 / 1,79 · 7 | 14,4 / 1,88 · 8 | 13,8 / 1,89 · 8 | 14,1 / 1,72 · 8 | 16,1 / 1,77 · 7 |
+| 10. Rentabilidad real de la bolsa | 4,7 % · 7 | 4,6 % · 8 | 5,1 % · 8 | 4,8 % · 8 | 5,0 % · 8 | 4,9 % · 8 | 4,8 % · 8 | 5,0 % · 8 | 4,9 % · 8 | 4,9 % · 7 |
+| 11. Lo que la bolsa da de más sobre las letras | 3,9 % · 8 | 3,9 % · 8 | 4,3 % · 8 | 3,9 % · 8 | 4,3 % · 8 | 4,2 % · 8 | 3,9 % · 8 | 4,1 % · 8 | 4,1 % · 8 | 4,1 % · 8 |
+| 12. Caídas de más del 20 % | 31,6 / −32,8 % · 4 | **36,6 / −30,7 %** · 3 | 30,6 / −32,5 % · 6 | 22,8 / −31,8 % · 8 | **40,3 / −32,6 %** · 1 | 32,8 / −29,9 % · 4 | **34,1 / −28,5 %** · 4 | **34,7 / −34,0 %** · 3 | 29,4 / −30,2 % · 5 | 29,7 / −32,0 % · 4 |
+| 13. Caídas de más del 50 % | 2,50 · 8 | 2,50 · 8 | 2,50 · 8 | 1,56 · 8 | 2,81 · 8 | 1,88 · 8 | 1,56 · 8 | 4,06 · 8 | 1,25 · 8 | 2,19 · 8 |
+| 14. Se negocia más cuando el precio se mueve | 0,171 · 6 | **0,134** · 2 | **0,146** · 3 | **0,121** · 3 | **−0,065** · 0 | 0,189 · 7 | 0,176 · 6 | 0,169 · 5 | 0,169 · 6 | **0,143** · 4 |
+| 15. Rotación | 0,61 · 8 | 0,56 · 8 | 0,44 · 8 | 0,67 · 8 | 0,31 · 4 | 0,59 · 8 | 0,62 · 8 | 0,57 · 8 | 0,65 · 8 | 0,60 · 8 |
+| 16. Al mes, menos extremos que al día | −3,23 · 6 | −1,04 · 6 | −1,90 · 6 | −1,81 · 7 | −1,86 · 6 | −2,65 · 6 | −4,86 · 7 | −0,68 · 4 | −3,96 · 7 | −2,68 · 6 |
+| 17. Las bajadas son más bruscas que las subidas | −0,27 · 6 | −0,13 · 5 | −0,24 · 7 | −0,39 · 7 | −0,07 · 5 | −0,16 · 6 | −0,06 · 5 | −0,20 · 6 | −0,13 · 5 | −0,17 · 6 |
+| 18. Un mes no predice el siguiente | 0,093 · 6 | 0,099 · 7 | **0,156** · 4 | 0,144 · 4 | 0,137 · 5 | 0,052 · 7 | 0,038 · 8 | **0,193** · 1 | 0,068 · 7 | 0,104 · 7 |
 
 Con dos o más números en una casilla, son los del apartado 12, en el mismo orden. Con ocho simulaciones, una diferencia pequeña entre dos columnas puede ser azar.
 
 **Qué dice la tabla:**
 
-- **La volatilidad del índice (1) necesita noticias de fuera.** Sin la prima baja al 9,4 % y ninguna simulación cumple. Lo mismo pasa con que las acciones se muevan juntas (8), que baja de 0,17 a 0,08.
-- **La agrupación (6) es entera de las rachas:** sin ellas queda en 0,05, 0,00 y 0,01. **Que las bajadas traigan más nervios (7)** necesita las rachas y la prima; el nervio de los inversores pone una parte (de −0,025 a −0,041).
-- **Las caídas de más del 50 % (13) son casi todas de la prima:** 4,7 por siglo con ella y 0,6 sin ella. Las de más del 20 % (12) se quedan en la mitad.
-- **Que lo de ayer no prediga lo de hoy (5)** se cumple siempre, pero es la media de dos épocas (en los primeros veinte años, en torno a 0,12; en los siguientes, un poco por debajo de cero, y no sabemos por qué), y depende de que alguien ponga la noticia en la cotización el mismo día: si el creador no lo hace, sube de 0,05 a 0,14.
-- **Que se negocie más los días movidos (14) nace de cómo se reacciona a las noticias.** Si nadie se fija en ellas la relación se vuelve negativa (−0,08), y se cae del rango quitando solo las opiniones distintas, la memoria, la cotización de hoy o las noticias del creador. Es
+- **La volatilidad del índice (1) viene en buena parte de fuera.** Sin la prima baja del 16,1 al 12,3 %, justo por encima del mínimo. Que las acciones se muevan juntas (8) baja de 0,19 a 0,12 y se sale.
+- **La agrupación (6) es entera de las rachas:** sin ellas queda en 0,05, 0,01 y 0,00. Los días extremos (3) también se salen sin ellas. **Que las bajadas traigan más nervios (7)** necesita las rachas y la prima; el nervio de los inversores pone una parte pequeña (de −0,032 a −0,044).
+- **Las caídas de más del 50 % (13) necesitan las noticias de fuera:** 2,5 por siglo con todo, 1,6 sin la prima, 1,3 sin las rachas y 0,6 sin las dos. Las de más del 20 % (12) bajan de 32 a 18.
+- **La inercia de un mes a otro (18) sale de la moda y del nervio:** sin moda baja de 0,09 a 0,05, y sin nervio, a 0,04. La frena quien compara la bolsa con los tipos: si nadie mira la prima ni los tipos, sube a 0,19. También parece frenarla que se recuerden las noticias (0,16 sin memoria).
+- **Que lo de ayer no prediga lo de hoy (5)** se cumple siempre, pero es la media de dos épocas (en los primeros veinte años, 0,07; en los siguientes, −0,06, y no sabemos por qué), y depende de que alguien ponga la noticia en la cotización el mismo día: si el creador no lo hace, sube a 0,08.
+- **Que quien pone una orden vea la cotización de hoy** importa más que en la versión 4: sin eso, las órdenes ya puestas tampoco la siguen, el índice se mueve poco (11,6 %) y se caen los hechos 1, 6, 8 y 14.
+- **Que se negocie más los días movidos (14) nace de cómo se reacciona a las noticias.** Si nadie se fija en ellas la relación se vuelve negativa (−0,07), y se cae del rango quitando solo las opiniones distintas, la memoria, la cotización de hoy o las noticias del creador. Es
   un hecho frágil: hacen falta todas las piezas.
 - **La rotación (15)** baja a la mitad si nadie reacciona a las noticias.
-- **Comparar la bolsa con los tipos estabiliza:** sin eso hay más caídas grandes (hechos 12 y 13 fuera del rango).
-- **La moda, el crédito y la inferencia entre acciones apenas cambian estos 17 números.** Eso no dice que no importen en un crash concreto: hay que medirlo aparte.
-- **Con el umbral de reproducción en 3** el PER sube a 14,9 y el hecho 14 se sale (0,13).
+- **El hecho 12 está al borde:** cinco de las dieciséis variantes se pasan del máximo, y con cuatro de ocho simulaciones cumpliendo en la de fábrica no se puede decir que ninguna de esas piezas lo arregle o lo estropee.
+- **El crédito y la inferencia entre acciones apenas cambian estos números.** Eso no dice que no importen en un crash concreto: hay que medirlo aparte.
+- **Con el umbral de reproducción en 3** el PER sube a 16,1 y el hecho 14 se sale (0,14).
 
 ## 14. Lo que no se cumple y otras limitaciones
 
-**Con este criterio, los 17 hechos se cumplen en la mediana.** Eso no significa que el modelo sea una bolsa. **Y hay otro, que no estaba en la lista y se miró después, que no se cumple: el índice tiene inercia de semanas y meses.** Medida día a día, la
-bolsa simulada se mueve como una real; medida mes a mes, bastante más, porque las subidas y las bajadas se encadenan:
+**Con este criterio, los 18 hechos se cumplen en la mediana.** Eso no significa que el modelo sea una bolsa. **El que se añadió en la versión 5 se cumple a medias: el índice tiene algo de inercia de semanas y meses.** Medida mes a mes, la bolsa simulada se mueve más que día a día,
+porque algunas subidas y bajadas se encadenan. A la real también le pasa, pero menos:
 
 | Volatilidad anual del índice, según el plazo con que se mida | Simulador: mediana (mínimo a máximo de 8) | EE. UU.: mediana (mínimo a máximo de 7 ventanas de 40 años, 1927-2026) |
 |---|---|---|
-| De un día a otro | 13,9 % (12,3 a 15,9) | 14,7 % (11,6 a 18,2) |
-| De un mes a otro | 18,9 % (16,6 a 22,9) | 16,1 % (14,2 a 20,2) |
-| De un trimestre a otro | 21,8 % (18,9 a 27,7) | 16,0 % (14,5 a 21,5) |
-| De un año a otro | 21,6 % (16,1 a 30,0) | 16,3 % (15,2 a 22,8) |
-| **Cuánto se parece un mes al anterior** (autocorrelación) | **0,23 (0,18 a 0,31)** | **0,01 (−0,04 a 0,09)** |
+| De un día a otro | 16,1 % (14,9 a 17,2) | 14,7 % (11,6 a 18,2) |
+| De un mes a otro | 18,9 % (15,8 a 22,1) | 16,1 % (14,2 a 20,2) |
+| De un trimestre a otro | 20,1 % (14,9 a 24,4) | 16,0 % (14,5 a 21,5) |
+| De un año a otro | 17,5 % (13,2 a 23,2) | 16,3 % (15,2 a 22,8) |
+| **Cuánto se parece un mes al anterior** (autocorrelación) | **0,09 (0,01 a 0,24)** | **0,01 (−0,04 a 0,09)** |
 
-Es de los inversores y de la subasta, no de las noticias de fuera: sin la prima ni las rachas sigue ahí. No sabemos qué pieza la causa. **A qué afecta:**
+**De dónde sale.** En la versión 4 era mayor (0,23 con sus semillas, 0,14 con estas) y tenía dos causas. Las órdenes ya puestas se quedaban en el precio de antes de la noticia y la retrasaban: está corregido. Y la moda y el nervio, que hacen comprar tras las subidas y vender en las
+sacudidas: siguen ahí, con la moda más floja, y son lo que queda. **A qué afecta:**
 
-- **A las caídas.** Una bajada que se encadena durante semanas llega antes al 20 %. La frecuencia de los crashes se parece a la real (17,6 por siglo en veinte bolsas de 50 años; 20 en EE. UU. desde 1926, contados igual), pero es fácil que aquí salga en parte de esta inercia, y no por
-  las mismas razones que allí. No se ha medido cuánto.
-- **A quien entra y sale del mercado.** La inercia ayuda a quien sigue la tendencia del índice (medias móviles, FOMO, «permabear o pánico») y perjudica a quien compra lo que cae (esperar la caída, contraria). Las primeras pierden aquí **a pesar de** esa ayuda; de las segundas no se puede decir
-  que en una bolsa sin inercia vayan igual de mal.
-- **A cualquier cuenta de riesgo a meses o años.** La volatilidad diaria se queda corta: a un año, la bolsa simulada se mueve la mitad más de lo que esa cifra hace pensar; la real, solo una décima parte más.
+- **A las caídas.** Una bajada que se encadena durante semanas llega antes al 20 %. Parte de los crashes puede salir de ahí, y no por las mismas razones que en una bolsa real. No se ha medido cuánto.
+- **A quien entra y sale del mercado.** La inercia ayuda a quien sigue la tendencia del índice (medias móviles, FOMO, «permabear o pánico») y perjudica a quien compra lo que cae (esperar la caída, contraria). Lo que se vio de unas y otras con la versión 4 hay que volver a mirarlo.
+- **A cualquier cuenta de riesgo a unos meses.** La volatilidad diaria se queda corta: a un trimestre, la bolsa simulada se mueve una cuarta parte más de lo que esa cifra hace pensar; la real, una décima parte más. A un año, las dos se parecen.
 
 Las mismas cuentas, simulación a simulación, están en `datos/inercia.json`.
 
 Lo demás que se sabe:
 
 1. **Que los días movidos vengan juntos viene puesto desde fuera** (hechos 6 y 7). El modelo no lo explica.
-2. **El hecho 14 se cumple por los pelos, y casi solo por los días de resultados.** La relación entre volumen y movimiento es de 0,16, cuando en la bolsa real es de 0,48. En una simulación de 20 años, juntando todas
+2. **El hecho 14 se cumple por los pelos, y casi solo por los días de resultados.** La relación entre volumen y movimiento es de 0,17, cuando en la bolsa real es de 0,48. En una simulación de 20 años con la versión 4, juntando todas
    las empresas, es de 0,15 con todos los días y de 0,08 sin los de resultados. En un día cualquiera, que el precio se mueva mucho apenas hace que se negocie más.
-3. **Los días de resultados pesan demasiado:** alrededor del 16 % de la varianza de una acción, frente al 5-9 % de Ball y Shivakumar.
-4. **Cumplir los 17 en la mediana no es cumplirlos siempre.** De las ocho simulaciones, dos fallan en el hecho 12 y otras dos en el 14, y una en el 6 y en el 9. Hay más caídas grandes de la cuenta: las de más del 20 % (31 por siglo) y las de más del 50 % (4,7 por
-   siglo) están cerca del máximo aceptable.
-5. **Las acciones se mueven juntas lo justo** (0,17; en EE. UU., de 0,15 a 0,43 según la época), y la diferencia entre épocas de caída y épocas tranquilas (0,06) es mucho menor que la real (0,24).
-6. **La bolsa está barata y cambia poco de precio:** PER mediano de 13, cerca del mínimo, y una distancia entre lo caro y lo barato de 1,7 veces, cuando la real es de 2,1 a 3,3. El nivel, además, depende del parámetro del sueldo (apartado 4).
+3. **Los días de resultados pesan demasiado:** alrededor del 16 % de la varianza de una acción (medido con la versión 4), frente al 5-9 % de Ball y Shivakumar.
+4. **Cumplir los 18 en la mediana no es cumplirlos siempre.** De las ocho simulaciones, cuatro fallan en el hecho 12, dos en el 6, el 14, el 16, el 17 y el 18, y una en el 10. Hay más caídas grandes de la cuenta: las de más del 20 % (32 por siglo) están cerca del
+   máximo aceptable, y con las semillas de ajuste lo pasaban (36).
+5. **Las acciones se mueven juntas lo justo** (0,19; en EE. UU., de 0,15 a 0,43 según la época), y la diferencia entre épocas de caída y épocas tranquilas (0,07) es mucho menor que la real (0,24).
+6. **La bolsa está barata y cambia poco de precio:** PER mediano de 14, cerca del mínimo, y una distancia entre lo caro y lo barato de 1,9 veces, cuando la real es de 2,1 a 3,3. El nivel, además, depende del parámetro del sueldo (apartado 4).
 7. **El efectivo de los inversores baja despacio** durante toda la simulación: de unas 0,2-0,3 veces `L` en los años 10 a 20 a unas 0,1 en los años 70 a 100. No hay un estado de equilibrio del todo quieto.
-8. **La prima exigida total sale negativa** algo más de uno de cada cinco días, si lo normal es 3,5 puntos. Es difícil de defender.
+8. **La prima exigida total sale negativa** alrededor de uno de cada ocho días, si lo normal es 3,5 puntos (calculado con lo que oscila; en la versión 4, medido, más de uno de cada cinco). Es difícil de defender.
 9. **Las empresas baratas rinden demasiado.** La cuarta parte más barata (más beneficio esperado para lo que cuesta) rinde 5,3 puntos más que el índice al año siguiente, y la más cara, 6,6 menos: casi 12 puntos entre unas y otras. En EE. UU., de 1952 a 2025, la quinta
    parte más barata rindió 3,6 puntos más que el mercado (± 2,2) y la más cara 1,2 menos (± 1,7): 5 puntos (Kenneth French, carteras por beneficio entre precio). Y la real va por épocas: desde 2007 han ido mejor las caras. Aun con ese premio, la estrategia del PER no gana al índice:
-   sus acciones sí lo hacen, por 1,7 puntos, pero tiene más de una cuarta parte del dinero esperando y paga por operar.
-10. **La bolsa tarda en reaccionar a los tipos de interés.** Si el tipo baja 1 punto por sorpresa y se queda ahí, el índice sube 0,0 % el primer día, 1,1 % en una semana, 2,9 % en un mes y 5,3 % en un año (43 pruebas en nueve bolsas). En EE. UU., una
-   bajada por sorpresa de un cuarto de punto se asocia a una subida de alrededor del 1 % el mismo día (Bernanke y Kuttner, 2005), un 4 % por punto. Además, el dinero barato baja los precios por otra vía que no se ha averiguado: si ningún inversor mira los tipos, tenerlos más bajos
-   deja la bolsa un 4,5 % más barata a la larga, cuando debería dejarla igual. Las dos cosas casi se compensan. Lo que diga este modelo sobre dinero barato y burbujas hay que
-   leerlo con eso delante.
-11. **Los crashes van a menos con los años.** Con las mismas reglas hay 34 por siglo en la primera década medida y unos 10 a partir de la cuarta (veinte simulaciones de 50 años). La frecuencia depende de cuántos años se miren.
+   sus acciones sí lo hacen, por 1,7 puntos, pero tiene más de una cuarta parte del dinero esperando y paga por operar. Son cifras de la versión 4; en la 5 sigue
+   casi igual (de 11 puntos a 10, medido de otra manera y con las mismas semillas las dos). La causa: un precio que se aparta de lo que gana la empresa solo vuelve un 3 % al año, nadie puede vender en corto para acercarlo y las caras no acaban creciendo más que las baratas.
+10. **Con los tipos, la bolsa se pasa de frenada, y el dinero barato la abarata.** Si el tipo baja 1 punto por sorpresa y se queda ahí, el índice sube un 5,4 % el primer día, un 8,4 % en un mes (de 2,5 a 18,6 según la bolsa) y un 6,4 % en un año (21 pruebas en
+   cuatro bolsas). En EE. UU., una bajada por sorpresa de un cuarto de punto se asocia a una subida de alrededor del 1 % el mismo día (Bernanke y Kuttner, 2005), un 4 % por punto. El primer día está puesto por la regla del apartado 6: que salga no es un logro. Aparte, si ningún
+   inversor mira los tipos, tenerlos más bajos deja la bolsa un 4,5 % más barata a la larga, cuando debería dejarla igual. Es porque los depósitos pagan menos y los inversores acaban con menos dinero; con los depósitos pagando siempre lo mismo, no pasa. En el mundo real alguien gana
+   lo que ellos pierden (quien debe), y aquí esos están fuera. Medido con la versión 4. Lo que diga este modelo sobre dinero barato y burbujas hay que leerlo con eso delante.
+11. **Los crashes van a menos con los años.** Con las mismas reglas hay 34 por siglo en la primera década medida y unos 10 a partir de la cuarta (veinte simulaciones de 50 años). La frecuencia depende de cuántos años se miren. Medido con la versión 4.
 12. **No hay ventas en corto, ni bonos, ni mercado durante la sesión.** Son 40 empresas y un millar de inversores que representan a grupos: cada uno pesa mucho más que en una bolsa de verdad.
 13. **La partición en dos impide la desigualdad:** nadie llega a ser mucho más rico que la media. El modelo no dice nada sobre desigualdad de riqueza.
 14. **El patrón es la bolsa de EE. UU.**, que es de donde hay datos largos. Otras bolsas pueden ser distintas.
@@ -476,8 +515,8 @@ Con Node (probado con la versión 26), desde la raíz del repositorio:
 
 ```
 node --test                                                                                          # las pruebas, con las huellas del modelo congelado
-node laboratorio/calibrar.mjs --nombre final --puntos 0 --semillas 101-108 --anios 40 --informe datos/realismo.json      # la tabla del apartado 12
-node laboratorio/calibrar.mjs --nombre sin-rachas --puntos 0 --semillas 101-108 --anios 40 --base '{"economia.rachas":0}'  # una columna del 13
+node laboratorio/calibrar.mjs --nombre final --puntos 0 --semillas 401-408 --anios 40 --informe datos/realismo.json      # la tabla del apartado 12
+node laboratorio/calibrar.mjs --nombre sin-rachas --puntos 0 --semillas 401-408 --anios 40 --base '{"economia.rachas":0}'  # una columna del 13
 ```
 
 Con la misma versión, la misma semilla y los mismos parámetros, el resultado tiene que ser idéntico bit a bit (el motor lleva sus propias exponenciales y logaritmos y todo su azar sale de la semilla). Se ha comprobado entre Node y Chrome en un mismo ordenador. `tests/motor/huellas.test.js`
@@ -527,6 +566,7 @@ Generado a partir del código. «De fábrica» es el valor congelado en esta ver
 | `central.faseSesgo` | 0 | Duración de las fases de sesgo. Años con sesgo que siguen a otros tantos sin él. 0 = siempre con sesgo |
 | `central.modo` | taylor | Banco central. Regla de Taylor (reacciona a la inflación y a la economía), tipo fijo o una trayectoria impuesta |
 | `central.neutralReal` | 0,01 | Tipo real neutral. Tipo, descontada la inflación, que ni frena ni acelera la economía |
+| `central.noticias` | 1 | Los tipos son noticia. Cuánto recoge la bolsa el mismo día un cambio de tipos con el que nadie contaba (1 = lo que cambia el valor de unos beneficios descontados con el nuevo tipo largo; 0 = nada: cada inversor lo nota cuando le toca revisar su cartera) |
 | `central.objetivo` | 0,02 | Objetivo de inflación. Inflación anual que persigue |
 | `central.prima` | 0,012 | Prima de plazo. Lo que el tipo largo paga de más sobre los tipos cortos esperados |
 | `central.qe` | 0 | Compra de deuda (QE). Parte de la deuda pública que compra al año mientras el tipo está en 0: baja el tipo largo |
@@ -555,7 +595,7 @@ Generado a partir del código. «De fábrica» es el valor congelado en esta ver
 | `economia.choques` | 1 | Agitación de la economía. Tamaño de los imprevistos trimestrales de producción e inflación (1 = normal, 0 = ninguno) |
 | `economia.crecimiento` | 0,02 | Crecimiento real. Lo que crece la economía al año, sin contar la inflación |
 | `economia.efectoTipo` | 0,1 | Efecto del tipo de interés. Cuánto frena la economía cada punto que el tipo largo real pasa del neutral (0 = nada) |
-| `economia.prima` | 0,021 | Noticias sobre lo que se pide a la bolsa. Cuánto cambia en un año, por las noticias generales, lo que se pide ganar en bolsa por encima del dinero seguro (0 = no hay noticias de esas) |
+| `economia.prima` | 0,016 | Noticias sobre lo que se pide a la bolsa. Cuánto cambia en un año, por las noticias generales, lo que se pide ganar en bolsa por encima del dinero seguro (0 = no hay noticias de esas) |
 | `economia.primaMemoria` | 6 | Duración de esos cambios. Años que tarda en deshacerse la mitad de un cambio en lo que se pide a la bolsa |
 | `economia.rachas` | 0,5 | Rachas de noticias. Cuánto cambia de unas épocas a otras el tamaño de las noticias generales, sin que cambie su tamaño medio (0 = apagado: siempre igual de grandes) |
 | `economia.rachasMalas` | 0,6 | Las malas noticias traen más. Parte de la incertidumbre nueva que viene de las malas noticias generales (0 = la incertidumbre llega por su cuenta) |
@@ -599,7 +639,7 @@ Generado a partir del código. «De fábrica» es el valor congelado en esta ver
 | `exposicion.a` | 3 | Sensibilidad a la prima. Cuánto cambia la parte en bolsa por cada punto de prima frente al tipo de interés |
 | `exposicion.base` | 0,85 | Parte en bolsa en calma. Parte del dinero invertible que se destina a la estrategia cuando nada empuja ni a más ni a menos |
 | `exposicion.calor` | 0,5 | Efecto de la moda en la elección. Cuánto carga el entusiasmado las empresas de moda, de entre las que ya quería |
-| `exposicion.moda` | 0,35 | Efecto de la moda en la parte en bolsa. Cuánto sube la parte en bolsa de quien está entusiasmado del todo |
+| `exposicion.moda` | 0,2 | Efecto de la moda en la parte en bolsa. Cuánto sube la parte en bolsa de quien está entusiasmado del todo |
 | `exposicion.v` | 0,4 | Aversión a la volatilidad. Cuánto se retiran los nerviosos cuando la bolsa se agita |
 | `fondos.gastoEqui` | 0,0025 | Gasto del fondo equiponderado. Parte del fondo que cobra el banco cada año por gestionarlo |
 | `fondos.gastoIndice` | 0,001 | Gasto del fondo índice. Parte del fondo que cobra el banco cada año por gestionarlo |

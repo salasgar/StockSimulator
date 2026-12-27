@@ -59,7 +59,7 @@ ocho se cumplen los 17**, pero hay que leerlo con cuidado:
 Hay cosas que **no nacen de los inversores**, porque el programa las inventa al azar:
 
 - las noticias de cada empresa, de su sector y de la economía;
-- las que cambian lo que se le pide a la bolsa a cambio del riesgo. De ellas salen **casi todas las caídas de más del 50 %**;
+- las que cambian lo que se le pide a la bolsa a cambio del riesgo. Junto con las rachas, traen **la mayoría de las caídas de más del 50 %**;
 - que las noticias lleguen a rachas. Por eso los días movidos vienen juntos: **el simulador lo enseña, pero no lo explica**.
 
 De los inversores nace lo demás: cuánto se negocia, que una acción esté cara o barata durante años y qué estrategias crecen o
