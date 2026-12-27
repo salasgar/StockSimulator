@@ -13,13 +13,18 @@ export default {
     const { lista } = ctx, n = Math.min(yo.gc.n, ctx.vivas);
     let tiene = 0;
     for (let j = 0; j < ctx.M; j++) if (yo.acciones[j] > 0 && ctx.viva[j]) lista[tiene++] = j;
-    if (tiene >= n && ctx.uniforme() < yo.g[0]) quitar(lista, tiene--, ctx.entero(tiene + 1));
+    let fuera = -1;                                   // la que cambia no puede volver a salir en este sorteo
+    if (tiene >= n && n < ctx.vivas && ctx.uniforme() < yo.g[0]) {
+      const k = ctx.entero(tiene);
+      fuera = lista[k];
+      quitar(lista, tiene--, k);
+    }
     while (tiene > n) quitar(lista, tiene--, ctx.entero(tiene + 1));
     vaciar(ctx, salida);
     for (let k = 0; k < tiene; k++) salida.peso[lista[k]] = 1 / n;
     while (tiene < n) {
       const j = ctx.entero(ctx.M);
-      if (!ctx.viva[j] || salida.peso[j] > 0) continue;
+      if (!ctx.viva[j] || j === fuera || salida.peso[j] > 0) continue;
       salida.peso[j] = 1 / n;
       tiene++;
     }
