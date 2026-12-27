@@ -29,7 +29,7 @@ export function abrirDerivados(m) {
     medirContrato(m, c, quedan);
   }
   sacarContratos(m);
-  for (let i = 0; i < n; i++) if (d.pedidos[i] > 0) { limpiarPedidos(m, i); apartar(m, i); }
+  for (let i = 0; i < n; i++) if (d.pedidos[i] > 0) { limpiarPedidos(m, i); apartar(m, i); } else d.aparta[i] = 0;
 }
 
 /** Después de que todos hayan decidido y antes de la subasta de acciones. */

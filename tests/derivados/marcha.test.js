@@ -41,6 +41,18 @@ test('cuadra cada día con gente que pide de todo, también con crédito para to
   for (const c of Object.keys(visto)) assert.ok(visto[c] > 0, `en estas simulaciones tendría que haber habido: ${c}`);
 });
 
+test('lo que ganan unos lo pierden otros: clientes, mesa y cámara suman cero, salvo intereses e impagos', () => {
+  const m = correr(crearMundo({ ...PEQUENO, 'mundo.composicion': composicion(3, 6), 'derivados.cobertura': 'no', 'derivados.garantiaIndice': 0.02, 'derivados.garantiaEmpresa': 0.05 }, 12), 400), d = m.deriv, t = mesa(m), suma = (v) => v.reduce((a, b) => a + b, 0);
+  const foto = () => ({ todo: d.capital + d.fondo + suma(d.resultado) + suma(d.debe) + d.perdido - d.puesto + d.devuelto, devuelto: d.devuelto });
+  let antes = foto(), dias = 0;
+  correr(m, 500, () => {
+    const hoy = foto(), s = m.saldo[t], r = (s > 0 ? m.macro.i : m.macro.i + 0.0025) / 252;
+    if (hoy.devuelto === antes.devuelto) { dias++; const interes = s * r / (1 + r); assert.ok(Math.abs(hoy.todo - antes.todo - interes) < 2, `día ${m.dia - 1}: ${hoy.todo - antes.todo} frente a ${interes}`); }
+    antes = hoy;
+  });
+  assert.ok(dias > 100, `solo ${dias} días`);
+});
+
 test('guardar y cargar con contratos vivos: sigue igual', () => {
   const m = correr(crearMundo({ ...PEQUENO, 'mundo.composicion': composicion(2, 4) }, 6), 420), n = restaurar(serializar(m));
   assert.ok(m.deriv.cuantos.some((x) => x > 0) && m.deriv.pedidos.some((x) => x > 0));

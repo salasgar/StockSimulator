@@ -177,6 +177,7 @@ export function liquidarClientes(m, l, viejo, tocado) {
 function limpiarHechos(d, i) {
   if (d.pedidos[i] === 0) return;
   for (let o = i * Q; o < (i + 1) * Q; o++) if (d.oc[o] >= 0 && posicionDe(d, i, d.oc[o]) === d.oq[o]) { d.oc[o] = -1; d.pedidos[i]--; }
+  if (d.pedidos[i] === 0) d.aparta[i] = 0;
 }
 
 /** Quien debe: si sus acciones responden, es un adelanto (mañana se venden); si no, es un impago y se le cierra todo esta misma noche. Y la garantía de mañana. */

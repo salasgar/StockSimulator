@@ -49,7 +49,7 @@ test('comprar: se paga al cierre, con horquilla y tasa, no se cobra lo que se mo
   noche(m, 1.05 * m.precio[m.M]);
   assert.equal(posicionDe(d, a, c), 2);
   assert.equal(m.saldo[K + a], 5e7 - 2 * (d.w[c] + mediaHorquilla(m, c, d.w[c], 1) + tasa(m, c)));
-  assert.equal(d.gana[a], 0);
+  assert.equal(d.gana[a], 0); assert.equal(d.aparta[a], 0, 'lo apartado se suelta al hacerse el pedido');
   assert.equal(posicionDe(d, b, c), 0, 'su límite de volatilidad era imposible'); assert.equal(m.saldo[K + b], 5e7);
   assert.equal(d.pedidos[a], 0); assert.equal(d.pedidos[b], 1);
   cuadra(m);
