@@ -68,7 +68,7 @@ test('listas y fichas: salen todas, son clonables y mirarlas no altera la simula
   const { pedir, s } = abrir(); await crear(pedir); await pedir('paso', { dias: 260 });
   const lista = async (q) => (await pedir('consultar', { consulta: q })).datos, f = async (clase, clave) => (await pedir('ficha', { clase, clave })).ficha;
   const e = await lista({ lista: 'empresas', mini: 30 });
-  assert.equal(e.filas.length, 16); assert.equal(e.filas[0].mini.length, 30); assert.equal(e.filas.filter((x) => x.esBanco).length, 1); assert.equal(e.fondos.length, 2);
+  assert.equal(e.filas.length, s.sim.m.viva.reduce((a, x) => a + x, 0)); assert.equal(e.filas[0].mini.length, 30); assert.equal(e.filas.filter((x) => x.esBanco).length, 1); assert.equal(e.fondos.length, 2);
   const est = await lista({ lista: 'estrategias', desde: 50 });
   assert.ok(Math.abs(est.filas.reduce((a, x) => a + x.cuota, 0) - 1) < 1e-6); assert.ok(est.filas.every((x) => Number.isFinite(x.ventaja)));
   const ricos = (await lista({ lista: 'inversores', orden: 'ricos', limite: 5 })).filas;

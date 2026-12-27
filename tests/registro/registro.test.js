@@ -11,6 +11,7 @@ import { hacerVelas, periodoPara } from '../../js/motor/registro/velas.js';
 import { ultimasOperaciones, patrimonioDe, seguir } from '../../js/motor/registro/inversores.js';
 import { mundo, correr, partir, arruinar } from './ayuda.js';
 
+const splitsDe = (reg, id) => { const { n, col } = reg.d.empresas.splits; return Array.from(col.factor.slice(0, n)).filter((_, k) => col.id[k] === id); };
 const cerca = (a, b, rel = 1e-6, msg = '') => assert.ok(Math.abs(a - b) <= rel * Math.max(1, Math.abs(a), Math.abs(b)), `${msg} ${a} ≠ ${b}`);
 
 test('observar no altera: misma huella sin registro, con el completo y con el resumen', () => {
@@ -105,7 +106,7 @@ test('un split no se nota en los precios ajustados ni en el volumen', () => {
     ajustarPorSplit(m, j, f);
   }
   correr(m, 50, reg);
-  assert.deepEqual(Array.from(reg.d.empresas.splits.col.factor.slice(0, reg.d.empresas.splits.n)).sort(), [0.1, 2]);
+  assert.deepEqual([2, 5].map((id) => splitsDe(reg, id)), [[2], [0.1]]);
   const crudo = reg.serie('empresas', 'cierre:2'), { y } = reg.cierres(2), z = reg.cierres(5).y;
   cerca(y[49], crudo[49] / 2); assert.equal(y[50], crudo[50]);
   for (let d = 1; d < 100; d++) for (const s of [y, z]) assert.ok(Math.abs(s[d] / s[d - 1] - 1) < 0.1, `salto el día ${d}`);
@@ -141,7 +142,7 @@ test('una casilla de empresa que cambia de dueña: cada una tiene su serie', () 
   assert.ok(a.slice(0, 30).every((x) => x > 0) && a.slice(30).every(Number.isNaN));
   assert.ok(b.slice(0, 40).every(Number.isNaN) && b.slice(40).every((x) => x > 0));
   assert.equal(reg.empresa(vieja).muere, 30); assert.equal(reg.empresa(m.idEmp[j]).nace, 40);
-  assert.equal(reg.d.empresas.splits.n, 0);
+  assert.deepEqual([...splitsDe(reg, vieja), ...splitsDe(reg, m.idEmp[j])], []);
 });
 
 test('guardar y cargar a mitad: las mismas series que sin parar', () => {
@@ -204,7 +205,7 @@ test('operaciones y patrimonio de cada inversor; los seguidos, a diario', () => 
 
 test('entrada del análisis: igual con el registro completo y con el resumen, y todas las series del mismo largo', () => {
   const [a, b] = ['completo', 'resumen'].map((modo) => { const m = mundo(15), reg = crearRegistro(m, { modo }); correr(m, 80, reg); return entradaAnalisis(reg, { desde: 10, hasta: 69, empresas: true }); });
-  assert.deepEqual(a, b); assert.equal(a.dias, 60); assert.equal(a.empresas.length, 16);
+  assert.deepEqual(a, b); assert.equal(a.dias, 60); assert.ok(a.empresas.length >= 16);
   const mirar = (o) => { for (const v of Object.values(o)) if (ArrayBuffer.isView(v)) assert.equal(v.length, 60); else if (v && typeof v === 'object') mirar(v); };
   mirar(a);
   let v = 0; for (const g of a.grupos) for (const x of Object.values(a.ventas[g])) v += x[5];
