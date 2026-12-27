@@ -10,9 +10,10 @@ import { K, CTA, CONCEPTO, FUND_N, GEN_N, IND, IND_N } from '../../js/motor/cont
 const P = { 'mundo.inversores': 100, 'mundo.casillas': 150, 'mundo.empresas': 16, 'mundo.casillasEmpresas': 18 };
 const correr = (m, dias) => { for (let d = 0; d < dias; d++) { avanzarDia(m); assert.deepEqual(cuadre(m).errores, [], `día ${d}`); } };
 
-test('recompra y ampliación cambian las emitidas y la caja de la empresa (también la del banco)', () => {
+// Las del banco cotizado las pone cada día js/motor/banca/banco.js: se prueban en tests/banca/.
+test('recompra y ampliación cambian las emitidas y la caja de la empresa', () => {
   const m = crearMundo(P, 1);
-  for (const j of [3, m.banco]) {
+  for (const j of [3]) {
     dotar(m, cuentaEmpresa(m, j), 1e9);
     for (const [campo, signo] of [['recompraQ', -1], ['ampliacionQ', 1]]) {
       const antes = m.emitidas[j];
