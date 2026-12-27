@@ -28,7 +28,9 @@ export function crearSimulador({ enviar, ahora = () => performance.now(), progra
 
   // ---------------------------------------------------------------- crear, guardar y cargar
   function poner(m, reg, extra) {
-    marcha = false; objetivo = Infinity; alLlegar = []; debe = 0; motivo = null; avisos = []; dEstado = m.dia; velocidad = 0;
+    marcha = false; objetivo = Infinity; debe = 0;
+    if (sim) soltar();
+    motivo = null; avisos = []; dEstado = m.dia; velocidad = 0;
     for (const id of [...enCurso.keys()]) mensajes.cancelar({ id });
     subs.clear();
     sim = { m, reg, inst: crearInstantaneas(), vigia: crearVigia(m, reg), extra };
@@ -80,7 +82,7 @@ export function crearSimulador({ enviar, ahora = () => performance.now(), progra
   // ---------------------------------------------------------------- informar
   function estado() {
     const { m, vigia } = sim;
-    return { dia: m.dia, enMarcha: marcha, diasPorSegundo: velocidad, vivos: m.vivos, empresas: vigia.empresas(m), motivoParada: motivo, indice: m.mercado.indGlobal, variacion: vigia.variacion(), variacionAnual: vigia.variacion(252),
+    return { dia: m.dia, enMarcha: marcha, diasPorSegundo: marcha ? velocidad : 0, vivos: m.vivos, empresas: vigia.empresas(m), motivoParada: motivo, indice: m.mercado.indGlobal, variacion: vigia.variacion(), variacionAnual: vigia.variacion(252),
       tipoInteres: m.macro.i, inflacion: m.macro.pi };
   }
   function informar(ya = false) {

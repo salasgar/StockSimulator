@@ -126,6 +126,8 @@ test('marcha, ritmo, pausa, paradas y suscripciones', async () => {
   const dia = s.sim.m.dia; await new Promise((r) => setTimeout(r, 60)); assert.equal(s.sim.m.dia, dia);
   assert.deepEqual((await pedir('parametros', { cambios: { 'banco.gasto': 0.05, 'mundo.inversores': 100 } })).reiniciar, ['mundo.inversores']);
   assert.deepEqual((await pedir('seguir', { inversor: 4 })).seguidos, [4]);
+  const largo = pedir('paso', { dias: 100000 }), nuevo = await crear(pedir);        // crear otra no deja a nadie esperando
+  assert.ok((await largo).dia < 100000); assert.equal(nuevo.dia, 0); assert.equal(s.sim.m.dia, 0);
 });
 
 test('contrafactual: sin cambiar nada, los dos brazos son iguales; y el pasado se repite tal cual', async () => {
