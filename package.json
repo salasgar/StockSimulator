@@ -1,0 +1,16 @@
+{
+  "name": "simulador-mercado-acciones",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Simulador educativo de un mercado de acciones con estrategias de inversión sometidas a selección natural",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "indices": "node laboratorio/indices.mjs",
+    "servir": "python3 laboratorio/servir.py",
+    "humo": "node tests/navegador/humo.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

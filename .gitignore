@@ -1,0 +1,7 @@
+node_modules/
+laboratorio/salidas/
+tests/navegador/capturas/
+.claude/
+reparto/
+.DS_Store
+__pycache__/
