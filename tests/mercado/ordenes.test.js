@@ -5,6 +5,9 @@ import { crearMundo, avanzarDia, cuadre, aplicarParametros } from '../../js/moto
 import { abrirEjecucion, pesosAEncargos, enviarEncargos, anotarEjecuciones } from '../../js/motor/mercado/ejecucion.js';
 import { prepararExposicion, ajustarExposicion } from '../../js/motor/mercado/exposicion.js';
 import { contexto, cargarYo, crearSalida, limpiarSalida } from '../../js/motor/contexto.js';
+import { pasoInstitucional } from '../../js/motor/mercado/institucional.js';
+import { pasoSubastas } from '../../js/motor/mercado/subasta.js';
+import { pasoCierre } from '../../js/motor/mercado/cierre.js';
 import { vaciarLibro } from '../../js/motor/libro.js';
 import { ajustarPorSplit } from '../../js/motor/mundo.js';
 import { K, CTA, CONCEPTO, GEN, GEN_N, IND, IND_N, MOTIVO } from '../../js/motor/contratos.js';
@@ -140,7 +143,12 @@ test('una empresa no recompra a crédito y una ampliación sin precio mínimo no
   m.econ.recompraQ[j] = 1000; const e0 = m.emitidas[j];
   avanzarDia(m);
   assert.equal(m.emitidas[j], e0); assert.equal(m.saldo[c], 0); m.econ.recompraQ[j] = 0;
-  m.econ.ampliacionQ[j] = Math.round(0.1 * e0); const p0 = m.precio[j];
-  correr(m, 60);
+  // la ampliación, sin la economía por medio: solo el mercado, con los encargos que haya
+  m.econ.ampliacionQ[j] = Math.round(0.1 * e0);
+  const p0 = m.precio[j];
+  for (let d = 0; d < 20; d++) {
+    vaciarLibro(m.libro); pasoInstitucional(m); pasoSubastas(m); pasoCierre(m); m.dia++;
+    assert.deepEqual(cuadre(m).errores, []);
+  }
   assert.ok(m.emitidas[j] > e0); assert.ok(m.precio[j] > 0.5 * p0, `${m.precio[j]} de ${p0}`);
 });

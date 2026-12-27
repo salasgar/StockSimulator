@@ -84,7 +84,9 @@ test('un año entero: compras = ventas, límites respetados, nada salta sin volu
       assert.ok(e > 0 ? m.precio[a] <= l.pLim[o] : m.precio[a] >= l.pLim[o], `día ${d}: fuera de su límite`);
       neto[a] += e;
     }
+    const tocada = new Set(m.sucesos.filter((x) => ['split', 'quiebra', 'opv'].includes(x.tipo)).map((x) => x.casilla));   // la economía cambia sus acciones
     for (let j = 0; j < M; j++) {
+      if (tocada.has(j)) continue;
       assert.equal(m.pos[CTA.CREADOR * A + j] - creador[j], -neto[j] || 0, 'Σ compras = Σ ventas, con el creador');
       if (m.viva[j] && m.mercado.volumen[j] === 0) assert.equal(m.precio[j], p0[j], 'sin volumen no hay precio nuevo');
     }
