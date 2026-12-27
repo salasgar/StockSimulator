@@ -71,7 +71,9 @@ export const PRUEBAS = [
       salida.contrato(c, u < 0.2 ? 0 : signo * cuantos(d, yo, c, (u > 0.95 ? 20 : 2) * tamano), u > 0.6 ? d.sigma(c) * (0.8 + 0.4 * tamano) : NaN);
     }
   }, { periodo: [1, 5] }),
+  // no hace nada por su cuenta: las pruebas le ponen los contratos a mano
+  nueva('mano', () => {}),
 ];
 ESTRATEGIAS.push(...PRUEBAS);
 /** Composición: 2 de cada una de las de siempre y `peso` de cada una de estas (sin «loco», salvo que se pida). */
-export const composicion = (peso = 1, loco = 0) => Object.fromEntries([...ESTRATEGIAS.filter((e) => e.porDefecto !== false).map((e) => [e.id, 2]), ...PRUEBAS.filter((e) => e.id !== 'p-loco' || loco > 0).map((e) => [e.id, e.id === 'p-loco' ? loco : peso])]);
+export const composicion = (peso = 1, loco = 0) => Object.fromEntries([...ESTRATEGIAS.filter((e) => e.porDefecto !== false).map((e) => [e.id, 2]), ...PRUEBAS.filter((e) => e.id !== 'p-mano' && (e.id !== 'p-loco' || loco > 0)).map((e) => [e.id, e.id === 'p-loco' ? loco : peso])]);
