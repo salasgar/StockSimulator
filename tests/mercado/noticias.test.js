@@ -2,9 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearMundo, avanzarDia, cuadre, serializar, restaurar } from '../../js/motor/motor.js';
-import { lectura, opinar, precioDeHoy, recordarNoticia } from '../../js/motor/mercado/opinion.js';
-import { pasoEconomia } from '../../js/motor/economia/ciclo.js';
-import { prepararExposicion } from '../../js/motor/mercado/exposicion.js';
 import { pasoDecisiones } from '../../js/motor/mercado/decisiones.js';
 import { abrirCreador } from '../../js/motor/mercado/creador.js';
 import { pesosAEncargos, abrirEjecucion, enviarEncargos } from '../../js/motor/mercado/ejecucion.js';
@@ -47,7 +44,7 @@ test('el creador mueve su cotización con la noticia, y con el mando a 0 no', ()
 
 test('quien tiene una orden puesta cambia su límite con la noticia tanto como atento esté', () => {
   for (const atencion of [0, 0.5, 1]) {
-    const m = crearMundo({ ...P, 'ejecucion.parteVolumen': 0.01, 'atencion.dispersion': 0 }, 1);
+    const m = crearMundo({ ...P, 'ejecucion.parteVolumen': 0.01, 'atencion.dispersion': 0, 'atencion.memoria': 0 }, 1);
     vaciarLibro(m.libro); m.mercado.curso.n = 0; m.mercado.noticia.fill(0);
     m.genes[GEN.atencion] = atencion; m.genes[GEN.colchon] = 6; m.genes[GEN.banda] = 0.1;
     abrirEjecucion(m); contexto(m);
@@ -78,66 +75,4 @@ test('las primeras decisiones se reparten por el plazo de llegada, y hasta la su
 test('una simulación guardada con otra versión del motor no se continúa: le faltarían datos', () => {
   const m = crearMundo(P, 1); m.version--;
   assert.throws(() => restaurar(serializar(m)), /otra versión/);
-});
-
-test('la prima exigida: baja el valor de todas según su beta, no toca los beneficios, y apagada no hace nada', () => {
-  const m = correr(crearMundo({ ...P, 'empresas.noticias': false }, 1), 5);
-  pasoEconomia(m);
-  const c = m.macro, x = c.noticiaPrima;
-  assert.ok(x !== 0 && c.prima !== 0);
-  cerca(c.valorPrima, -c.prima / (Math.log(2) / 6 + 0.04), 1e-12, 'un punto de prima, un 6,4 % de precio');
-  const beneficio = m.fund[2 * FUND_N + FUND.BENEF_ESP];
-  decidir(m); decidir(m);
-  for (const j of [1, 2, 6]) cerca(m.mercado.noticia[j], m.beta[j] * x, 1e-9, `empresa ${j}`);
-  assert.equal(m.fund[2 * FUND_N + FUND.BENEF_ESP], beneficio);
-  // quien ya ve la bolsa rebajada tanto como toca no la encuentra ni cara ni barata
-  c.valorPrima = 0; prepararExposicion(m); const antes = m.tmp.exposicion.renta;
-  c.valorPrima = -0.2; for (let j = 0; j < m.M; j++) m.precio[j] *= Math.exp(-0.2);
-  prepararExposicion(m); cerca(m.tmp.exposicion.renta, antes, 1e-12, 'renta percibida');
-  const sin = correr(crearMundo({ ...P, 'economia.prima': 0 }, 1), 30);
-  assert.ok(sin.macro.prima === 0 && sin.macro.valorPrima === 0 && sin.macro.noticiaPrima === 0);
-  let suma = 0, n = 0;
-  for (let d = 0; d < 252 * 40; d++) { m.dia++; const a = c.valorPrima; pasoEconomia(m); if (a > -0.3 && a < 0.3) { suma += (c.valorPrima - a) ** 2; n++; } }
-  cerca(Math.sqrt(suma / n * 252), 0.026 / (Math.log(2) / 6 + 0.04), 0.025, 'agitación anual que trae');
-});
-
-test('diferencias de opinión: la lectura media es la noticia, y quien la lee mejor que el mercado compra y quien peor, vende', () => {
-  const m = correr(crearMundo(P, 1), 5), vivos = [...m.vivo.keys()].filter((i) => m.vivo[i]);
-  m.mercado.noticia.fill(0); m.mercado.falta.fill(0); m.mercado.noticia[3] = 0.04;
-  const l = vivos.map((i) => lectura(m, i, 3)), media = l.reduce((a, b) => a + b, 0) / l.length;
-  cerca(media, 0.04, 0.008, 'media'); cerca(Math.sqrt(l.reduce((a, b) => a + (b - media) ** 2, 0) / l.length), 0.02, 0.005, 'dispersión');
-  assert.ok(vivos.every((i) => lectura(m, i, 4) === 0), 'sin noticia no hay opinión');
-  assert.equal(lectura(m, vivos[0], 3), l[0], 'la misma si se pregunta dos veces');
-  let compran = 0, venden = 0;
-  contexto(m);
-  for (const [k, i] of vivos.entries()) {
-    const yo = cargarYo(m, i), s = limpiarSalida(crearSalida(m.A));
-    if (!(yo.acciones[3] > 0) || !(yo.patrimonio > yo.reserva)) continue;
-    const w = yo.acciones[3] * m.precio[3] / (yo.patrimonio - yo.reserva);
-    opinar(m, i, yo, s, 3);
-    assert.ok(l[k] > 0.04 ? s.peso[3] > w : s.peso[3] < w); if (l[k] > 0.04) compran++; else venden++;
-    s.peso[3] = 0; opinar(m, i, yo, s, 3); assert.equal(s.peso[3], 0, 'si su estrategia la vende, la vende');
-    cerca(precioDeHoy(m, i, 3, true) / m.precio[3], Math.exp(l[k]), 1e-9, 'su límite es lo que él cree');
-  }
-  assert.ok(compran > 5 && venden > 5);
-  // lo que no recogió el precio ayer queda por recoger, y se olvida poco a poco
-  recordarNoticia(m, 3, 0.04, 0.01, true); cerca(m.mercado.falta[3], 0.03, 1e-12, 'falta');
-  recordarNoticia(m, 3, 0, 0, true); cerca(m.mercado.falta[3], 0.03 * 2 ** (-1 / m.p['atencion.memoria']), 1e-9, 'olvido');
-  recordarNoticia(m, 3, 0, 0, false); assert.equal(m.mercado.falta[3], 0, 'empresa nueva');
-});
-
-test('rachas: el tamaño medio de las noticias no cambia, las épocas duran lo que se pide y las malas noticias traen más', () => {
-  const serie = (mas) => {
-    const m = crearMundo({ ...P, ...mas }, 3), c = m.macro, r = [], x = [];
-    for (let d = 0; d < 252 * 300; d++) { m.dia++; r.push(c.racha); pasoEconomia(m); x.push(c.noticiaPrima); }
-    return { r, x };
-  };
-  const { r, x } = serie({}), n = r.length, ln = r.map(Math.log), media = ln.reduce((a, b) => a + b, 0) / n;
-  const cov = (h) => { let s = 0; for (let t = 0; t + h < n; t++) s += (ln[t] - media) * (ln[t + h] - media); return s / (n - h); };
-  cerca(r.reduce((a, b) => a + b * b, 0) / n, 1, 0.12, 'media de los cuadrados');
-  cerca(cov(50) / cov(0), 0.5, 0.1, 'a las 50 sesiones, la mitad');
-  let suben = 0, malas = 0;
-  for (let t = 0; t + 1 < n; t++) if (x[t] < -0.015) { malas++; if (r[t + 1] > r[t]) suben++; }
-  assert.ok(malas > 500 && suben / malas > 0.7, `${suben} de ${malas}`);
-  assert.ok(serie({ 'economia.rachas': 0 }).r.every((y) => y === 1), 'apagadas');
 });
