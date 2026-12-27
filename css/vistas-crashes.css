@@ -25,7 +25,7 @@
 .cr-ancho { grid-column: 1 / -1; }
 .cr-barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .cr-barras li { display: grid; grid-template-columns: minmax(80px, 1.3fr) minmax(40px, 2fr) minmax(56px, auto); align-items: center; gap: 8px; font-size: 13px; }
-.cr-b-nombre { overflow-wrap: anywhere; }
+.cr-b-nombre { overflow-wrap: anywhere; hyphens: auto; }
 .cr-b-pista { height: 10px; background: var(--superficie-2); border-radius: 5px; overflow: hidden; }
 .cr-b-relleno { display: block; height: 100%; background: var(--acento-tinta, var(--tinta-2)); }
 .cr-b-relleno.sube { background: var(--sube); }
@@ -52,12 +52,14 @@
 @media (max-width: 700px) {
   .cr-leyenda > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .cr-apilada, .cr-apilada tbody, .cr-apilada tr { display: block; width: 100%; }
+  .cr-alta:has(.cr-apilada) { max-height: 70vh; border: 1px solid var(--borde); border-radius: 8px; padding: 0 10px; }
   .cr-apilada thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .cr-apilada tr { border-bottom: 1px solid var(--borde); padding: 8px 0; }
   .cr-seccion .cr-apilada td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; }
   .cr-apilada td::before { content: attr(data-columna); color: var(--tinta-2); text-align: left; flex: none; max-width: 48%; }
-  .cr-seccion .cr-apilada td:not([data-columna]) { float: left; margin-right: 10px; }
-  .cr-seccion .cr-apilada td:nth-child(2) { display: block; text-align: left; padding-bottom: 6px; }
-  .cr-apilada td:nth-child(2)::before { content: none; }
+  .cr-seccion .cr-apilada td:first-child:not([data-columna]) { float: left; margin-right: 10px; }
+  .cr-seccion .cr-apilada td:first-child[data-columna], .cr-seccion .cr-apilada td:first-child:not([data-columna]) + td { display: block; text-align: left; padding-bottom: 6px; }
+  .cr-seccion .cr-apilada td:first-child[data-columna] { font-weight: 650; }
+  .cr-apilada td:first-child::before, .cr-apilada td:first-child:not([data-columna]) + td::before { content: none; }
 }
 @media (max-width: 700px) { .cr-dos { grid-template-columns: minmax(0, 1fr); } .cr-fila { min-height: 40px; } }

@@ -57,6 +57,17 @@ Clases de `css/componentes.css`: `tarjeta`, `explica`, `cifras` (un `<dl>` con `
 `fila-botones`, `segmentado`, `boton`, `boton-primario`, `campo`, `etiqueta`, `punto` (color de familia: `var(--fam-<familia>)`).
 De `css/disposicion.css`: `rejilla-2` (dos columnas desde 1.100 px; `.ancha` ocupa las dos).
 
+Textos y cifras: `h()` y las gráficas ponen solos un espacio duro entre la cifra y su `%` o `€` (`pegarUnidades`). El color de subida o
+bajada se pide con `claseCambio(v, decimales)`, que no colorea lo que se lee como 0,0. Las etiquetas internas (`valor-intrinseco`, `crashesDecada`)
+no se enseñan nunca: los nombres salen de `cliente.info.estrategias` y de `vistas/experimentos/medidas.js` (`medida(clave)`; una medida
+nueva en los resúmenes necesita ahí su nombre, y `tests/ui/vistas-crashes.test.js` falla si no lo tiene).
+Tablas de varias columnas en el móvil: `tablaSimple(columnas, filas, { apilada: true })` (`vistas/crashes/comun.js`) convierte cada fila en una ficha;
+la primera columna es el título, y si no tiene nombre (un icono), el título es la segunda.
+
+Experimentos: la vista enseña `experimento.json`, `descripcion.md` si existe (títulos, listas, tablas, negrita y enlaces: `vistas/experimentos/markdown.js`)
+y `resultados.json`. Realismo: qué hechos vienen de fuera está en `DE_FUERA` (`vistas/crashes/realismo-calculos.js`); si cambia el modelo, hay que revisarlo
+con el apartado 13 de `ESPECIFICACION.md`.
+
 Móvil desde 360 px: nada de desplazamiento horizontal de la página (las tablas anchas, dentro de `.desplazable`). Rutas
 **siempre relativas** (se publica en una subcarpeta). Texto de usuario y nombres entran con `h()` o `textContent`, no con `innerHTML`.
 

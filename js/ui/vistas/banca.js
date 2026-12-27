@@ -65,7 +65,7 @@ function banco(cont, cliente, ctx, subs) {
   }));
   const cot = h('div', { class: 'vm-graficas' });
   const { mandos, aplicar } = rangoYGrafica(cliente, [credito]);
-  cont.append(cabeza, tarjeta('El balance del banco', 'A la izquierda, lo que el banco tiene a su favor (le deben); a la derecha, con qué dinero lo presta. Las barras comparan tamaños entre sí.', balance),
+  cont.append(cabeza, tarjeta('El balance del banco', 'Primero, lo que el banco tiene a su favor (le deben); después, con qué dinero lo presta. Las barras comparan tamaños entre sí.', balance),
     tarjeta('El banco y sus clientes', null, clientes), mandos, h('div', { class: 'rejilla-2' }, col, col2), cot,
     h('div', { class: 'rejilla-2' }, tarjeta('Cuentas publicadas por el banco', 'Como toda empresa cotizada, publica cada tres meses.', cuentas),
       tarjeta('Embargos, ventas forzosas, ruinas y rescates', 'Los últimos problemas de los clientes. «Margen»: quien compró con dinero prestado y ha perdido demasiado tiene que vender.', movidas)));
@@ -108,7 +108,7 @@ function banco(cont, cliente, ctx, subs) {
       cifra('Ayudas públicas', F.eur(f.ayudasPublicas), 'Dinero que ha puesto el Estado para salvarlo'),
       cifra('Beneficio desde la última publicación', F.eur(f.beneficioDesdeUltimaPublicacion), 'Lo que ha ganado o perdido estos meses')));
 
-    cuentas.replaceChildren(tabla(['Publicado', 'Ingresos', 'Beneficio', 'Dividendo pagado'], (f.resultados ?? []).map((r) => [
+    cuentas.replaceChildren(tabla(['Publicado', 'Ingresos', 'Beneficio', 'Dividendo'], (f.resultados ?? []).map((r) => [
       fechaCorta(r.dia), F.eur(r.ventas), h('span', { class: r.beneficio < 0 ? 'baja' : '' }, F.eur(r.beneficio)), F.eur(r.dividendo)]), 'Todavía no ha publicado resultados.'));
     const NOMBRE = { embargo: 'Embargo', margen: 'Venta forzosa (margen)', rescate: 'Rescate del banco', ruina: 'Ruina' };
     const hayInversor = cliente.vistas.some((v) => v.id === 'inversor');

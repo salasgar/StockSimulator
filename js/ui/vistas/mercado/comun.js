@@ -9,6 +9,7 @@ export const F = {
   puntos: (v) => (NADA(v) ? '—' : `${numero(v, Math.abs(v) >= 100 ? 0 : 1)} pts`),
   eur: (v) => (v === 0 ? '0\u00a0€' : euros(v, { compacto: true, decimales: Math.abs(v) >= 1000 ? 0 : 2 }).replace('mil€', 'mil\u00a0€')),
   precio: (v) => euros(v, { decimales: 2 }),
+  vecesEje: (v) => (Number.isInteger(v) ? `${numero(v, 0)} veces` : F.veces(v)),
   veces: (v) => (NADA(v) ? '—' : v === Infinity ? 'sin beneficios' : `${numero(v, 1)} veces`),
   pct: (v) => porcentaje(v),
   pct2: (v) => porcentaje(v, { decimales: 2 }),

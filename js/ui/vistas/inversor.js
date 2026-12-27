@@ -99,7 +99,7 @@ export default {
       const nueva = JSON.stringify([f.id, f.vive, f.cartera, f.operaciones.length, f.operaciones[0]?.dia, f.hijas, f.hermanas, f.genes]);
       if (nueva === firma && donde.childElementCount) return;
       firma = nueva;
-      const tablaDe = (cabeceras, filas) => h('div', { class: 'desplazable vi-alta' }, h('table', { class: 'tabla' },
+      const tablaDe = (cabeceras, filas, clase = '') => h('div', { class: 'desplazable vi-alta' }, h('table', { class: `tabla ${clase}` },
         h('thead', {}, h('tr', {}, cabeceras.map((c) => h('th', { scope: 'col' }, c)))), h('tbody', {}, filas.map((celdas) => h('tr', {}, celdas.map((c, i) => h(i ? 'td' : 'th', i ? {} : { scope: 'row' }, c)))))));
       const pariente = (p) => boton(`${p.id} · ${est[p.estrategia]?.nombre ?? p.estrategia}${p.vive ? '' : ' (arruinado)'}`, () => elegir(p.id));
       const grupo = (titulo, lista) => h('div', { class: 'vi-pila' }, h('h3', {}, titulo), lista.length
@@ -114,14 +114,14 @@ export default {
             c.porque ? h('p', { class: 'explica' }, c.porque) : null))) : explica('Ahora no tiene ninguna acción: todo está en dinero.')) : null,
         seccion('Sus genes frente a los de su estrategia',
           explica('Los números de su regla, comparados con la media de los inversores vivos que siguen la misma.'),
-          tablaDe(['Gen', 'El suyo', 'Media', 'Qué es'], f.genes.filter((g) => !g.clave.startsWith('testigo')).map((g) => [g.nombre, valorGen(g.clave, g.valor), Number.isFinite(g.media) ? valorGen(g.clave, g.media) : '—', h('span', { class: 'vi-ajusta' }, g.ayuda)]))),
+          tablaDe(['Gen', 'El suyo', 'Media'], f.genes.filter((g) => !g.clave.startsWith('testigo')).map((g) => [h('span', { class: 'vi-ajusta' }, h('strong', {}, g.nombre), h('small', { class: 'vi-gen-ayuda' }, g.ayuda)), valorGen(g.clave, g.valor), Number.isFinite(g.media) ? valorGen(g.clave, g.media) : '—']))),
         seccion('Familia', f.padre < 0 ? explica('Es uno de los primeros: no tiene madre.') : h('div', { class: 'vi-pila' }, h('h3', {}, 'Madre'), boton(`Inversor ${f.padre}`, () => elegir(f.padre))),
           grupo('Hijas', f.hijas), f.padre < 0 ? null : grupo('Hermanas', f.hermanas)),
         seccion('Diario de operaciones',
           explica(f.seguido ? 'Sus operaciones desde que se le sigue.' : 'Solo se recuerdan las 32 últimas; pulsa «Seguir» para guardarlas todas.'),
           f.operaciones.length ? tablaDe(['Fecha', 'Qué hace', 'Cuántas', 'Precio', 'Por qué'], f.operaciones.map((o) => [fechaCorta(o.dia),
             h('span', { class: o.cantidad > 0 ? 'sube' : 'baja' }, `${o.cantidad > 0 ? 'Compra' : 'Venta'} de ${o.nombre}`),
-            `${numero(Math.abs(o.cantidad), 0)} acc.`, euros(o.precio), MOTIVO_TEXTO[o.motivo] ?? o.motivo])) : explica('Todavía no ha comprado ni vendido nada.')));
+            `${numero(Math.abs(o.cantidad), 0)} acc.`, euros(o.precio), MOTIVO_TEXTO[o.motivo] ?? o.motivo]), 'tabla-diario') : explica('Todavía no ha comprado ni vendido nada.')));
     }
 
     limpiar = [() => { turno++; grafica?.destruir(); grafica = null; }];

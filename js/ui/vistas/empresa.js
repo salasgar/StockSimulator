@@ -155,7 +155,7 @@ function pintar(cont, cliente, todas, emp) {
   const per = ctx.g(crearGrafica(colPer, {
     titulo: 'PER: ¿cara o barata?', alto: 220, grupo: 'empresa',
     descripcion: 'El PER es el precio dividido por el beneficio anual por acción. La franja es lo que ha sido habitual en esta empresa (8 de cada 10 días). Por encima, está más cara que de costumbre. Si hay un hueco, la empresa perdía dinero o el PER pasaba de 100.',
-    paneles: [{ id: 'per', formato: F.veces }],
+    paneles: [{ id: 'per', formato: F.vecesEje }],
     series: [{ id: 'banda', panel: 'per', nombre: 'Franja habitual', tipo: 'banda', color: '--tinta-apagada' }, { id: 'per', panel: 'per', nombre: 'PER', color: '--serie-1' }],
   }));
   const bpa = ctx.g(crearGrafica(colBpa, {
@@ -206,7 +206,7 @@ function pintar(cont, cliente, todas, emp) {
       cifra('Deuda', F.eur(f.cuentas.deuda), 'Lo que debe'),
       cifra('Recursos propios', F.eur(f.cuentas.recursosPropios), 'Lo que tiene menos lo que debe'),
       cifra('Parte que reparte', porcentaje(f.cuentas.reparto), 'Del beneficio, como dividendo')));
-    cuentas.replaceChildren(tabla(['Publicado', 'Ventas', 'Beneficio', 'Dividendo pagado', 'Beneficio por acción', 'Acciones'], (f.resultados ?? []).map((r) => [
+    cuentas.replaceChildren(tabla(['Publicado', 'Ventas', 'Beneficio', 'Dividendo', 'Beneficio por acción', 'Acciones'], (f.resultados ?? []).map((r) => [
       fechaCorta(r.dia), F.eur(r.ventas), h('span', { class: r.beneficio < 0 ? 'baja' : '' }, F.eur(r.beneficio)), F.eur(r.dividendo), F.precio(r.bpa),
       r.bpa ? F.acc(Math.round(r.beneficio / r.bpa)) : '—']), 'Todavía no ha publicado resultados.'));
     hechos.replaceChildren(tabla(['Fecha', 'Qué pasó'], s.filas.map((x) => [fechaCorta(x.dia),

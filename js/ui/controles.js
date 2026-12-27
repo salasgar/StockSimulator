@@ -158,7 +158,7 @@ export function dialogo(titulo, clase, ...contenido) {
 export function bienvenida({ primera, anios: n, guardada, alCerrar, acciones }) {
   const caja = h('section', { class: 'banda', id: 'bienvenida', 'data-guardada': guardada ? '1' : null, 'aria-label': 'Para empezar' });
   const cerrar = () => { alCerrar(); caja.remove(); };
-  if (primera) caja.append(h('p', {}, `Estás viendo ${n} años de una bolsa inventada. Ningún precio está escrito de antemano: salen de lo que compran y venden mil inversores simulados, cada uno con su estrategia. Quien se arruina desaparece; a quien le va muy bien se divide en dos. Todo es ficticio y no sirve para decidir en qué invertir.`));
+  if (primera) caja.append(h('p', {}, `${n} años de una bolsa inventada: los precios salen de lo que compran y venden mil inversores simulados, cada uno con su estrategia. Quien se arruina desaparece; a quien le va muy bien se divide en dos. No sirve para decidir en qué invertir.`));
   caja.append(h('div', { class: 'fila-botones' },
     acciones.map(([texto, fn], i) => boton(texto, () => { cerrar(); fn(); }, { class: guardada && i === 0 ? 'boton boton-primario' : 'boton' })),
     boton('Cerrar', cerrar, { class: 'boton boton-suave' })));

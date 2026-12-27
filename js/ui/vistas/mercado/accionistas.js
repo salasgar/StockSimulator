@@ -50,20 +50,20 @@ export function accionariado(ctx, cliente, id) {
       if (n < 2) { cambios.replaceChildren(h('p', { class: 'explica' }, 'Hacen falta dos meses para saber quién ha comprado y quién ha vendido.')); return; }
       const filas = G.map((g) => ({ nombre: g.nombre, antes: series[g.id][n - 2], ahora: series[g.id][n - 1] }))
         .filter((f) => f.antes > 0.0005 || f.ahora > 0.0005).sort((a, b) => (b.ahora - b.antes) - (a.ahora - a.antes));
-      cambios.replaceChildren(tabla(['Grupo', 'Hace un mes', 'Ahora', 'Cambio'], filas.map((f) => {
+      cambios.replaceChildren(tabla(['Grupo', 'Antes', 'Ahora', 'Cambio'], filas.map((f) => {
         const d = f.ahora - f.antes;
         const hay = Math.abs(d) >= 0.0005;
         return [f.nombre, porcentaje(f.antes), porcentaje(f.ahora),
-          h('span', { class: !hay ? '' : d > 0 ? 'sube' : 'baja' }, hay ? `${d > 0 ? 'compra' : 'vende'} ${puntos(d, { signo: true })}` : 'igual')];
+          h('span', { class: !hay ? '' : d > 0 ? 'sube' : 'baja' }, hay ? puntos(d, { signo: true }) : 'igual')];
       })));
     },
     ponerFicha(f) {
       const nombreE = Object.fromEntries(cliente.info.estrategias.map((e) => [e.etiqueta, e.nombre]));
       const hayInversor = cliente.vistas.some((v) => v.id === 'inversor');
-      mayores.replaceChildren(tabla(['Accionista', 'Estrategia', 'Acciones', 'Parte'], (f.accionistas ?? []).map((a) => [
+      mayores.replaceChildren(tabla(['Accionista', 'Parte', 'Estrategia', 'Acciones'], (f.accionistas ?? []).map((a) => [
         a.inversor !== undefined && hayInversor ? boton(a.nombre, () => cliente.ir('inversor', { i: a.inversor }), { class: 'enlace' }) : a.nombre,
-        a.estrategia ? nombreE[a.estrategia] ?? a.estrategia : 'Institución',
-        F.acc(a.acciones), porcentaje(a.parte),
+        porcentaje(a.parte), a.estrategia ? nombreE[a.estrategia] ?? a.estrategia : 'Institución',
+        F.acc(a.acciones),
       ])));
     },
   };

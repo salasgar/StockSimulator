@@ -73,7 +73,7 @@ export default {
     const grafPer = ctx.g(crearGrafica(col2, {
       titulo: 'PER del mercado', alto: 190, grupo: 'mercado',
       descripcion: 'El PER dice cuántos años de beneficios hay que pagar para comprar las empresas. Alto = la bolsa está cara respecto a lo que gana.',
-      paneles: [{ id: 'per', formato: F.veces }], series: [{ id: 'per', panel: 'per', nombre: 'PER del mercado' }],
+      paneles: [{ id: 'per', formato: F.vecesEje }], series: [{ id: 'per', panel: 'per', nombre: 'PER del mercado' }],
     }));
     const grafTipos = ctx.g(crearGrafica(col2, {
       titulo: 'Tipo de interés e inflación', alto: 190, grupo: 'mercado',

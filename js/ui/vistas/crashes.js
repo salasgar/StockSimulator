@@ -66,7 +66,7 @@ export default {
       g.poner({ x: ejeDias(e).subarray(a, b + 1), series: { v: base(serie).subarray(a, b + 1), ...(sector ? { b: base(e.global).subarray(a, b + 1) } : {}) } });
       caja.append(g.raiz, h('dl', { class: 'cifras' },
         cifra('Caída', porcentaje(c.caida, { signo: true }), 'Del máximo al mínimo'), cifra('Duración', duracion(c.duracion), 'Del máximo al mínimo'),
-        cifra('Mínimo', fecha(c.suelo), ''), cifra('Recuperación', c.recuperacion === null || c.recuperacion === undefined ? 'Aún no' : fechaCorta(e.desde + c.recuperacion), 'Volver al máximo anterior')));
+        cifra('Mínimo', fechaCorta(c.suelo), 'Punto más bajo'), cifra('Recuperación', c.recuperacion === null || c.recuperacion === undefined ? 'Aún no' : fechaCorta(e.desde + c.recuperacion), 'Volver al máximo anterior')));
       if (sector) { caja.append(explica('Es la caída de un solo sector: el índice de toda la bolsa no cayó el 20 % a la vez, así que el análisis de «qué pasó» (que es del índice global) no se aplica.')); return; }
 
       const x = explicarCrash(e, { pico: c.picoPos, suelo: c.sueloPos, caida: c.caida, duracion: c.duracion }, { b0: bur.b0 });
@@ -105,15 +105,15 @@ function resumen(crashes, bur) {
 function listado(todas, sel, elegir, info) {
   if (!todas.length) return null;
   return tablaSimple(['Cuándo', 'Tipo', 'Caída', 'Duración', 'Se recuperó'], todas.map((c) => [
-    h('button', { type: 'button', class: 'cr-fila', 'aria-current': sel?.id === c.id ? 'true' : null, onclick: () => elegir(c.id) }, h('strong', {}, fecha(c.picoAbs)), c.sector ? h('span', {}, nombreSector(info, c.sector)) : null),
+    h('button', { type: 'button', class: 'cr-fila', 'aria-current': sel?.id === c.id ? 'true' : null, onclick: () => elegir(c.id) }, h('strong', {}, fechaCorta(c.picoAbs)), c.sector ? h('span', {}, nombreSector(info, c.sector)) : null),
     TIPOS[c.tipo], porcentaje(c.caida, { signo: true }), duracion(c.duracion), c.recuperacion === null || c.recuperacion === undefined ? 'Aún no' : 'Sí']));
 }
 
 function estadoPrevio(antes) {
   const f = (q, v) => (q === 'exceso' ? porcentaje(Math.exp(v) - 1, { signo: true }) : q === 'veces' ? `${numero(v, 1)} veces` : q === 'puntos' ? puntos(v, { decimales: 2, signo: true }) : q === 'variacion' ? porcentaje(v, { signo: true }) : porcentaje(v));
   const filas = ESTADO_PREVIO.filter((q) => antes[q.clave] && antes[q.clave].valor === antes[q.clave].valor);
-  return [explica('Cada cifra, el día antes del máximo, con qué parte de los días anteriores de esta simulación estaba más baja.'),
-    tablaSimple(['Qué', 'Valor', 'Más alto que…'], filas.map((q) => { const a = antes[q.clave]; return [h('span', {}, q.nombre, q.ayuda ? h('span', { class: 'cr-ayuda' }, ` (${q.ayuda})`) : null), f(q.formato, a.valor), a.percentil === null ? 'poca historia' : `el ${porcentaje(a.percentil)} de los días`]; }))];
+  return [explica('Cada cifra, el día antes del máximo. «Días por debajo»: en qué parte de los días anteriores de esta simulación era más baja; cerca del 100 % es que estaba más alta que casi nunca.'),
+    tablaSimple(['Qué', 'Valor', 'Días por debajo'], filas.map((q) => { const a = antes[q.clave]; return [h('span', {}, q.nombre, q.ayuda ? h('span', { class: 'cr-ayuda' }, ` (${q.ayuda})`) : null), f(q.formato, a.valor), a.percentil === null ? 'poca historia' : porcentaje(a.percentil)]; }))];
 }
 
 function ganadores({ total, mejores, peores, sectores }, info) {

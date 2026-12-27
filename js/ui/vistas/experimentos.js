@@ -41,14 +41,14 @@ export default {
       if (!s.vivo || abierto !== f) return;
       detalle.replaceChildren();
       if (!ficha) { detalle.append(explica('No se ha podido leer la ficha de este experimento.')); return; }
-      detalle.append(seccion(ficha.titulo || ficha.id, h('p', {}, h('strong', {}, 'Pregunta: '), ficha.pregunta || '—'), ficha.hipotesis ? h('p', {}, h('strong', {}, 'Lo que se esperaba (escrito antes de hacerlo): '), ficha.hipotesis) : null,
+      detalle.append(seccion(ficha.titulo || ficha.id, h('p', {}, h('strong', {}, 'Pregunta: '), ficha.pregunta || '—'), ficha.hipotesis ? h('p', {}, h('strong', {}, 'Lo que se esperaba: '), ficha.hipotesis) : null,
         explica(`${cuantasSemillas(res?.semillas ?? ficha.semillas)} semillas; en cada una se miden ${ficha.anios ?? '?'} años, después de ${ficha.calentamiento ?? 'unos'} de rodaje que no cuentan.`)));
       if (texto) detalle.append(h('section', { class: 'tarjeta cr-texto' }, pintarMarkdown(texto, h)));
       const comunes = cambiosEnPalabras(ficha.base, PARAMETROS), control = res?.control ?? (ficha.brazos || [])[0]?.id;
       detalle.append(seccion('Qué se compara', explica('Cada variante son los mismos mundos con algún cambio en las reglas. «Cargar» la abre en el simulador, con la semilla 1.'),
         comunes.length ? explica(`En todas, además: ${comunes.join('; ')}.`) : null,
         enCaja(tablaSimple(['Variante', 'Qué reglas cambia', ''], (ficha.brazos || []).map((b) => [h('strong', {}, b.nombre || b.id), `${cambiosEnPalabras(b.cambios, PARAMETROS).join('; ') || (b.poblacion ? 'quién empieza' : 'nada')}${b.id === control ? ' (es la de comparación)' : ''}`,
-          boton('Cargar', () => cliente.simular({ exp: f.id, brazo: b.id, semilla: 1 }), { title: 'Abre en el simulador esta variante con la semilla 1' })])), (ficha.brazos || []).length)));
+          boton('Cargar', () => cliente.simular({ exp: f.id, brazo: b.id, semilla: 1 }), { title: 'Abre en el simulador esta variante con la semilla 1' })]), { apilada: true }), (ficha.brazos || []).length)));
       for (const a of avisosDe(res, (k) => medida(k, cliente.info.estrategias).nombre)) detalle.append(h('p', { class: 'cr-rotulo', role: 'note' }, a));
       if (res) resultados(ficha, res);
     }
@@ -61,13 +61,13 @@ export default {
         s.grafs.forEach((g) => g.destruir()); s.grafs = []; caja.replaceChildren();
         const filas = filasDe(res, k), dif = diferenciasDe(res, k), sem = semillasDe(res, k), m = medida(k, estrategias), nombre = (id) => filas.find((f) => f.id === id)?.nombre ?? id;
         if (m.ayuda) caja.append(explica(m.ayuda));
-        caja.append(enCaja(tablaSimple(['Variante', 'Semillas', 'Media', 'Mediana', 'Intervalo del 95 % de la media'], filas.map((f) => [f.nombre, String(f.n ?? '—'), escribir(m, f.media), escribir(m, f.mediana), `${escribir(m, f.bajo, { corto: true })} a ${escribir(m, f.alto, { corto: true })}`])), filas.length));
+        caja.append(enCaja(tablaSimple(['Variante', 'Semillas', 'Media', 'Mediana', 'Intervalo del 95 % de la media'], filas.map((f) => [f.nombre, String(f.n ?? '—'), escribir(m, f.media), escribir(m, f.mediana), `${escribir(m, f.bajo, { corto: true })} a ${escribir(m, f.alto, { corto: true })}`]), { apilada: true }), filas.length));
         if (sem) {
           const zona = h('div'), control = sem.filas.find((f) => f.id === res.control) ?? sem.filas[0], otras = sem.filas.filter((f) => f !== control);
           const dibujar = (series) => {
             s.grafs.forEach((g) => g.destruir()); s.grafs = [];
             const g = crearGrafica(zona, { titulo: `${m.nombre}, semilla a semilla`, descripcion: 'De izquierda a derecha, los mundos (semillas), que son los mismos en todas las variantes. Si las líneas suben y bajan juntas, pesa más el mundo que toque que el cambio; si una va casi siempre por encima de otra, el cambio importa.',
-              ejeX: 'numero', formatoX: (v) => (Number.isInteger(v) ? `semilla ${res.semillas?.[v - 1] ?? v}` : ''), alto: 240, paneles: [{ id: 'm', formato: (v) => escribir(m, v, { corto: true }), titulo: m.nombre }], series: series.map((f) => ({ id: f.id, panel: 'm', tipo: 'linea', nombre: f.nombre })) });
+              ejeX: 'numero', formatoX: (v) => (Number.isInteger(v) ? `n.º ${res.semillas?.[v - 1] ?? v}` : ''), alto: 240, paneles: [{ id: 'm', formato: (v) => escribir(m, v, { corto: true }) }], series: series.map((f) => ({ id: f.id, panel: 'm', tipo: 'linea', nombre: f.nombre })) });
             s.grafs.push(g); g.poner({ x: sem.x, series: Object.fromEntries(series.map((f) => [f.id, f.valores])) });
           };
           const muchos = sem.filas.length > MUCHOS;
@@ -75,7 +75,7 @@ export default {
           caja.append(zona); dibujar(muchos ? [control, otras[0]] : sem.filas);
         }
         if (dif.length) caja.append(h('h4', {}, `Diferencia con «${nombre(dif[0].contra)}», semilla a semilla`),
-          enCaja(tablaSimple(['Variante', 'Semillas', 'Diferencia media', 'Intervalo del 95 %', 'Qué se puede decir'], dif.map((d) => [nombre(d.brazo), String(d.n ?? '—'), escribir(m, d.media, { dif: true }), `${escribir(m, d.bajo, { dif: true, corto: true })} a ${escribir(m, d.alto, { dif: true, corto: true })}`, d.veredicto])), dif.length),
+          enCaja(tablaSimple(['Variante', 'Semillas', 'Diferencia media', 'Intervalo del 95 %', 'Qué se puede decir'], dif.map((d) => [nombre(d.brazo), String(d.n ?? '—'), escribir(m, d.media, { dif: true }), `${escribir(m, d.bajo, { dif: true, corto: true })} a ${escribir(m, d.alto, { dif: true, corto: true })}`, d.veredicto]), { apilada: true }), dif.length),
           explica('«No se distingue de la suerte» no quiere decir que no haya efecto: quiere decir que con estas semillas no se puede asegurar. Y si se miran muchas medidas y variantes, alguna saldrá clara por casualidad: la que cuenta es la que se eligió antes de empezar.'));
       };
       const elegir = h('select', { class: 'campo', 'aria-label': 'Medida', onchange: (e) => pintar(e.target.value) }, porGrupos(claves, estrategias).map((g) => h('optgroup', { label: g.grupo },
@@ -93,7 +93,7 @@ export default {
       const pintar = (id) => {
         const filas = estrategiasDeBrazo(brazos.find((b) => b.id === id));
         zona.replaceChildren(enCaja(tablaSimple(['Estrategia', 'Frente al índice, al año', 'Intervalo del 95 %', 'Parte del dinero al acabar', 'Qué se puede decir'],
-          filas.map((f) => [nombreEstrategia(f.etiqueta, estrategias), escribir(m, f.ventaja, { dif: true }), `${escribir(m, f.bajo, { dif: true })} a ${escribir(m, f.alto, { dif: true })}`, porcentaje(f.cuota), f.veredicto])), filas.length));
+          filas.map((f) => [nombreEstrategia(f.etiqueta, estrategias), escribir(m, f.ventaja, { dif: true }), `${escribir(m, f.bajo, { dif: true })} a ${escribir(m, f.alto, { dif: true })}`, porcentaje(f.cuota), f.veredicto]), { apilada: true }), filas.length));
       };
       pintar(brazos[0].id);
       return seccion('Cómo le fue a cada estrategia', explica('Lo que ganó de más (+) o de menos (−) al año que tener toda la bolsa junta, de media entre las semillas. «Puede ser suerte»: con estas semillas no se distingue de empatar, teniendo en cuenta que se comparan muchas a la vez.'),

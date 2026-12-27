@@ -40,6 +40,8 @@
 .avisos { position: fixed; right: 12px; bottom: 12px; z-index: 40; display: flex; flex-direction: column; gap: 6px; max-width: min(380px, calc(100% - 24px)); pointer-events: none; }
 .aviso-flotante { background: var(--tinta); color: var(--superficie); border-radius: 8px; padding: 8px 12px; font-size: 13px; box-shadow: var(--sombra); }
 @media (max-width: 700px) { .avisos { bottom: calc(66px + env(safe-area-inset-bottom)); } .banda { width: calc(100% - 16px); margin-top: 8px; font-size: 14px; } }
+/* Un solo aviso cada vez: el del rodaje espera a que se cierre la bienvenida. */
+body:has(#bienvenida) #banda-rodaje { display: none; }
 
 .dialogo {
   border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); color: var(--tinta); padding: 0 16px 16px;
