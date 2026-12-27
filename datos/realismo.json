@@ -1,16 +1,16 @@
 {
- "nombre": "final",
- "codigo": "c21525fbc4a060b9",
- "modelo": 4,
+ "nombre": "final-m5",
+ "codigo": "941361eef395471a",
+ "modelo": 5,
  "semillas": [
-  101,
-  102,
-  103,
-  104,
-  105,
-  106,
-  107,
-  108
+  401,
+  402,
+  403,
+  404,
+  405,
+  406,
+  407,
+  408
  ],
  "anios": 40,
  "calentamiento": 5,
@@ -18,163 +18,177 @@
  "punto": {
   "punto": "p000",
   "cambios": {},
-  "puntuacion": 0.166,
-  "cumplen": 11,
-  "de": 11,
+  "puntuacion": 0.174,
+  "cumplen": 12,
+  "de": 12,
   "fallan": [],
   "hechos": [
    {
     "n": 1,
     "id": "volIndice",
-    "valor": 0.1386,
+    "valor": 0.1605,
     "cumple": true,
     "aceptable": [
      0.12,
      0.22
     ],
     "rango": [
-     0.1225,
-     0.1584
+     0.1484,
+     0.1714
     ]
    },
    {
     "n": 2,
     "id": "volAccion",
-    "valor": 0.3011,
+    "valor": 0.3216,
     "cumple": true,
     "aceptable": [
      0.22,
      0.45
     ],
     "rango": [
-     0.2845,
-     0.3182
+     0.3146,
+     0.3465
     ]
    },
    {
     "n": 3,
     "id": "colasIndice",
-    "valor": 10.24,
+    "valor": 8.04,
     "cumple": true,
     "aceptable": [
      4,
      30
     ],
     "rango": [
-     5.144,
-     15.62
+     4.264,
+     14.89
     ]
    },
    {
     "n": 4,
     "id": "exponenteCola",
-    "valor": 3.19,
+    "valor": 3.294,
     "cumple": true,
     "aceptable": [
      2.2,
      4.5
     ],
     "rango": [
-     2.764,
-     3.74
+     3.211,
+     3.661
     ]
    },
    {
     "n": 5,
     "id": "sinMemoria",
-    "valor": 0.04574,
+    "valor": -0.006724,
     "cumple": true,
     "aceptable": [
      -0.1,
      0.2
     ],
     "rango": [
-     0.01412,
-     0.07234
+     -0.02608,
+     0.03659
     ]
    },
    {
     "n": 6,
     "id": "agrupacion",
-    "valor": 0.1948,
+    "valor": 0.1761,
     "cumple": true,
     "aceptable": [
      0.15,
      0.5
     ],
     "rango": [
-     0.1258,
-     0.2448
+     0.1575,
+     0.2133
     ]
    },
    {
     "n": 7,
     "id": "apalancamiento",
-    "valor": -0.04054,
+    "valor": -0.04378,
     "cumple": true,
     "aceptable": [
      -0.25,
      -0.02
     ],
     "rango": [
-     -0.07458,
-     -0.02959
+     -0.05363,
+     -0.02062
     ]
    },
    {
     "n": 8,
     "id": "correlacion",
-    "valor": 0.1682,
+    "valor": 0.1897,
     "cumple": true,
     "aceptable": [
      0.15,
      0.5
     ],
     "rango": [
-     0.1514,
-     0.2288
+     0.1589,
+     0.2199
     ]
    },
    {
     "n": 9,
     "id": "per",
-    "valor": 13.07,
+    "valor": 14.11,
     "cumple": true,
     "aceptable": [
      12,
      22
     ],
     "rango": [
-     12.46,
-     16.05
+     12.2,
+     15.37
     ]
    },
    {
     "n": 14,
     "id": "volumenVolatilidad",
-    "valor": 0.1632,
+    "valor": 0.1714,
     "cumple": true,
     "aceptable": [
      0.15,
      1
     ],
     "rango": [
-     0.1154,
-     0.199
+     0.1357,
+     0.2274
     ]
    },
    {
     "n": 15,
     "id": "rotacion",
-    "valor": 0.6823,
+    "valor": 0.6099,
     "cumple": true,
     "aceptable": [
      0.3,
      3
     ],
     "rango": [
-     0.5995,
-     0.7561
+     0.5379,
+     0.678
+    ]
+   },
+   {
+    "n": 18,
+    "id": "inerciaMensual",
+    "valor": 0.09334,
+    "cumple": true,
+    "aceptable": [
+     -0.1,
+     0.15
+    ],
+    "rango": [
+     0.02201,
+     0.2345
     ]
    }
   ],
@@ -182,35 +196,35 @@
    {
     "n": 10,
     "id": "rentReal",
-    "valor": 0.05454,
+    "valor": 0.04748,
     "cumple": true,
     "aceptable": [
      0.04,
      0.09
     ],
     "rango": [
-     0.04193,
-     0.06346
+     0.03894,
+     0.05617
     ]
    },
    {
     "n": 11,
     "id": "prima",
-    "valor": 0.04127,
+    "valor": 0.03926,
     "cumple": true,
     "aceptable": [
      0.02,
      0.07
     ],
     "rango": [
-     0.03484,
-     0.05555
+     0.0317,
+     0.04471
     ]
    },
    {
     "n": 12,
     "id": "bajistas",
-    "valor": 31.25,
+    "valor": 31.56,
     "cumple": true,
     "aceptable": [
      8.333,
@@ -218,49 +232,49 @@
     ],
     "rango": [
      22.5,
-     47.5
+     40
     ]
    },
    {
     "n": 13,
     "id": "hundimientos",
-    "valor": 4.688,
+    "valor": 2.5,
     "cumple": true,
     "aceptable": [
      0,
      5
     ],
     "rango": [
-     2.5,
+     0,
      5
     ]
    },
    {
     "n": 16,
     "id": "normalidadAgregada",
-    "valor": -5.88,
+    "valor": -3.229,
     "cumple": true,
     "aceptable": [
      null,
      0
     ],
     "rango": [
-     -11.39,
-     -0.5828
+     -11.3,
+     5.343
     ]
    },
    {
     "n": 17,
     "id": "asimetria",
-    "valor": -0.4308,
+    "valor": -0.274,
     "cumple": true,
     "aceptable": [
      null,
      0
     ],
     "rango": [
-     -1.129,
-     -0.2193
+     -0.4622,
+     0.4958
     ]
    }
   ]

@@ -39,20 +39,20 @@ ocho se cumplen los 17**, pero hay que leerlo con cuidado:
 - **Seis no se usaron, y son la prueba:** la rentabilidad descontada la inflación, lo que da la bolsa por encima del dinero seguro,
   cada cuánto cae un 20 % y un 50 %, y dos sobre la forma de las subidas y las bajadas. Algunos los cumple también una bolsa de
   puro azar.
-- **Hay un rasgo que no estaba en la lista y no se cumple: el índice tiene inercia.** De un día a otro se mueve como el real; de un año a otro,
-  bastante más, porque las subidas y las bajadas se encadenan durante semanas.
+- **Hay otro rasgo, que se añadió después, y se cumple solo a medias: que un mes no diga nada del siguiente.** En dos de las ocho
+  simulaciones las subidas y las bajadas se encadenan más de la cuenta.
 - **Cada simulación suelta puede fallar alguno.** En las ocho, los que más fallan son el de las caídas del 20 % y el de que se negocie más
   cuando el precio se mueve.
 
 | | Simulador | Bolsa de EE. UU. |
 |---|---|---|
-| Volatilidad del índice, al año | 13,9 % | 11,6 a 18,2 % |
-| La misma, medida de un año a otro | 21,6 % | 15,2 a 22,8 % (lo normal, 16,3) |
-| Cuánto se parece un mes al anterior (0 = nada): **no se cumple** | 0,23 | −0,04 a 0,09 |
-| Volatilidad de una acción, al año | 30,1 % | 23 a 30 % |
-| PER (años de beneficios que se pagan) | 13,1 | 12,4 a 21,4 |
-| Rentabilidad al año, descontada la inflación | 5,5 % | 5,5 a 8,1 % |
-| Caídas de más del 20 %, por siglo | 31 | 17 a 38 |
+| Volatilidad del índice, al año | 16,1 % | 11,6 a 18,2 % |
+| La misma, medida de un año a otro | 17,5 % | 15,2 a 22,8 % (lo normal, 16,3) |
+| Cuánto se parece un mes al anterior (0 = nada) | 0,09 | −0,04 a 0,09 |
+| Volatilidad de una acción, al año | 32,2 % | 23 a 30 % |
+| PER (años de beneficios que se pagan) | 14,1 | 12,4 a 21,4 |
+| Rentabilidad al año, descontada la inflación | 4,7 % | 5,5 a 8,1 % |
+| Caídas de más del 20 %, por siglo | 32 | 17 a 38 |
 
 ### Qué viene puesto desde fuera
 
@@ -70,8 +70,10 @@ desaparecen. Los crashes necesitan las dos cosas: con las mismas noticias, pero 
 - En un día cualquiera, que el precio se mueva mucho apenas hace que se negocie más. En la realidad, sí.
 - En los crashes, las acciones apenas caen más juntas que en los días tranquilos. En la realidad se nota mucho.
 - La bolsa simulada está más bien barata, y va de cara a barata menos que una real.
-- La bolsa tarda meses en reaccionar cuando cambian los tipos de interés. La real lo hace el mismo día.
-- Las empresas baratas rinden mucho más que las caras: casi 12 puntos al año, cuando en la real son unos 5.
+- Cuando los tipos de interés cambian por sorpresa, la bolsa reacciona el mismo día, como la real, pero se pasa de frenada y tarda
+  meses en volver. Y el dinero barato, a la larga, la abarata.
+- Da algo menos de rentabilidad que la bolsa de EE. UU.
+- Las empresas baratas rinden mucho más que las caras: más de 10 puntos al año, cuando en la real son unos 5.
 - No se puede apostar a la baja (ventas en corto), ni hay bonos ni mercado durante el día: una subasta por sesión.
 - Quien se hace rico se parte en dos, así que no dice nada sobre desigualdad.
 

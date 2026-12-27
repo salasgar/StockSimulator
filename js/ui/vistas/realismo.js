@@ -38,8 +38,8 @@ export default {
         h('div', { class: 'fila-botones' }, boton('Volver a medir', () => repetir.ya()))));
       const suya = inercia(e.global), pct = (v) => (Number.isFinite(v) ? porcentaje(v, { decimales: 1 }) : '—'), dos = (v) => (Number.isFinite(v) ? numero(v, 2) : '—');
       const filaPlazo = (k, nombre, f) => [nombre, f(suya[k]), f(plazos?.simulador.mediana[k]), plazos ? `${f(plazos.real.ventanas.mediana[k])} (de ${f(plazos.real.ventanas.minimo[k])} a ${f(plazos.real.ventanas.maximo[k])})` : '—'];
-      cuerpo.append(seccion('Uno que no cumple: la inercia',
-        explica('No está entre los 17: se miró después, y la bolsa simulada falla. De un día a otro se mueve como una real. De un mes a otro o de un año a otro, bastante más, porque las subidas y las bajadas se encadenan durante semanas. Ayuda a quien sigue la tendencia, perjudica a quien compra lo que cae y puede alargar las caídas.'),
+      cuerpo.append(seccion('Uno más, que se cumple a medias: la inercia',
+        explica('No está entre los 17, pero sí se usó para ajustar el simulador. En una bolsa real, que un mes suba no dice casi nada del siguiente. Aquí dice un poco más: en seis de las ocho simulaciones queda dentro de lo admitido (de −0,10 a 0,15), y en dos se pasa. Cuando hay inercia, las subidas y las bajadas se encadenan durante semanas: ayuda a quien sigue la tendencia, perjudica a quien compra lo que cae y puede alargar las caídas.'),
         tablaSimple(['Cuánto se mueve el índice en un año, medido…', 'Esta simulación', 'Ocho simulaciones (mediana)', 'La bolsa de EE. UU. desde 1927'], [
           filaPlazo('volDia', 'de un día a otro', pct), filaPlazo('volMes', 'de un mes a otro', pct), filaPlazo('volTrimestre', 'de un trimestre a otro', pct), filaPlazo('volAnio', 'de un año a otro', pct),
           filaPlazo('acfMes', 'Cuánto se parece un mes al anterior (0 = nada, 1 = del todo)', dos)], { apilada: true })));

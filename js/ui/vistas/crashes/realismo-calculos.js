@@ -14,29 +14,29 @@ export const SIGNIFICADO = {
 
 /**
  * De dónde sale cada hecho, medido apagando las noticias de fuera (ESPECIFICACION.md §13): `sin`, sus medidas sin las noticias generales ni sus rachas
- * (mediana de ocho simulaciones de 40 años, semillas 101-108). `clase`: 'puesto' (sin ellas desaparece), 'ayuda' (sin ellas se queda corto) o ausente.
+ * (mediana de ocho simulaciones de 40 años, semillas 401-408). `clase`: 'puesto' (sin ellas desaparece), 'ayuda' (sin ellas baja mucho o se queda corto) o ausente.
  */
 export const DE_FUERA = {
-  1: { sin: [0.096], clase: 'ayuda', texto: 'Sin las noticias generales la bolsa se mueve demasiado poco (9,6 %) y no llega al mínimo.' },
-  2: { sin: [0.27] },
-  3: { sin: [6.29], texto: 'Una parte viene de fuera: sin las noticias generales hay menos días extremos, aunque sigue habiendo muchos.' },
-  4: { sin: [4.21] },
-  5: { sin: [0.063] },
-  6: { sin: [0.069, 0.001, 0.008], clase: 'puesto', texto: 'No lo explica el simulador: viene puesto. Las noticias llegan en rachas, y sin esas rachas los días movidos dejan de venir juntos.' },
+  1: { sin: [0.126], clase: 'ayuda', texto: 'Sin las noticias generales la bolsa se mueve bastante menos (12,6 %) y se queda cerca del mínimo.' },
+  2: { sin: [0.295] },
+  3: { sin: [4.36], texto: 'Una parte viene de fuera: sin las noticias generales hay menos días extremos y se cumple por los pelos.' },
+  4: { sin: [4.19] },
+  5: { sin: [-0.002] },
+  6: { sin: [0.056, 0.008, 0.004], clase: 'puesto', texto: 'No lo explica el simulador: viene puesto. Las noticias llegan en rachas, y sin esas rachas los días movidos dejan de venir juntos.' },
   7: { sin: [-0.009], clase: 'puesto', texto: 'Viene casi todo puesto: las noticias malas traen más noticias. El nerviosismo de los inversores solo pone una parte pequeña.' },
-  8: { sin: [0.092, 0.019], clase: 'ayuda', texto: 'La mitad la ponen las noticias generales, que llegan a todas las empresas a la vez.' },
-  9: { sin: [14.8, 1.53], texto: 'El nivel depende de un número elegido sin una fuente que lo mida: el sueldo que cobran los inversores.' },
-  10: { sin: [0.044] }, 11: { sin: [0.036] },
-  12: { sin: [15.6, -0.302], clase: 'ayuda', texto: 'Sin las noticias generales hay la mitad de caídas de este tamaño, aunque el hecho se sigue cumpliendo.' },
-  13: { sin: [0.31], clase: 'puesto', texto: 'Casi todas llegan con noticias generales malas: sin ellas pasan de casi 5 por siglo a menos de 1.' },
-  14: { sin: [0.168], texto: 'Se cumple por los pelos, y casi solo por los días en que las empresas publican resultados.' },
-  15: { sin: [0.67] }, 16: { sin: [-4.84] }, 17: { sin: [-0.27] },
+  8: { sin: [0.125, 0.012], clase: 'ayuda', texto: 'Un tercio lo ponen las noticias generales, que llegan a todas las empresas a la vez. Sin ellas no llega al mínimo.' },
+  9: { sin: [14.5, 1.63], texto: 'El nivel depende de un número elegido sin una fuente que lo mida: el sueldo que cobran los inversores.' },
+  10: { sin: [0.046] }, 11: { sin: [0.036] },
+  12: { sin: [18.1, -0.299], clase: 'ayuda', texto: 'Sin las noticias generales hay casi la mitad menos de caídas de este tamaño, aunque el hecho se sigue cumpliendo.' },
+  13: { sin: [0.63], clase: 'puesto', texto: 'Casi todas llegan con noticias generales malas: sin ellas pasan de 2 o 3 por siglo a menos de 1.' },
+  14: { sin: [0.193], texto: 'Se cumple por los pelos, y casi solo por los días en que las empresas publican resultados.' },
+  15: { sin: [0.6] }, 16: { sin: [-1.78] }, 17: { sin: [-0.14] },
 };
 export const ETIQUETAS = {
   calibra: { nombre: 'Calibración', que: 'Se usó para ajustar el simulador: se movieron sus números hasta que saliera. Que se cumpla no demuestra nada.' },
   comprueba: { nombre: 'Comprobación', que: 'No se usó para ajustar: es una prueba de verdad, porque podía haber salido mal.' },
   puesto: { nombre: 'Puesto desde fuera', que: 'Viene todo, o casi todo, de las noticias que el programa inventa al azar. No lo provocan los inversores: el simulador lo enseña, pero no explica por qué pasa.' },
-  ayuda: { nombre: 'Con ayuda de fuera', que: 'Sin las noticias generales se queda en la mitad o se sale del rango; el resto lo ponen los inversores y las empresas.' },
+  ayuda: { nombre: 'Con ayuda de fuera', que: 'Una parte importante la ponen las noticias generales: sin ellas baja mucho o se sale del rango. El resto lo ponen los inversores y las empresas.' },
 };
 /** Las etiquetas de un hecho: si sirvió para ajustar o para comprobar y, si es el caso, cuánto viene de fuera. */
 export const etiquetasDe = (x) => [x.calibra ? 'calibra' : 'comprueba', DE_FUERA[x.n]?.clase].filter(Boolean);
