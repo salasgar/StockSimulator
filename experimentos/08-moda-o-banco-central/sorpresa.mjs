@@ -13,9 +13,10 @@ for (let s = s0; s <= s1; s++) {
   for (let v = 0; v < 6; v++) {
     for (let d = 0; d < 252; d++) avanzarDia(m);
     if (m.macro.i < 0.015) continue;
-    const quieto = clonar(m), i = m.macro.i, copias = NOTICIAS.map(() => clonar(m)), sube = NOTICIAS.map(() => []);
-    aplicarParametros(quieto, { 'central.modo': 'fijo', 'central.tipoFijo': i }); copias.forEach((c, k) => aplicarParametros(c, { 'central.noticias': NOTICIAS[k], 'central.modo': 'fijo', 'central.tipoFijo': i - 0.01 }));
-    for (let d = 1; d <= 252; d++) { avanzarDia(quieto); copias.forEach((c, k) => { avanzarDia(c); if (PLAZOS.includes(d)) sube[k].push(R(100 * Math.log(c.precio[c.M] / quieto.precio[quieto.M]))); }); }
+    const i = m.macro.i, quietas = NOTICIAS.map(() => clonar(m)), copias = NOTICIAS.map(() => clonar(m)), sube = NOTICIAS.map(() => []);
+    // al dejar el tipo fijo el programa lo toma también por una sorpresa, la misma en las dos copias: por eso la quieta lleva el mismo valor de central.noticias
+    quietas.forEach((c, k) => aplicarParametros(c, { 'central.noticias': NOTICIAS[k], 'central.modo': 'fijo', 'central.tipoFijo': i })); copias.forEach((c, k) => aplicarParametros(c, { 'central.noticias': NOTICIAS[k], 'central.modo': 'fijo', 'central.tipoFijo': i - 0.01 }));
+    for (let d = 1; d <= 252; d++) { copias.forEach((c, k) => { avanzarDia(c); avanzarDia(quietas[k]); if (PLAZOS.includes(d)) sube[k].push(R(100 * Math.log(c.precio[c.M] / quietas[k].precio[c.M]))); }); }
     casos.push({ semilla: s, sube });
   }
 }
