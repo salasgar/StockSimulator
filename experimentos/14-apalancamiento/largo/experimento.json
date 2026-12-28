@@ -1,0 +1,46 @@
+{
+ "id": "14-apalancamiento-largo",
+ "titulo": "E14, las mismas bolsas durante 40 años",
+ "pregunta": "AÑADIDO DESPUÉS de ver parte de los resultados. Con hasta 10 veces, y a veces con 5, la bolsa entra en una burbuja de crédito que sigue hinchándose al cabo de 25 años: mientras dura, endeudarse compensa muchísimo. ¿Acaba estallando? ¿Y sigue compensando si se cuenta el estallido? Los brazos T2, T5 y T10 con las 8 primeras semillas y 40 años medidos en vez de 25. Solo se mira eso; las conclusiones del experimento siguen siendo las de ../experimento.json.",
+ "version": 1,
+ "brazos": [
+  {
+   "id": "T2.largo",
+   "nombre": "Todos, hasta 2 veces, 40 años",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 2,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "T5.largo",
+   "nombre": "Todos, hasta 5 veces, 40 años",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  },
+  {
+   "id": "T10.largo",
+   "nombre": "Todos, hasta 10 veces, 40 años",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 10,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  }
+ ],
+ "semillas": "1401-1408",
+ "anios": 40,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}
