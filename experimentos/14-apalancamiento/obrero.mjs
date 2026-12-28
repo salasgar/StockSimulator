@@ -48,6 +48,7 @@ process.once('message', async ({ trabajo: t, motorDir, destino }) => {
 
     for (let dia = 0; dia < dias; dia++) {
       const L = m.macro.L;                             // el de la víspera: con ese se pagan hoy el sueldo y el gasto (evoluciona al cierre del mes)
+      for (const v of t.intervenciones) if (v.dia === m.dia) motor.aplicarParametros(m, v.cambios);
       motor.avanzarDia(m, reg);
       if (dia === D0) {                                // el primer día con la regla: el rasgo acaba de sembrarse al azar
         for (let i = 0; i < N; i++) if (m.vivo[i]) { sembrar(i); if (usa[m.estr[i]]) { const f = { e: m.estr[i], g: m.genes[i * GEN_N + GEN_DEUDA], t: tes[i * TESTIGOS], x: 1, w: m.patr[i], fin: null, dia: null, id: m.idInv[i] }; fundadores.push(f); fundadorDe.set(m.idInv[i], f); } }

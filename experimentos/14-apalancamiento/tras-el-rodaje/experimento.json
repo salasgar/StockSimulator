@@ -1,0 +1,94 @@
+{
+ "id": "14-apalancamiento-tras-el-rodaje",
+ "titulo": "E14, con el crédito abierto después del rodaje",
+ "pregunta": "AÑADIDO DESPUÉS de ver los resultados. En los brazos con mucho crédito, los topes estaban subidos desde el primer día. Durante los cinco años de rodaje no se arruina nadie, así que los de la estrategia Apalancado que lo habían perdido todo seguían ahí, y se arruinaron todos a la vez al acabar: el banco quebró en S y en T por igual, y los crashes de más de S se juntan en los dos primeros años. Aquí todo es como de fábrica hasta el final del rodaje y ese día se abre el crédito: S2.r y S5.r, solo a la estrategia Apalancado; T2.r, T5.r y T10.r, a todos. Se comparan con F (de fábrica siempre), con las mismas 12 semillas y los mismos criterios.",
+ "version": 1,
+ "brazos": [
+  {
+   "id": "S2.r",
+   "nombre": "Mucho crédito desde el final del rodaje: solo Apalancado, hasta 2 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "S5.r",
+   "nombre": "Mucho crédito desde el final del rodaje: solo Apalancado, hasta 5 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "T2.r",
+   "nombre": "Mucho crédito desde el final del rodaje: todos, hasta 2 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T5.r",
+   "nombre": "Mucho crédito desde el final del rodaje: todos, hasta 5 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 5,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "T10.r",
+   "nombre": "Mucho crédito desde el final del rodaje: todos, hasta 10 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 10,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  }
+ ],
+ "semillas": "1401-1412",
+ "anios": 25,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}

@@ -25,12 +25,17 @@ const { def, motor, lib, celda, faltan } = await leer(join(AQUI, 'experimento.js
 for (const [k, v] of otro.celda) celda.set(k, v);
 faltan.push(...otro.faltan);
 if (faltan.length) { console.error(`faltan ${faltan.length} simulaciones: ${faltan.slice(0, 5).join(', ')}…`); if (!op.parcial) process.exit(1); for (const [k, v] of celda) if (v.length < 3) celda.delete(k); }
+// Añadido después de ver parte de los resultados: los tres brazos «todos» a 40 años. No entran en ninguna comparación con los de 25.
+const largo = await leer(join(AQUI, 'largo', 'experimento.json'));
+if (largo.faltan.length) console.error(`largo/: faltan ${largo.faltan.length}`); else for (const [k, v] of largo.celda) celda.set(k, v);
 const inf = await importarDe(motor.dir, 'analisis/inferencia.js');
 
 // ---------------------------------------------------------------- una fila de medidas por simulación
-function fila(x) {
-  const r = x.resumen, e = x.extra, c = e.crashes, siglo = 100 / x.anios, C = e.comparacion, H = e.cohorte, est = (q, k) => { const y = r.estrategias; return y.filas[q] ? y.filas[q][y.columnas.indexOf(k)] : NaN; };
-  const f = { crashesDecada: c.length * siglo / 10, crashesSiglo: c.length * siglo, hondos: c.filter((y) => y.caida <= -0.4).length * siglo, caidaCrash: c.length ? media(c.map((y) => y.caida)) : NaN, mayorCaida: e.caidaMaxima, dentroSiglo: c.filter((y) => y.dentro / y.total > 0.5).length * siglo,
+/** Un dato que falta se guarda como null, y null contaría como 0 al restar. */
+const sinNulos = (x) => (x === null ? NaN : Array.isArray(x) ? x.map(sinNulos) : typeof x === 'object' ? objeto(Object.entries(x).map(([k, v]) => [k, sinNulos(v)])) : x);
+function fila(crudo) {
+  const x = sinNulos(crudo), r = x.resumen, e = x.extra, c = e.crashes, siglo = 100 / x.anios, C = e.comparacion, H = e.cohorte, est = (q, k) => { const y = r.estrategias; return y.filas[q] ? y.filas[q][y.columnas.indexOf(k)] : NaN; };
+  const f = { crashesDecada: c.length * siglo / 10, crashesSiglo: c.length * siglo, hondos: c.filter((y) => y.caida <= -0.4).length * siglo, caidaCrash: c.length ? media(c.map((y) => y.caida)) : NaN, mayorCaida: e.caidaMaxima, perAlto: r.medidas.perP90, burbuja: r.medidas.perP90 >= 100 ? 1 : 0, hundida: e.caidaMaxima <= -0.9 ? 1 : 0, nadie: Object.values(r.estrategias.filas).every((y) => !(y[r.estrategias.columnas.indexOf('inversoresFinal')] > 0)) ? 1 : 0, dentroSiglo: c.filter((y) => y.dentro / y.total > 0.5).length * siglo,
     volIndice: r.medidas.volIndice, volMensual: e.volMensual, bajistasSiglo: r.medidas.bajistasSiglo, bajistasCaida: r.medidas.bajistasCaida, hundimientosSiglo: r.medidas.hundimientosSiglo, desplomesSiglo: r.medidas.desplomesSiglo, rentReal: r.medidas.rentReal, perMediano: r.medidas.perMediano, peorDia: e.peorDia,
     credito: e.credito.medio, creditoPico: e.credito.pico, llamadas: e.credito.llamadas, forzadas: e.forzadas.llamada + e.forzadas.recorte + e.forzadas.embargo, forzadasCrash: c.length ? media(c.map((y) => y.llamada + y.recorte)) : NaN, recorteCrash: c.length ? media(c.map((y) => y.recorte)) : NaN,
     quiebrasBanco: e.banco.quebrado * siglo, rescatesBanco: e.banco.rescates * siglo, puestoBanco: e.banco.puesto, perdidoBanco: e.banco.perdidoAlAnio, capitalMinimo: e.banco.capitalMinimo, bancoQuiebra: e.banco.quebrado > 0 ? 1 : 0,
@@ -65,7 +70,7 @@ for (const id of CONDEUDA) {
     supera: d('supera'), porEuroCon: d('xCon'), porEuroSin: d('xSin'), familiaCon: d('familiaCon'), familiaSin: d('familiaSin'), veces: d('vecesCon'), vecesMucha: d('vecesMucha'), interes: d('interesCon'), interesMucha: d('interesMucha'), tiempoConDeuda: d('conDeuda') };
   analisis.seleccion[id] = { personas: d('seleccionPersonas'), dinero: d('seleccionDinero'), favorece: [signo(d('seleccionPersonas')), signo(d('seleccionDinero'))], a5: d('seleccion5'), a10: d('seleccion10'), a15: d('seleccion15'), a20: d('seleccion20'), quierenDeuda: d('conAlFinal'), dineroDeEllos: d('conDineroAlFinal'), nacen: [d('nacenCon')[0], d('nacenSin')[0]], mueren: [d('muerenCon')[0], d('muerenSin')[0]] };
 }
-const CLAVES = ['crashesSiglo', 'mayorCaida', 'hondos', 'caidaCrash', 'dentroSiglo', 'hundimientosSiglo', 'desplomesSiglo', 'volIndice', 'volMensual', 'rentReal', 'ruinaTodos', 'xTodos', 'familiaTodos', 'quiebrasBanco', 'perdidoBanco', 'forzadas', 'credito'];
+const CLAVES = ['crashesSiglo', 'mayorCaida', 'hundida', 'hondos', 'caidaCrash', 'dentroSiglo', 'hundimientosSiglo', 'desplomesSiglo', 'volIndice', 'volMensual', 'rentReal', 'ruinaTodos', 'xTodos', 'familiaTodos', 'quiebrasBanco', 'perdidoBanco', 'forzadas', 'credito'];
 const compara = (b, a) => objeto(CLAVES.map((k) => [k, resta(b, a, k)]));
 const pares = [['T', 'N'], ['T2', 'N'], ['T5', 'N'], ['T10', 'N'], ['S', 'N'], ['S2', 'N'], ['S5', 'N'], ['S10', 'N'], ['T', 'S'], ['T2', 'S2'], ['T5', 'S5'], ['T10', 'S10'], ['T10', 'T2'], ['T5', 'T2'], ['T10', 'T5'], ['S10', 'S2'], ['F', 'N'], ['FT', 'F'], ['FT', 'N'], ['S2', 'F'], ['T2', 'FT'],
   ['sp.T', 'sp.N'], ['sp.T2', 'sp.N'], ['sp.T5', 'sp.N'], ['sp.T10', 'sp.N'], ['sp.S5', 'sp.N'], ['sp.T5', 'sp.S5'], ['T5T10', 'Tsv'], ['T5', 'T5.sv'], ['T10', 'T10.sv'], ['Tsv', 'N'], ['T5.barato', 'N.barato'], ['T5.caro', 'N.caro'], ['T5.barato', 'T5.caro'], ['N.barato', 'N.caro'], ['D.T5', 'D.S5']];
@@ -78,7 +83,7 @@ if (hay('D.T5', 'D.S5', 'T5', 'S5')) { for (const k of ['crashesSiglo', 'mayorCa
 for (const id of filas.keys()) {
   analisis.banco[id] = objeto(['quiebrasBanco', 'rescatesBanco', 'bancoQuiebra', 'puestoBanco', 'perdidoBanco', 'capitalMinimo'].map((k) => [k, dato(id, k)]));
   analisis.apalancado[id] = objeto(['ventajaApalancado', 'ruinaApalancado', 'ruinaIndexado', 'quedanApalancados'].map((k) => [k, dato(id, k)]));
-  analisis.brazos[id] = { n: filas.get(id).size, ...objeto([...CLAVES, 'creditoPico', 'llamadas', 'margenAlAnio', 'ruinasAlAnio', 'forzadasCrash', 'recorteCrash', 'peorDia'].map((k) => [k, dato(id, k)])) };
+  analisis.brazos[id] = { n: filas.get(id).size, ...objeto([...CLAVES, 'creditoPico', 'llamadas', 'margenAlAnio', 'ruinasAlAnio', 'forzadasCrash', 'recorteCrash', 'peorDia', 'hundida', 'nadie', 'burbuja', 'perAlto'].map((k) => [k, dato(id, k)])) };
 }
 // El efecto en los que no se endeudan: los de «sin deuda» en T contra todos en N (la gente es la misma; en N nadie se endeuda)
 analisis.losDemas = objeto(['T2', 'T5', 'T10'].filter((id) => hay(id, 'N')).map((id) => { const S = [...filas.get(id).keys()].filter((s) => filas.get('N').has(s)), d = (a, b) => { const x = inf.emparejar(S.map((s) => filas.get('N').get(s)[b]), S.map((s) => filas.get(id).get(s)[a])); return [R(x.valor), R(x.bajo), R(x.alto)]; }; return [id, { ruina: d('ruinaSin', 'ruinaTodos'), porEuro: d('xSin', 'xTodos'), familia: d('familiaSin', 'familiaTodos') }]; }));
@@ -87,6 +92,11 @@ for (const id of ['T2', 'T5', 'T10', 'FT']) if (celda.has(id)) { const l = celda
 // Cada crash: qué parte de lo que venden los inversores se lo obliga el banco, y si los de más crédito previo son más hondos (solo descriptivo)
 for (const [id, l] of celda) { const c = l.flatMap((x) => x.extra.crashes); if (c.length < 3) continue; const o = c.slice().sort((a, b) => a.credito - b.credito), q = Math.floor(c.length / 3), mc = (v) => R(media(v.map((x) => x.caida)));
   analisis.crashPorCrash[id] = { crashes: c.length, forzadas: R(media(c.map((x) => x.llamada + x.recorte))), conMasDeUnDecimo: R(c.filter((x) => x.llamada + x.recorte > 0.1).length / c.length), caidaMediana: R(mediana(c.map((x) => x.caida))), caidaPocoCredito: q ? mc(o.slice(0, q)) : null, caidaMuchoCredito: q ? mc(o.slice(-q)) : null }; }
+
+// Añadido después de ver los resultados: las bolsas que entran en una burbuja de crédito sin freno (uno de cada diez días, el PER pasa de 100; sin deuda no pasa de unos 30) y las que no.
+analisis.burbujas = objeto(['T2', 'T5', 'T10', 'sp.T2', 'sp.T5', 'sp.T10', 'T5.sv', 'T10.sv', 'T5.barato', 'T5.caro', 'D.T5', 'T2.largo', 'T5.largo', 'T10.largo'].filter((id) => filas.has(id)).map((id) => { const v = [...filas.get(id).values()], d = (l, k) => (l.length ? R(mediana(l.map((x) => x[k]))) : null), g = (l) => ({ n: l.length, ventaja: d(l, 'ventajaDeuda'), ganaCon: d(l, 'ganaCon'), ganaSin: d(l, 'ganaSin'), ruinaCon: d(l, 'ruinaCon'), ruinaSin: d(l, 'ruinaSin'), supera: d(l, 'supera'), mayorCaida: d(l, 'mayorCaida'), crashesSiglo: d(l, 'crashesSiglo'), hundidas: l.filter((x) => x.hundida).length, sinNadie: l.filter((x) => x.nadie).length, seleccion: d(l, 'seleccionPersonas') });
+  return [id, { con: g(v.filter((x) => x.burbuja)), sin: g(v.filter((x) => !x.burbuja)) }]; }));
+{ const l = objeto(['T2', 'T5', 'T10'].filter((i) => filas.has(`${i}.largo`)).map((i) => [i, objeto(['ventajaDeuda', 'ruinaCon', 'ruinaSin', 'ruinaDeMas', 'supera', 'xCon', 'xSin', 'familiaCon', 'familiaSin', 'seleccionPersonas', 'seleccionDinero', 'mayorCaida', 'hundida', 'burbuja', 'nadie', 'crashesSiglo', 'bancoQuiebra'].map((k) => [k, dato(`${i}.largo`, k)]))])); analisis.largo = l; }
 
 // ---------------------------------------------------------------- resultados.json, en el formato del laboratorio
 const claves = ['crashesDecada', 'crashesSiglo', 'hundimientosSiglo', 'desplomesSiglo', 'bajistasSiglo', 'bajistasCaida', 'volIndice', 'rentReal', 'perMediano'], brazos = def.brazos.concat(otro.def.brazos).filter((b) => celda.has(b.id)), CONTROL = def.brazos[0].id;
