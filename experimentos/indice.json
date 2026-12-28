@@ -25,7 +25,7 @@
   "id": "05-invasion",
   "titulo": "E5. Invasión: ¿quién desplaza a quién?",
   "pregunta": "Si casi todos los inversores siguen una estrategia (la residente, el 80 % de la gente) y llega un grupo pequeño con otra (la invasora, el 2 %), ¿le va mejor a la recién llegada que a las residentes? Con las diez estrategias principales, las 90 parejas: ¿hay alguna que se imponga a todas, parejas que conviven (cada una invade a la otra) o casos en que gana la que llegó primero (ninguna invade a la otra)?",
-  "resultados": false
+  "resultados": true
  },
  {
   "carpeta": "06-cuanta-indexacion",

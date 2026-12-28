@@ -223,6 +223,11 @@ Experimentos hechos solo con el modelo 5, después de juntar los derivados. Las 
 - *De dónde sale:* [experimento 10](10-cuanto-credito/), diez bolsas de 20 años, con el crédito abierto al acabar la preparación.
 - *Límites:* «mucho crédito» es que el banco preste todo lo que se le pida hasta el 50 % de lo que vale la bolsa; con 1,5 veces el crédito llega al 5 %, y en Estados Unidos ronda el 2 %. Con el poco crédito de fábrica no hay ningún crash de más. Qué trae los crashes, si no son las ventas obligadas, no se sabe.
 
+**20. Una estrategia que llega nueva gana más que la residente si es de las buenas, y nunca si es de las malas.** Con el 80 % de la gente en una estrategia y las otras nueve llegando con el 2 % cada una, las cinco que ganan al índice o quedan cerca (comprar y mantener, indexarse, PER, valor intrínseco y el mono) le sacan a la residente entre 1,4 y 14 puntos al año en las bolsas de las cinco que pierden (contraria, momentum, growth, multifactor y FOMO): 25 de 25. Al revés, 0 de 25. De las 45 parejas, en 23 una domina a la otra, en 7 conviven (cada una entra en la bolsa de la otra) y en ninguna gana la que llegó primero; 15 no se saben. Ninguna entra en las nueve bolsas: comprar y mantener, el PER y el mono, en ocho.
+
+- *De dónde sale:* [experimento 5](05-invasion/), 12 bolsas de 10 años por residente, sin que nazca ni muera nadie.
+- *Límites:* «invadir» es ganar más en minoría durante 10 años, no llegar a quedarse con la bolsa. Las nueve llegan a la vez, no una sola. En dos bolsas (contraria y FOMO) un grupo pequeño de la residente ya gana distinto que el grande; contra ese grupo pequeño cambian 5 de 90 comparaciones, y lo de arriba no.
+
 ## Lo que une a todos
 
 - **No son pruebas independientes.** Los experimentos 1, 2 y 3 comparten simulaciones.
