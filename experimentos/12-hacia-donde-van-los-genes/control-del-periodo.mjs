@@ -7,6 +7,7 @@
 // Se mide, en cada bolsa: el cambio del periodo menos el de sus testigos, en la escala de 0 a 1, media de las estrategias vivas al final, con el mismo peso (como en analizar.mjs).
 // CRITERIO, por comisión: la selección lleva a REVISAR MENOS A MENUDO si esa resta es positiva con todo el intervalo del 95 % y en al menos 5 de las 6 bolsas; MÁS A MENUDO si es
 // negativa con lo mismo; si no, NO SE SABE. Se dirá como resultado general solo si sale en al menos 3 de las 4 comisiones y ninguna sale al revés.
+// RESULTADO: no se sabe, en las cuatro. Y lo que se dice arriba de que el periodo baja solo ha resultado falso: sin selección apenas se mueve.
 import { fork } from 'node:child_process';
 import os from 'node:os';
 import { dirname, join } from 'node:path';

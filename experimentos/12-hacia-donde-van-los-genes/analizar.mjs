@@ -28,6 +28,9 @@ for (const [id, v] of valores) {
     return { media: R(mu), linde: R(linde), mismoSigno: mismo, n: w.length, seleccionado: Math.abs(mu) > linde && mismo >= Math.max(5, w.length - 1) }; };
   for (const k of COMUNES) g[k] = juzgar(k, lindeComun);
   for (const [k, e] of Object.entries(PROPIOS)) g[k] = juzgar(k, p95(TESTIGOS.flatMap((t) => v[`${t}.${e}`])));
+  // Añadido al revisar: el listón tal como lo escribe la ficha, con cada testigo de cada estrategia y cada bolsa por separado, sin hacer la media entre estrategias.
+  const sueltos = celda.get(id).flatMap((x) => etiquetas(x).flatMap((e) => TESTIGOS.map((t) => cambioEn(x, e, t)))).filter(Number.isFinite);
+  g.lindeDeLaFicha = R(p95(sueltos));
   g.testigos = Object.fromEntries(TESTIGOS.map((t) => [t, R(media(v[t].filter(Number.isFinite)))]));
 }
 const dif = (a, b, k) => S.map((_, s) => valores.get(a)[k][s] - valores.get(b)[k][s]);

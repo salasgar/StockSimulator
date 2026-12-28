@@ -1,0 +1,86 @@
+{
+ "que": "cambio del periodo frente a dos testigos que empiezan repartidos igual (escala de 0 a 1)",
+ "comisiones": {
+  "c0": {
+   "periodo": -0.0244,
+   "testigos": 0.0149,
+   "resta": {
+    "media": -0.0393,
+    "bajo": -0.0777,
+    "alto": 0.0129,
+    "aFavor": 1,
+    "n": 6,
+    "valores": [
+     -0.015,
+     -0.048,
+     -0.0902,
+     0.04,
+     -0.0555,
+     -0.0673
+    ]
+   },
+   "veredicto": "no se sabe"
+  },
+  "c01": {
+   "periodo": -0.0341,
+   "testigos": 0.0099,
+   "resta": {
+    "media": -0.0441,
+    "bajo": -0.0824,
+    "alto": 0.0042,
+    "aFavor": 1,
+    "n": 6,
+    "valores": [
+     -0.0784,
+     -0.0004,
+     -0.061,
+     0.0217,
+     -0.0899,
+     -0.0565
+    ]
+   },
+   "veredicto": "no se sabe"
+  },
+  "c05": {
+   "periodo": -0.0422,
+   "testigos": -0.012,
+   "resta": {
+    "media": -0.0302,
+    "bajo": -0.0654,
+    "alto": 0.0025,
+    "aFavor": 1,
+    "n": 6,
+    "valores": [
+     0.0084,
+     -0.0814,
+     -0.0384,
+     -0.0033,
+     -0.0314,
+     -0.0353
+    ]
+   },
+   "veredicto": "no se sabe"
+  },
+  "c1": {
+   "periodo": -0.0248,
+   "testigos": -0.0022,
+   "resta": {
+    "media": -0.0226,
+    "bajo": -0.052,
+    "alto": 0.0141,
+    "aFavor": 1,
+    "n": 6,
+    "valores": [
+     -0.0208,
+     -0.0389,
+     0.0315,
+     -0.0017,
+     -0.0614,
+     -0.0444
+    ]
+   },
+   "veredicto": "no se sabe"
+  }
+ },
+ "general": "no se sabe"
+}
