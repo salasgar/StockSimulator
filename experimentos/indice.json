@@ -21,6 +21,20 @@
   "resultados": true
  },
  {
+  "carpeta": "05-invasion",
+  "id": "05-invasion",
+  "titulo": "E5. Invasión: ¿quién desplaza a quién?",
+  "pregunta": "Si casi todos los inversores siguen una estrategia (la residente, el 80 % de la gente) y llega un grupo pequeño con otra (la invasora, el 2 %), ¿le va mejor a la recién llegada que a las residentes? Con las diez estrategias principales, las 90 parejas: ¿hay alguna que se imponga a todas, parejas que conviven (cada una invade a la otra) o casos en que gana la que llegó primero (ninguna invade a la otra)?",
+  "resultados": false
+ },
+ {
+  "carpeta": "06-cuanta-indexacion",
+  "id": "06-cuanta-indexacion",
+  "titulo": "E6. ¿Cuánta indexación aguanta un mercado?",
+  "pregunta": "Si casi todos invierten en el índice, sin mirar qué compran, ¿se alejan los precios de lo que valen las empresas? ¿Les va mejor a los que sí miran (PER, valor intrínseco, contraria)? ¿Baja el volumen, hay más crashes?",
+  "resultados": true
+ },
+ {
   "carpeta": "07-por-que-hay-crashes",
   "id": "07-por-que-hay-crashes",
   "titulo": "E7. ¿Por qué hay crashes?",
@@ -33,6 +47,34 @@
   "titulo": "E8. Burbujas: ¿la moda y el FOMO, o el banco central?",
   "pregunta": "¿Qué hincha más las burbujas de la bolsa: que la gente se contagie el entusiasmo y compre por miedo a quedarse fuera, o que el banco central ponga el dinero barato y salga al rescate cuando la bolsa cae?",
   "resultados": true
+ },
+ {
+  "carpeta": "09-se-extingue-el-fomo",
+  "id": "09-se-extingue-el-fomo",
+  "titulo": "E9. ¿Se extingue el FOMO?",
+  "pregunta": "Con la selección natural encendida durante mucho tiempo, ¿desaparecen los inversores que compran por miedo a quedarse fuera (FOMO), y con ellos las burbujas y los crashes? ¿O vuelven, porque la mutación y las oleadas de novatos los traen de nuevo?",
+  "resultados": false
+ },
+ {
+  "carpeta": "10-cuanto-credito",
+  "id": "10-cuanto-credito",
+  "titulo": "E10. ¿Cuánto crédito es demasiado?",
+  "pregunta": "Si cualquiera puede pedir prestado para invertir y el banco presta mucho, ¿hay un punto a partir del cual el endeudamiento desestabiliza la bolsa? Se sube poco a poco cuánto deja pedir el banco: 1 vez lo que se tiene (nada), 1,25; 1,5; 2; 3 y 4 veces. Y, para saber si lo que pasa se debe a que el banco obliga a vender, lo mismo con un banco que no obliga nunca.",
+  "resultados": false
+ },
+ {
+  "carpeta": "11-rescate-del-banco-central",
+  "id": "11-rescate-del-banco-central",
+  "titulo": "E11. El rescate del banco central",
+  "pregunta": "Cuando la bolsa se hunde, el banco central puede bajar los tipos para rescatarla. ¿Evita así los crashes, o solo los aplaza y los hace más hondos? Para no confundirlo con tener el dinero más barato, se compara también con un banco central que rescata pero, el resto del tiempo, tiene los tipos algo más altos, de modo que el tipo medio sea el mismo.",
+  "resultados": false
+ },
+ {
+  "carpeta": "12-hacia-donde-van-los-genes",
+  "id": "12-hacia-donde-van-los-genes",
+  "titulo": "E12. ¿Hacia dónde evolucionan los genes?",
+  "pregunta": "Con la selección natural, ¿los inversores acaban operando menos? ¿Cuánto efectivo conviene guardar, cuántas empresas tener, a qué PER comprar, cuánta deuda? ¿Y cambia la respuesta si operar cuesta más?",
+  "resultados": false
  },
  {
   "carpeta": "13-derivados",

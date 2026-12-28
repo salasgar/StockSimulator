@@ -204,6 +204,15 @@ La selección natural dice lo mismo: castiga la deuda con 2 veces, la favorece c
 - *Límites:* **las dos últimas filas son de una tanda añadida después de ver resultados.** En la prevista salía +7,2 (2,4 a 11,1) frente a que nadie se endeude, pero +6,3 salían ya sin abrir el crédito a todos: venían del fallo de montaje. Hasta el poco crédito de fábrica trae alguno más que no tener ninguno (+4,7; 1,7 a 8,0). «Mucho crédito» es mucho: entre el 6 y el 20 % de lo que vale la bolsa, cuando en Estados Unidos ronda el 2 %. No se sabe cuántos se deben a las ventas que obliga el banco, ni si dependen de los tipos de interés.
 - **El banco no quiebra por esto** (0 de 36 bolsas), pero aquí se da de baja a quien debe más de lo que tiene ese mismo día. Uno de verdad podría no aguantar.
 
+## Más preguntas
+
+Experimentos hechos solo con el modelo 5, después de juntar los derivados. Las opciones, los futuros y el dinero prestado para todos siguen apagados, salvo en el 10.
+
+**17. Indexarse casi no aleja los precios de lo que valen las empresas, pero comprar y mantener los acerca más.** Con el 90 % de la gente indexada, los precios se apartan de lo que vale cada empresa un 4,5 % más que con el 10 % (0,3 a 9 %): por debajo del 5 % que se fijó para decir que empeoran. Si ese 90 % compra unas pocas empresas y no las toca, quedan un 14 % más cerca (5 a 23 %) que con indexados. Con más pasivos hay más crashes: de 3,1 a 4,3 por década con indexados, y de 3,3 a 5,8 con comprar y mantener. Los que miran lo que valen las empresas no ganan más con más indexados.
+
+- *De dónde sale:* [experimento 6](06-cuanta-indexacion/), diez bolsas de 20 años, sin que nazca ni muera nadie.
+- *Límites:* no se sabe por qué comprar y mantener ayuda a los precios. Y la gente no se mueve: en una bolsa de verdad, si indexarse dejara de compensar, se irían a otra cosa.
+
 ## Lo que une a todos
 
 - **No son pruebas independientes.** Los experimentos 1, 2 y 3 comparten simulaciones.
