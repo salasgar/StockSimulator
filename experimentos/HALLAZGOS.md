@@ -218,6 +218,11 @@ Experimentos hechos solo con el modelo 5, después de juntar los derivados. Las 
 - *De dónde sale:* [experimento 11](11-rescate-del-banco-central/), doce bolsas de 20 años.
 - *Límites:* funciona porque en el modelo 5 una bajada de tipos por sorpresa sube la bolsa en el acto, y eso está puesto en las reglas. Falta la vía por la que podría agrandar crashes futuros: aquí nadie se arriesga más sabiendo que el banco central acudirá. Y el control que tenía que dejar igual el tipo medio se quedó corto (0,3 y 0,7 puntos por debajo): que no sea solo por el dinero barato es un indicio, no una prueba.
 
+**19. Con mucho crédito para todos, basta con dejar pedir 1,5 veces lo que se tiene para que haya más crashes.** Sobre 24,5 por siglo sin deuda: con 1,25 veces, +2 (−1,5 a 6); con 1,5, +8,5 (3,5 a 14); con 2, +13,5; con 3 y con 4, unos +19. La peor caída en 20 años pasa del 60 % a casi el 90 % con 2 veces, y se arruina la mitad de la gente. No es por las ventas que obliga el banco: sin ellas hay los mismos crashes. Con 3 y 4 veces no aparece la burbuja sin freno del hallazgo 15.
+
+- *De dónde sale:* [experimento 10](10-cuanto-credito/), diez bolsas de 20 años, con el crédito abierto al acabar la preparación.
+- *Límites:* «mucho crédito» es que el banco preste todo lo que se le pida hasta el 50 % de lo que vale la bolsa; con 1,5 veces el crédito llega al 5 %, y en Estados Unidos ronda el 2 %. Con el poco crédito de fábrica no hay ningún crash de más. Qué trae los crashes, si no son las ventas obligadas, no se sabe.
+
 ## Lo que une a todos
 
 - **No son pruebas independientes.** Los experimentos 1, 2 y 3 comparten simulaciones.

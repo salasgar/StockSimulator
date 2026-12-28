@@ -60,7 +60,7 @@
   "id": "10-cuanto-credito",
   "titulo": "E10. ¿Cuánto crédito es demasiado?",
   "pregunta": "Si cualquiera puede pedir prestado para invertir y el banco presta mucho, ¿hay un punto a partir del cual el endeudamiento desestabiliza la bolsa? Se sube poco a poco cuánto deja pedir el banco: 1 vez lo que se tiene (nada), 1,25; 1,5; 2; 3 y 4 veces. Y, para saber si lo que pasa se debe a que el banco obliga a vender, lo mismo con un banco que no obliga nunca.",
-  "resultados": false
+  "resultados": true
  },
  {
   "carpeta": "11-rescate-del-banco-central",
