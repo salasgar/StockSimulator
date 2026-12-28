@@ -69,10 +69,13 @@ const MARCA = {
   opv: (s) => ({ icono: '+', texto: `Sale a bolsa ${s.nombre ?? ''}`, color: '--serie-1' }),
   tipos: (s) => ({ icono: s.cambio > 0 ? '▲' : '▼', texto: `El banco central ${s.cambio > 0 ? 'sube' : 'baja'} el tipo a ${porcentaje(s.valor, { decimales: 2 })}`, color: '--tinta-apagada' }),
   split: (s) => ({ icono: '÷', texto: `Desdoblamiento de acciones (×${numero(s.valor)})`, color: '--serie-7' }),
+  mesa: (s) => (s.quien === 'quiebra' ? { icono: '!', texto: 'Quiebra el creador de derivados: se cierran todos los contratos', color: '--serio' } : null),
+  vencimiento: (s) => ({ icono: '◆', texto: `Vencen ${numero(s.contratos, 0)} opciones y futuros`, color: '--serie-7' }),
   ampliacion: () => ({ icono: '↑', texto: 'Ampliación de capital', color: '--serie-4' }),
 };
 export const marcasDe = (sucesos, tipos) => sucesos.filter((s) => tipos.includes(s.tipo) && MARCA[s.tipo])
-  .map((s) => ({ dia: s.dia, tipo: s.tipo, ...MARCA[s.tipo](s) })).sort((a, b) => a.dia - b.dia);
+  .map((s) => [s, MARCA[s.tipo](s)]).filter(([, marca]) => marca)
+  .map(([s, marca]) => ({ dia: s.dia, tipo: s.tipo, ...marca })).sort((a, b) => a.dia - b.dia);
 
 /** Casilla con su texto. */
 export const casilla = (texto, marcada, alCambiar) => h('label', { class: 'vm-casilla' },

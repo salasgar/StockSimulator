@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { leerRuta, escribirRuta, firmaSimulacion, deExperimento, mensajeCrear, soloConfig, configDeCargada } from '../../js/ui/rutas.js';
 import { crearCliente, crearAmbito } from '../../js/ui/cliente.js';
 import { crearSimulador } from '../../js/trabajador/simulador.js';
-import { aTexto, deTexto, aDeslizador, deDeslizador, GRUPOS, grupoDe } from '../../js/ui/panel.js';
+import { aTexto, deTexto, aDeslizador, deDeslizador, GRUPOS, grupoDe, avisosDeCredito } from '../../js/ui/panel.js';
 import { PARAMETROS } from '../../js/motor/motor.js';
 
 const RAIZ = new URL('../../', import.meta.url);
@@ -109,4 +109,12 @@ test('las rutas de la página son relativas y app.js es corto', () => {
     assert.doesNotMatch(t, /(src|href)=["']\/|url\(["']?\/|from ["']\/|import\(["']\/|fetch\(["']\/|new URL\(["']\//, f);
   }
   assert.ok(readFileSync(new URL('js/ui/app.js', RAIZ), 'utf8').split('\n').length <= 201);
+});
+
+test('aviso del crédito: calla con los topes de fábrica; con ellos subidos avisa del rodaje y, con más de 2 veces, de las burbujas', () => {
+  const v = { 'banco.margen': 'todos', 'banco.apalancamiento': 10, 'banco.topeCreditoBolsa': 0.03, 'banco.topeCreditoCapital': 1 };
+  assert.equal(avisosDeCredito(v).length, 0);
+  assert.equal(avisosDeCredito({ ...v, 'banco.topeCreditoBolsa': 0.5 }).length, 2);
+  assert.equal(avisosDeCredito({ ...v, 'banco.topeCreditoCapital': 10, 'banco.apalancamiento': 2 }).length, 1);
+  assert.equal(avisosDeCredito({ ...v, 'banco.topeCreditoBolsa': 0.5, 'banco.margen': false }).length, 0);
 });

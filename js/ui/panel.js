@@ -16,6 +16,16 @@ export const GRUPOS = {
 /** Lo que se cuenta al abrir un grupo, antes y después de sus reglas. */
 const PRESENTACION = { derivados: 'Las opciones y los futuros son tratos sobre lo que hará la bolsa. Ejemplo: el fondo vale 100 €; pagando 2 € compras el derecho a venderlo a 95 € dentro de un mes, y si cae a 80 € cobras 15 €. La explicación completa está en la pestaña «Derivados».', apalancamiento: 'Invertir con dinero prestado multiplica lo que ganas y lo que pierdes: con 100 € tuyos y 100 € prestados, una caída del 30 % te quita el 60 %.' };
 const DESPUES = { apalancamiento: 'Con esos 200 €, una caída del 50 % se lleva todo lo tuyo y, si la bolsa cae más, debes dinero. Si lo tuyo baja demasiado frente a lo que tienes comprado, el banco vende por ti (llamada de margen). Si ni así llega, el agujero lo paga el banco. Los inversores no empiezan a endeudarse por su cuenta hasta que acaban los años de rodaje.' };
+/** Lo que hay que saber antes de abrir mucho el crédito. Lo de las burbujas se midió en el experimento 14; con los topes de fábrica no pasa. */
+const FABRICA = Object.fromEntries(PARAMETROS.map((q) => [q.clave, q.defecto])), TOPES = ['banco.topeCreditoBolsa', 'banco.topeCreditoCapital'];
+export function avisosDeCredito(v) {
+  if (v['banco.margen'] === false || !TOPES.some((k) => v[k] > FABRICA[k])) return [];
+  const avisos = ['Con los topes del crédito subidos, empieza la simulación con los de fábrica y súbelos después, en marcha. Si están subidos desde el primer día, muchos inversores de la estrategia Apalancado se arruinan a la vez al acabar los años de rodaje, y a menudo hay que rescatar al banco.'];
+  if (v['banco.apalancamiento'] > 2) {
+    avisos.unshift('Con más de 2 veces y tanto crédito, esta bolsa puede entrar en una burbuja irreal: los precios se multiplican por cientos y nada los frena. Es un fallo del modelo. No dice lo que pasaría en una bolsa de verdad.');
+  }
+  return avisos;
+}
 /** Lo que se busca más: sale arriba del todo, sin abrir ningún grupo (y no se repite en el suyo). */
 const DESTACADAS = ['derivados.activo', 'banco.margen'];
 const NOTA_DESTACADAS = 'Encender las opciones y futuros (apostar o asegurarse: pagas 2 € y, si la bolsa cae mucho, cobras 15 €) y elegir quién puede invertir con dinero prestado (con 100 € tuyos y 100 € del banco, una caída del 30 % te quita 60 €).';
@@ -63,11 +73,15 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
       n ? boton('Reiniciar con estos cambios', () => { d.close(); alReiniciar({ ...pendientes }, compoTocada ? compo : undefined, rodajeNuevo); }, { class: 'boton boton-primario', id: 'panel-reiniciar' }) : '');
   };
 
+  // junto a las reglas del crédito: cambia al momento, sin volver a dibujar la lista
+  const avisoCredito = h('div', { class: 'panel-aviso', role: 'status' });
+  const pintarAviso = () => avisoCredito.replaceChildren(...avisosDeCredito({ ...vivos, ...pendientes }).map((t) => h('p', {}, t)));
+
   function poner(q, v) {
     const actual = espera(q) ? (q.clave in pendientes ? pendientes[q.clave] : vivos[q.clave]) : vivos[q.clave];
     if (v === actual) return;
     if (espera(q)) { if (v === vivos[q.clave]) delete pendientes[q.clave]; else pendientes[q.clave] = v; } else { vivos[q.clave] = v; alCambiar(q.clave, v); }
-    pintarPie();
+    pintarPie(); pintarAviso();
   }
 
   function campo(q0) {
@@ -123,6 +137,7 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
 
   const lista = h('div', { class: 'panel-lista' });
   function refrescar() {
+    pintarAviso();
     const abiertos = new Set([...lista.querySelectorAll('details[open]')].map((x) => x.id));
     const busca = sinTildes(texto.trim()), ahora = { ...vivos, ...pendientes };
     const sirven = PARAMETROS.filter((q) => editable(q) && (!q.visible || q.visible(ahora))
@@ -132,7 +147,7 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
     const destacadas = arriba.length ? h('section', { class: 'panel-grupo panel-destacadas', id: 'panel-destacadas' }, h('h3', {}, 'Derivados y dinero prestado'), h('p', { class: 'panel-ayuda' }, NOTA_DESTACADAS), arriba.map(campo)) : null;
     const grupos = claves.map((g) => {
       const suyos = sirven.filter((q) => grupoDe(q) === g && !arriba.includes(q));
-      return suyos.length ? h('details', { class: 'panel-grupo', id: 'grupo-' + g, open: !!busca || abiertos.has('grupo-' + g) }, h('summary', {}, GRUPOS[g] || g), PRESENTACION[g] ? h('p', { class: 'panel-ayuda' }, PRESENTACION[g]) : null, suyos.map(campo), DESPUES[g] ? h('p', { class: 'panel-ayuda' }, DESPUES[g]) : null) : null;
+      return suyos.length ? h('details', { class: 'panel-grupo', id: 'grupo-' + g, open: !!busca || abiertos.has('grupo-' + g) }, h('summary', {}, GRUPOS[g] || g), PRESENTACION[g] ? h('p', { class: 'panel-ayuda' }, PRESENTACION[g]) : null, suyos.map(campo), g === 'apalancamiento' ? avisoCredito : null, DESPUES[g] ? h('p', { class: 'panel-ayuda' }, DESPUES[g]) : null) : null;
     });
     const compoEl = busca ? null : composicionPorFamilias();
     if (compoEl) compoEl.open = abiertos.has('panel-composicion');

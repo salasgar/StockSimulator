@@ -19,7 +19,8 @@ export default {
     ctx = contexto();
     const sectores = cliente.info.sectores;
     let velas = cliente.params.g || 'linea', escala = cliente.params.esc || 'log', rango = Number(cliente.params.r ?? 0) || 0;
-    let sucesos = [], ultimo = null, indice = null, suscripcion = null, verMarcas = { quiebra: true, opv: true, tipos: false };
+    const hayDerivados = !!cliente.info.canales && 'derivados' in cliente.info.canales;
+    let sucesos = [], vencimientos = [], ultimo = null, indice = null, suscripcion = null, verMarcas = { quiebra: true, opv: true, tipos: false, mesa: hayDerivados, vencimiento: false };
     const hoy = () => Math.max(0, (cliente.estado?.dia ?? 1) - 1);
     const irA = (n) => { rango = n; cliente.fijar({ r: n }); if (indice) aplicarRango(indice, n, hoy()); };
 
@@ -35,8 +36,10 @@ export default {
       h('div', { class: 'fila-botones' }, h('span', { class: 'explica' }, 'Señalar:'),
         casilla('quiebras ✕', verMarcas.quiebra, (s) => { verMarcas.quiebra = s; marcar(); }),
         casilla('salidas a bolsa +', verMarcas.opv, (s) => { verMarcas.opv = s; marcar(); }),
-        casilla('cambios de tipos ▲▼', verMarcas.tipos, (s) => { verMarcas.tipos = s; marcar(); })));
-    const marcar = () => indice?.opciones({ franjas: franjasDe(sucesos), marcas: marcasDe(sucesos, Object.keys(verMarcas).filter((k) => verMarcas[k])) });
+        casilla('cambios de tipos ▲▼', verMarcas.tipos, (s) => { verMarcas.tipos = s; marcar(); }),
+        hayDerivados && casilla('quiebra del creador de derivados !', verMarcas.mesa, (s) => { verMarcas.mesa = s; marcar(); }),
+        hayDerivados && casilla('vencimientos de opciones y futuros ◆', verMarcas.vencimiento, (s) => { verMarcas.vencimiento = s; marcar(); })));
+    const marcar = () => indice?.opciones({ franjas: franjasDe(sucesos), marcas: marcasDe([...sucesos, ...vencimientos], Object.keys(verMarcas).filter((k) => verMarcas[k])) });
 
     function crearIndice() {
       if (indice) ctx.quitar(indice);
@@ -131,6 +134,15 @@ export default {
       if (cambiados) marcar();
       lista.poner(emp.filas); pintarMapa(); pintarResumen();
     }, { cadaMs: 1000 });
+
+    if (hayDerivados) {
+      cliente.suscribir([{ lista: 'sucesos', tipos: ['mesa'], limite: 200 }, { lista: 'sucesos', tipos: ['vencimiento'], limite: 1500 }], ([mesa, vence]) => {
+        const nuevos = [...mesa.filas, ...vence.filas];
+        if (nuevos.length === vencimientos.length) return;
+        vencimientos = nuevos;
+        marcar();
+      }, { cadaMs: 1000 });
+    }
 
     cont.append(resumen, h('section', { class: 'vm-bloque' }, mandos, cajaIndice), h('div', { class: 'rejilla-2' }, col, col2),
       h('div', { class: 'vm-bloque' }, segmentado('Periodo del color del mapa', MAPA.map(({ valor, nombre }) => ({ valor, nombre })), periodoMapa, (v) => { periodoMapa = v; crearMapa(); }), cajaMapa),
