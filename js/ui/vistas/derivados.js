@@ -138,7 +138,7 @@ function encendidos(cont, cliente, ctx) {
       cifra('Comprar hoy', eur(s.precio), 'Una participación del fondo índice, al contado'),
       cifra('Pactar para más adelante', eur(f), `El futuro que vence el ${fechaCorta(c.vence)}`),
       cifra('Diferencia', porcentaje(dif, { signo: true, decimales: 2 }), dif >= 0 ? 'El futuro está más caro que el contado' : 'El futuro está más barato que el contado')),
-      h('p', { class: 'explica' }, `Ejemplo: compras hoy un futuro a ${eur(f)} sin pagar el precio, solo dejas en garantía unos ${eur(f * (p()['derivados.garantiaIndice'] ?? 0.12))}. Si al vencer el fondo vale un 10 % más (${eur(f * 1.1)}), ganas ${eur(f * 0.1)} por participación; si vale un 10 % menos, pierdes lo mismo. Suele estar algo más caro que el contado porque quien lo compra conserva su dinero, que le renta intereses.`));
+      h('p', { class: 'explica' }, `Ejemplo: compras hoy un futuro a ${eur(f)} sin pagar el precio, solo dejas en garantía unos ${eur(f * (p()['derivados.garantiaIndice'] ?? 0.12))}. Si al vencer el fondo vale un 10 % más (${eur(f * 1.1)}), ganas ${eur(f * 0.1)} por participación; si vale un 10 % menos, pierdes lo mismo. En una bolsa de verdad suele estar algo más caro que el contado, porque quien lo compra conserva su dinero, que le renta intereses. Aquí sale a menudo más barato de la cuenta: hay más gente que quiere vender futuros que comprarlos.`));
   }
 
   function pintarMesa(d) {

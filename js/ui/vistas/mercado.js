@@ -38,7 +38,7 @@ export default {
         casilla('salidas a bolsa +', verMarcas.opv, (s) => { verMarcas.opv = s; marcar(); }),
         casilla('cambios de tipos ▲▼', verMarcas.tipos, (s) => { verMarcas.tipos = s; marcar(); }),
         hayDerivados && casilla('quiebra del creador de derivados !', verMarcas.mesa, (s) => { verMarcas.mesa = s; marcar(); }),
-        hayDerivados && casilla('vencimientos de opciones y futuros ◆', verMarcas.vencimiento, (s) => { verMarcas.vencimiento = s; marcar(); })));
+        hayDerivados && casilla('vencimientos de contratos, cada mes ◆', verMarcas.vencimiento, (s) => { verMarcas.vencimiento = s; marcar(); })));
     const marcar = () => indice?.opciones({ franjas: franjasDe(sucesos), marcas: marcasDe([...sucesos, ...vencimientos], Object.keys(verMarcas).filter((k) => verMarcas[k])) });
 
     function crearIndice() {
