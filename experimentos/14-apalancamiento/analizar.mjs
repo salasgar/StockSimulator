@@ -110,6 +110,6 @@ const r = { formato: 1, id: def.id, titulo: def.titulo, pregunta: def.pregunta, 
   brazos: brazos.map((b) => ({ id: b.id, nombre: b.nombre, n: filas.get(b.id).size, medidas: objeto(claves.map((k) => [k, { ...cuenta(col(b.id, k)), ...(k === def.principal ? { valores: col(b.id, k).map((x) => R(x, 3)) } : {}) }])) })),
   diferencias: brazos.filter((b) => b.id !== CONTROL).map((b) => ({ brazo: b.id, contra: CONTROL, n: [...filas.get(CONTROL).keys()].filter((s) => filas.get(b.id).has(s)).length, medidas: objeto(claves.map((k) => [k, difiere(b.id, k)])) })) };
 const texto = `${JSON.stringify(r)}\n`;
-escribirAtomico(join(op.salidas || op.parcial ? join(salidas, 'bol-t34') : AQUI, 'resultados.json'), texto);
+escribirAtomico(join(op.salidas || op.parcial ? join(salidas, 'parcial') : AQUI, 'resultados.json'), texto);
 console.log(`resultados.json: ${Buffer.byteLength(texto)} bytes`);
 if (op.ver) console.log(JSON.stringify(analisis, null, 1).replace(/\n\s+(-?[\d.e-]+|null)(,?)(?=\n)/g, ' $1$2').replace(/\n\s+\]/g, ' ]'));
