@@ -233,6 +233,11 @@ Experimentos hechos solo con el modelo 5, después de juntar los derivados. Las 
 - *De dónde sale:* [experimento 9](09-se-extingue-el-fomo/), cinco bolsas de 150 años.
 - *Límites:* el control no sirvió para lo que se pensó: sin selección el FOMO también se extingue, así que no se puede decir qué hace la selección con él. Lo que cambia al final no es por el FOMO, y no se sabe por qué es. Se iban a hacer 200 años y seis bolsas; el motor no llega (las acciones y el dinero pasan de sus límites) y se recortó antes de mirar resultados.
 
+**22. La selección lleva a tener más empresas, a endeudarse menos y a hacer menos caso de las noticias; operar menos, no.** En 150 años, con comisiones del 0 al 1 %, el número de empresas en cartera sube de unas 5,6 a unas 7-7,6, la estrategia que invierte a crédito pasa de pedir 2 veces lo que tiene a 1,2-1,4, y la atención a las noticias baja de 0,49 a unos 0,41 (de 0 a 1). Las tres se mueven más que unos genes testigo que no hacen nada. El periodo entre revisiones no sube, ni siquiera con una comisión del 1 %, aunque con ella se negocia menos (el 14 % de la bolsa al año, frente al 24 % sin comisión).
+
+- *De dónde sale:* [experimento 12](12-hacia-donde-van-los-genes/), seis bolsas de 150 años por comisión.
+- *Límites:* que un gen suba no dice por qué: tener más empresas puede ser solo una forma de no arruinarse. El colchón de efectivo baja en las cuatro variantes, pero no se distingue de la deriva con seis bolsas. Con la comisión del 0 % la atención a las noticias no llega a pasar el listón.
+
 ## Lo que une a todos
 
 - **No son pruebas independientes.** Los experimentos 1, 2 y 3 comparten simulaciones.
