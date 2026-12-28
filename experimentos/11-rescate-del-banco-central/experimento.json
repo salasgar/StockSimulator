@@ -1,0 +1,61 @@
+{
+ "id": "11-rescate-del-banco-central",
+ "titulo": "E11. El rescate del banco central",
+ "pregunta": "Cuando la bolsa se hunde, el banco central puede bajar los tipos para rescatarla. ¿Evita así los crashes, o solo los aplaza y los hace más hondos? Para no confundirlo con tener el dinero más barato, se compara también con un banco central que rescata pero, el resto del tiempo, tiene los tipos algo más altos, de modo que el tipo medio sea el mismo.",
+ "hipotesis": "Escrita antes de lanzar, después de un piloto con otras 4 bolsas (3191-3194) que solo se usó para medir cuánto baja el tipo medio con cada rescate (0,3 puntos el pequeño y 1,0 el grande); de los crashes del piloto no se ha mirado nada. Se espera que el rescate no cambie el número de crashes: en este modelo el banco central casi no mueve las burbujas (hallazgo 11), y los crashes vienen sobre todo de noticias de fuera. Puede acortar las caídas un poco, porque una bajada de tipos por sorpresa sube la bolsa (hallazgo 12). Que las haga más hondas más adelante no se espera, porque aquí nadie se endeuda más porque el dinero sea barato.",
+ "control": "sin rescate (las reglas de fábrica) y, para separar el rescate del dinero barato, el rescate con los tipos subidos el resto del tiempo lo justo para que el tipo medio sea el mismo (central.sesgo, medido con el piloto).",
+ "criterio": [
+  "Cinco brazos: sin rescate; rescate pequeño (central.rescate 0,01: baja 1 punto por cada 10 % que ha caído la bolsa en seis meses); el mismo con central.sesgo +0,003; rescate grande (0,02); el mismo con central.sesgo +0,01. 5 años de rodaje y 20 útiles. 12 bolsas (3101-3112).",
+  "Se comprueba primero el control: si el tipo medio de un brazo «compensado» se aparta del de sin rescate más de 0,2 puntos de media, se dice, y esa comparación vale menos.",
+  "Medidas principales, frente a sin rescate y semilla a semilla: crashes por siglo; profundidad (caída media de los crashes de cada bolsa, solo bolsas con crashes en los dos brazos); peor caída en 20 años; burbuja media (Ā, la parte positiva de ln(P/V) − b0, cada semana, con el b0 del brazo sin rescate en la misma semilla); crédito medio para comprar acciones (parte de lo que vale la bolsa).",
+  "EVITA CRASHES si los compensados tienen menos crashes con todo el intervalo, sin caídas más hondas (la profundidad y la peor caída no empeoran con todo el intervalo). LOS APLAZA Y AGRANDA si los crashes no bajan o bajan, pero la profundidad o la peor caída empeoran con todo el intervalo. NO HACE NADA si ninguna de las dos cosas sale. Lo mismo para los no compensados: si estos salen distintos de los compensados, lo que cambia es por el dinero barato y no por el rescate.",
+  "Modelo 5, derivados y crédito para todos apagados."
+ ],
+ "version": 1,
+ "base": {},
+ "brazos": [
+  {
+   "id": "R0",
+   "nombre": "Sin rescate (de fábrica)",
+   "cambios": {}
+  },
+  {
+   "id": "R1",
+   "nombre": "Rescate pequeño",
+   "cambios": {
+    "central.rescate": 0.01
+   }
+  },
+  {
+   "id": "R1c",
+   "nombre": "Rescate pequeño, con el mismo tipo medio",
+   "cambios": {
+    "central.rescate": 0.01,
+    "central.sesgo": 0.003
+   }
+  },
+  {
+   "id": "R2",
+   "nombre": "Rescate grande",
+   "cambios": {
+    "central.rescate": 0.02
+   }
+  },
+  {
+   "id": "R2c",
+   "nombre": "Rescate grande, con el mismo tipo medio",
+   "cambios": {
+    "central.rescate": 0.02,
+    "central.sesgo": 0.01
+   }
+  }
+ ],
+ "semillas": "3101-3112",
+ "anios": 20,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesSiglo",
+  "volIndice"
+ ],
+ "principal": "crashesSiglo"
+}
