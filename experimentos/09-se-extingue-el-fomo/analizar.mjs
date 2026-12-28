@@ -1,5 +1,5 @@
 // El análisis del experimento 09, escrito antes de tener resultados.   node experimentos/09-se-extingue-el-fomo/analizar.mjs
-// Lee las salidas de lote.mjs (de esta carpeta) y escribe resultados.json. La burbuja se mide con el b0 de la composición sujeta en la misma semilla (ver la ficha).
+// Lee las salidas de lote.mjs (de esta carpeta) y escribe resultados.json. «Tarde» son las décadas 11 a 15 (desde los 100 años de selección hasta el final, a 150). La burbuja se mide con el b0 de la composición sujeta en la misma semilla (ver la ficha).
 import { escribir, leer, efecto, media, mediana, opciones, R } from '../07-por-que-hay-crashes/comun.mjs';
 
 const op = opciones(process.argv.slice(2)), d = await leer('09', op), { inf, S, celda, def } = d;
@@ -15,7 +15,7 @@ function medir(x, s) {
   return { burbujaDec, crashesDec, fomoDec, fomoAnio: f.slice(1), burbujaAnio, vivos: x.extra.vivos, carestiaMedia: media(c.filter(Number.isFinite)) };
 }
 const m = new Map([...celda].map(([id, l]) => [id, l.map(medir)]));
-const tarde = (v) => media(v.slice(10, 20)), ultima = (v) => v[v.length - 1];
+const tarde = (v) => media(v.slice(10, 15)), ultima = (v) => v[v.length - 1];
 const valores = new Map([...m].map(([id, l]) => [id, { fomoUltimaDecada: l.map((y) => ultima(y.fomoDec)), fomoPrimeraDecada: l.map((y) => y.fomoDec[0]), burbujaTarde: l.map((y) => tarde(y.burbujaDec)),
   burbujaTemprana: l.map((y) => media(y.burbujaDec.slice(0, 10))), crashesTarde: l.map((y) => tarde(y.crashesDec)), crashesTempranos: l.map((y) => media(y.crashesDec.slice(0, 10))), vivos: l.map((y) => y.vivos), carestiaMedia: l.map((y) => y.carestiaMedia) }]));
 const dif = (a, b, k) => S.map((_, s) => valores.get(a)[k][s] - valores.get(b)[k][s]);

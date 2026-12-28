@@ -5,14 +5,15 @@
  "hipotesis": "Escrita antes de lanzar. El periodo entre revisiones sube (se opera menos), y más cuanto mayor es la comisión. El colchón de efectivo baja, porque el efectivo renta menos que la bolsa. El número de empresas no se mueve más que los testigos. El PER de compra del PER baja (más exigente), porque aquí lo barato rinde mucho. El apalancamiento de la estrategia Apalancado baja, porque con deuda se arruina más. Muchos de estos cambios no se distinguirán de la deriva de los testigos con seis bolsas.",
  "control": "los dos genes testigo, que se heredan y mutan igual que los demás pero no hacen nada: lo que se aparten es pura deriva (y autoestop genético). Y, entre brazos, la comisión de 0 %, semilla a semilla.",
  "criterio": [
-  "Cuatro brazos: comisión del 0; 0,1; 0,5 y 1 % (de fábrica, 0,05 %). Selección encendida. 5 años de rodaje y 200 útiles si el motor aguanta; si no, los que aguante, dicho. 6 bolsas (3201-3206).",
+  "Cuatro brazos: comisión del 0; 0,1; 0,5 y 1 % (de fábrica, 0,05 %). Selección encendida. 5 años de rodaje y 150 útiles (ver la última línea). 6 bolsas (3201-3206).",
   "Cada gen se mide en su escala de siembra (0 a 1; logarítmica donde la siembra lo es), como media de los inversores vivos de cada estrategia; el cambio de un gen común es la media, entre estrategias, de lo que se aparta su media desde el final del rodaje hasta el final, con las estrategias que siguen vivas, cada una con el mismo peso.",
   "Un gen está SELECCIONADO en un brazo si su cambio medio supera en valor absoluto al percentil 95 de los cambios absolutos de los dos testigos en todas las semillas y estrategias de ese brazo (doc. 3, apartado 2.9), y tiene el mismo signo en al menos 5 de las 6 bolsas. Si no, NO SE DISTINGUE DE LA DERIVA.",
   "LA COMISIÓN HACE OPERAR MENOS si el cambio del periodo con el 1 % supera al del 0 % con todo el intervalo, semilla a semilla. Lo mismo, con su signo, para los demás genes, solo como descriptivo.",
   "Genes: periodo, colchón y número de empresas (comunes), PER de compra (estrategia PER) y apalancamiento (estrategia Apalancado). Los demás genes se guardan y se dan como descriptivos, sin conclusión.",
-  "Modelo 5, derivados y crédito para todos apagados."
+  "Modelo 5, derivados y crédito para todos apagados.",
+  "Cambiado antes de tener ningún resultado (versión 2): 150 años útiles y no 200. Con 200, cuatro de las cuatro primeras simulaciones de E9 se pararon entre los 177 y los 202 años de simulación porque el número de acciones de una empresa pasa de 2 147 483 647 (las posiciones se guardan en enteros de 32 bits, y las acciones crecen con los splits). 155 años en total dejan margen. Es un límite del motor, no se ha tocado (está congelado)."
  ],
- "version": 1,
+ "version": 2,
  "base": {},
  "brazos": [
   {
@@ -45,7 +46,7 @@
   }
  ],
  "semillas": "3201-3206",
- "anios": 200,
+ "anios": 150,
  "calentamiento": 5,
  "medidas": [
   "crashesDecada",
