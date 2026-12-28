@@ -9,7 +9,7 @@
 
 **¿La selección natural favorece la deuda?** La castiga con 2 veces y la favorece con 10, por lo mismo. Con 5 no se sabe.
 
-**¿Hay más crashes?** Sí, y más hondos, cuando se juntan las dos cosas: que cualquiera pueda endeudarse y que el banco preste mucho. **Frente a las reglas de fábrica, ninguna de las dos por separado los trae.** Comparado con que nadie se endeude, de 23 crashes por siglo se pasa a 30 (+7; de 2 a 11), y la peor caída en 25 años, del 54 al 70 %.
+**¿Hay más crashes?** Sí, y más hondos, cuando se juntan las dos cosas: que cualquiera pueda endeudarse y que el banco preste mucho. **Frente a las reglas de fábrica, ninguna de las dos por separado los trae.** Con las dos, de 27 crashes por siglo se pasa a 40 (+13; de 7 a 20), y la peor caída en 25 años, del 57 al 81 %. Ese dato es de una tanda añadida después de ver los primeros resultados. En la tanda prevista salía +7 (2 a 11) frente a que nadie se endeude, pero casi todo el +7 venía de un fallo del montaje, que se explica abajo.
 
 **¿Y el banco?** No quiebra por esto, si el crédito se abre al acabar los años de preparación. En la primera tanda sí quebraba, pero era culpa de cómo se montó el experimento.
 
@@ -83,6 +83,17 @@ Caídas de un 20 % o más en dos meses, por siglo, y la mayor caída del índice
 | **Más gente, con el mismo crédito** (de fábrica) | 27 | −1,7 (−4,7 a 1,7) | de −57 a −55 % | 12 |
 | El poco crédito de fábrica, frente a nadie | 22 | +4,7 (1,7 a 8,0) | de −53 a −57 % | 12 |
 
+**Cuidado con el +7,2: no se le puede achacar a que se endeuden todos.** Si con ese mismo crédito solo se endeuda la estrategia Apalancado, ya salen +6,3 (3,6 a 9,1). De «solo Apalancado» a «todos» hay:
+
+| De «solo Apalancado» a «todos», misma tanda | Crashes de más por siglo | Peor caída |
+|---|---|---|
+| Media de 2, 5 y 10 veces | +0,8 (−3,3 a 4,8) | 11 puntos más honda (5 a 18) |
+| Hasta 2 veces | +6,3 (3,0 a 9,8) | 26 puntos más honda (20 a 31) |
+| Hasta 5 veces | +2,8 (−5,4 a 10,3) | 17 puntos más honda (5 a 30) |
+| Hasta 10 veces | −6,5 (−13,3 a 2,5) | 9 puntos menos honda (de 17 menos a 3 más) |
+
+O sea: que las caídas sean más hondas se sostiene; que haya más crashes, en esta tanda solo con 2 veces. Sin las noticias de fuera pasa lo mismo: de los 8,8 de más, 7,0 salen ya con «solo Apalancado» hasta 5 veces.
+
 Hasta el poco crédito de fábrica trae alguno más que no tener ninguno, aunque casi no los hace más hondos. Con 10 veces no salen más en 25 años: la burbuja aún no ha estallado en casi ninguna bolsa.
 
 **Un fallo del montaje, y su arreglo (añadido después).** Los cinco primeros años, de preparación, no se miden y nadie desaparece aunque lo pierda todo. Con el tope subido desde el primer día, los de la estrategia Apalancado se hundían entonces y al acabar se arruinaban todos a la vez. Eso daba más crashes en los dos primeros años, y también la quiebra del banco. Se repitió abriendo el crédito al acabar la preparación, con 12 bolsas, frente a las reglas de fábrica:
@@ -93,7 +104,7 @@ Hasta el poco crédito de fábrica trae alguno más que no tener ninguno, aunque
 | Lo mismo, hasta 5 veces | +2,3 (−0,7 a 5,7) | de −57 a −65 % |
 | **Mucho crédito para todos** (media de 2, 5 y 10 veces) | **+13,0** (7,3 a 20,1) | de −57 a −81 % |
 
-Sale más claro que en la primera tanda. También cambia lo de 5 veces: así no compensa (−3,0 puntos; −4,7 a −0,6), y solo hay burbuja en 2 de 12. Con 2 veces (−1,7) y con 10 (+4,4; 0,9 a 7,4) se repite lo de antes.
+Aquí «solo Apalancado» ya no añade nada claro, y «todos» sí: de uno a otro hay +10,0 crashes (6,0 a 13,3) con 2 veces y +12,7 (6,0 a 19,0) con 5. Por eso la respuesta de arriba usa esta tanda, aunque se añadiera después. También cambia lo de 5 veces: así no compensa (−3,0 puntos; −4,7 a −0,6), y solo hay burbuja en 2 de 12. Con 2 veces (−1,7) y con 10 (+4,4; 0,9 a 7,4) se repite lo de antes.
 
 **¿Es por las ventas que obliga el banco?** En parte, y no parece lo principal. En los crashes, de lo que venden los inversores, el banco obliga a vender el 2 % con 2 veces y el 11 % con 5. En una copia del modelo en que nunca obliga, las peores caídas son 10 puntos menos hondas (3 a 20). En el número de crashes no se puede decir si cambia algo (+0,7; −14,8 a 11,3). Quien se endeuda también vende por su cuenta cuando baja, para no pasarse de su propio límite.
 
