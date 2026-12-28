@@ -89,33 +89,42 @@ considera barato?
 - **Control:** los genes testigo, que no sirven para nada.
 - **Se mide:** la media de cada gen a lo largo del tiempo, frente a lo que se mueven los testigos.
 
-## Lo primero: arreglar el modelo y repetir
+## Lo que han dejado abierto los experimentos hechos
 
-Los experimentos hechos señalan cuatro cosas que hay que arreglar. Todas cambian los números, así que obligan a volver a ajustar el modelo, a mirar otra vez los 17 hechos y a repetir los experimentos.
+Los cuatro fallos que señalaron los primeros experimentos se corrigieron en el modelo 5, y los cinco experimentos se han repetido con él. Lo que sigue es lo que queda por contestar.
 
-| Qué falla | Qué se ve | Qué habría que hacer |
+| Qué queda | Qué se ve | Qué habría que hacer |
 |---|---|---|
-| **El índice tiene inercia de semanas** | Medido mes a mes se mueve mucho más que medido día a día. En la bolsa real, casi lo mismo | Averiguar de dónde sale (se probaría con todos comprando al azar, sin memoria de las noticias y sin moda) y añadir a la lista de hechos cuánto se mueve la bolsa a un mes y a un año |
-| **La bolsa responde mal a los tipos** | Tarda meses en subir cuando bajan; la de Estados Unidos lo hace el mismo día. Y, a la larga, el dinero barato la abarata por otro camino | Que el precio recoja la noticia de los tipos como las demás, ajustar la fuerza con la reacción medida por Bernanke y Kuttner (2005) y averiguar cuál es ese otro camino |
-| **Las baratas rinden demasiado** | Casi 12 puntos al año entre baratas y caras; en la real, unos 5 | Averiguar por qué nadie corrige esa diferencia |
-| **Tres detalles del programa** | Stop-loss y FOMO pierden compras a medias, y eso cambia una conclusión del experimento 7; el fondo índice invierte un día tarde; el 60/40 casi no corrige | Corregirlos |
+| **Las baratas rinden demasiado** | El modelo 5 no lo ha corregido: entre las empresas baratas y las caras hay unos 10 puntos al año; en la bolsa real, unos 5 | Averiguar por qué nadie corrige esa diferencia. Afecta a lo que se dice de comprar barato y de comprar y mantener |
+| **Por qué gana comprar y mantener** | Con el modelo 4, una copia de la bolsa entera, sin tocarla, también le ganaba al índice. Con el 5 no se ha repetido | Repetir esa copia con el modelo 5 y probar qué pasa si lo hace la mitad de la gente |
+| **El dinero barato quita dinero** | Si nadie mira los tipos, bajarlos abarata la bolsa casi un 3 %: los depósitos pagan menos | Añadir a quien le pasa lo contrario: gente y empresas que deben dinero |
 
-### E8 bis. ¿La moda o el banco central?
+### E8 ter. ¿Cuánto dinero FOMO hace falta?
 
-El [experimento 8](08-moda-o-banco-central/) no pudo contestar. Para que pueda hacen falta dos cosas:
+El [experimento 8](08-moda-o-banco-central/) dice que con un 2 % del dinero en manos de inversores FOMO no se nota nada y que con un 10 % los crashes se multiplican por tres. ¿Es un escalón o una cuesta?
 
-- **Medir la moda en dinero, no en gente.** Que los inversores FOMO tengan el 5, 10, 20 y 40 % del **dinero**, y que se mantenga durante toda la simulación.
-- **Una bolsa que reaccione a los tipos como la real:** alrededor de un 4 % por cada punto que bajan por sorpresa, y el mismo día.
+- **Variantes:** el 2, 3, 4, 6 y 8 % del dinero, mantenido durante toda la simulación.
+- **Control:** la misma parte del dinero en manos de quien compra al azar.
+- **Se mide:** crashes por siglo y las tres medidas de burbuja. Y qué parte se acerca más a los 20 crashes por siglo de la bolsa de Estados Unidos.
 
-- **Control:** lo mismo, con ese dinero en manos de monos en vez de FOMO, para que los demás inversores tengan la misma parte en los dos casos. Y, para el banco central, una bolsa en la que nadie mire los tipos: el efecto tiene que salir cerca de cero, y si no, averiguar por qué antes de seguir.
-- **Se mide:** las tres medidas de burbuja y los crashes. Si no coinciden, la respuesta es «depende».
+### E8 quater. Un banco central con todas sus vías
+
+Aquí el dinero barato no hincha burbujas, pero faltan dos caminos por los que podría hacerlo.
+
+- **Hace falta** que alguien busque más riesgo cuando los depósitos no pagan nada, y que endeudarse más barato anime a comprar.
+- **Control:** esas dos cosas apagadas, y una bolsa en la que nadie mire los tipos.
+- **Se mide:** lo mismo que en el experimento 8.
 
 ### E7 bis. ¿Qué parte de lo que hacen los inversores trae los crashes?
 
-Con las mismas noticias y todos comprando al azar casi no hay crashes, y al quitar el crédito, la moda, las ventas automáticas, los tipos y las quiebras siguen quedando dos de cada tres o más. ¿Qué es lo que falta?
+Con las mismas noticias y todos comprando al azar hay cinco veces menos crashes. Pero al quitar el crédito, la moda, las ventas automáticas, los tipos y las quiebras siguen quedando tres de cada cuatro. ¿Qué es lo que falta?
 
 - **Control:** la bolsa de monos con las mismas noticias, a la que se va añadiendo una cosa cada vez: que miren las noticias, que ajusten cuánta bolsa tienen, que sigan tendencias, que comparen precios.
 - **Se mide:** crashes por siglo y la inercia del índice, por si son lo mismo.
+
+### Lo que no se ha repetido con el modelo 5
+
+Los experimentos 7 y 8 se probaron con el modelo 4 cambiando otras reglas (cómo se leen las noticias, cuántos inversores value hay, sin rachas agitadas). Con el modelo 5 no se ha hecho, y las partes secundarias del 8 tienen cinco bolsas en vez de quince.
 
 ## Ampliaciones: piden reglas nuevas
 
@@ -141,6 +150,7 @@ Son buenos sitios por donde empezar a mejorarlo. La lista completa está en el a
 - En un día normal, que el precio se mueva mucho apenas hace que se negocie más. En las bolsas reales, sí.
 - Las acciones apenas caen más juntas en los crashes que en los días tranquilos. En la realidad se nota mucho.
 - La bolsa simulada está barata, y va de cara a barata menos que una real.
-- El índice tiene inercia de semanas y meses, que la bolsa real casi no tiene.
-- La bolsa tarda meses en reaccionar a los tipos de interés, y las empresas baratas rinden demasiado.
+- El índice tiene todavía algo de inercia de semanas y meses. En la bolsa real casi no hay.
+- Con una bajada de tipos por sorpresa, la bolsa se pasa un poco: un 5,7 % por punto el primer día, y en la real un 4.
+- Las empresas baratas rinden demasiado.
 - El dinero sin invertir va bajando durante toda la simulación.
