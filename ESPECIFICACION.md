@@ -460,7 +460,7 @@ Con dos o más números en una casilla, son los del apartado 12, en el mismo ord
 
 ## 14. Lo que no se cumple y otras limitaciones
 
-**Con este criterio, los 18 hechos se cumplen en la mediana.** Eso no significa que el modelo sea una bolsa. **El que se añadió en la versión 5 se cumple a medias: el índice tiene algo de inercia de semanas y meses.** Medida mes a mes, la bolsa simulada se mueve más que día a día,
+**Con este criterio, los 18 hechos se cumplen en la mediana de las ocho simulaciones de comprobación. Con otras veinte, más largas, falla uno:** las caídas del 20 % (punto 4). Eso no significa que el modelo sea una bolsa. **El que se añadió en la versión 5 se cumple a medias: el índice tiene algo de inercia de semanas y meses.** Medida mes a mes, la bolsa simulada se mueve más que día a día,
 porque algunas subidas y bajadas se encadenan. A la real también le pasa, pero menos:
 
 | Volatilidad anual del índice, según el plazo con que se mida | Simulador: mediana (mínimo a máximo de 8) | EE. UU.: mediana (mínimo a máximo de 7 ventanas de 40 años, 1927-2026) |
@@ -486,8 +486,9 @@ Lo demás que se sabe:
 2. **El hecho 14 se cumple por los pelos, y casi solo por los días de resultados.** La relación entre volumen y movimiento es de 0,17, cuando en la bolsa real es de 0,48. En una simulación de 20 años con la versión 4, juntando todas
    las empresas, es de 0,15 con todos los días y de 0,08 sin los de resultados. En un día cualquiera, que el precio se mueva mucho apenas hace que se negocie más.
 3. **Los días de resultados pesan demasiado:** alrededor del 16 % de la varianza de una acción (medido con la versión 4), frente al 5-9 % de Ball y Shivakumar.
-4. **Cumplir los 18 en la mediana no es cumplirlos siempre.** De las ocho simulaciones, cuatro fallan en el hecho 12, dos en el 6, el 14, el 16, el 17 y el 18, y una en el 10. Hay más caídas grandes de la cuenta: las de más del 20 % (32 por siglo) están cerca del
-   máximo aceptable, y con las semillas de ajuste lo pasaban (36).
+4. **Hay demasiadas caídas grandes.** En veinte simulaciones nuevas de 50 años (semillas 501 a 520, versión 5, experimento 1) las de más del 20 % son 34,3 por siglo (32,1 a 36,6), y el máximo aceptable es 33,3: el hecho 12 no se cumple. Los otros 16 de la lista de partida y el 18, sí. Solo 5 de las
+   veinte cumplen a la vez los 17 de partida. En las ocho del apartado 12, también de la versión 5, cuatro fallan en el hecho 12, dos en el 6, el 14, el 16, el 17 y el 18, y una en el 10. Ahí las caídas del 20 % se quedaban en 32
+   por siglo, y con las semillas de ajuste ya pasaban del máximo (36).
 5. **Las acciones se mueven juntas lo justo** (0,19; en EE. UU., de 0,15 a 0,43 según la época), y la diferencia entre épocas de caída y épocas tranquilas (0,07) es mucho menor que la real (0,24).
 6. **La bolsa está barata y cambia poco de precio:** PER mediano de 14, cerca del mínimo, y una distancia entre lo caro y lo barato de 1,9 veces, cuando la real es de 2,1 a 3,3. El nivel, además, depende del parámetro del sueldo (apartado 4).
 7. **El efectivo de los inversores baja despacio** durante toda la simulación: de unas 0,2-0,3 veces `L` en los años 10 a 20 a unas 0,1 en los años 70 a 100. No hay un estado de equilibrio del todo quieto.
@@ -496,15 +497,17 @@ Lo demás que se sabe:
    parte más barata rindió 3,6 puntos más que el mercado (± 2,2) y la más cara 1,2 menos (± 1,7): 5 puntos (Kenneth French, carteras por beneficio entre precio). Y la real va por épocas: desde 2007 han ido mejor las caras. Aun con ese premio, la estrategia del PER no gana al índice:
    sus acciones sí lo hacen, por 1,7 puntos, pero tiene más de una cuarta parte del dinero esperando y paga por operar. Son cifras de la versión 4; en la 5 sigue
    casi igual (de 11 puntos a 10, medido de otra manera y con las mismas semillas las dos). La causa: un precio que se aparta de lo que gana la empresa solo vuelve un 3 % al año, nadie puede vender en corto para acercarlo y las caras no acaban creciendo más que las baratas.
-10. **Con los tipos, la bolsa se pasa de frenada, y el dinero barato la abarata.** Si el tipo baja 1 punto por sorpresa y se queda ahí, el índice sube un 5,4 % el primer día, un 8,4 % en un mes (de 2,5 a 18,6 según la bolsa) y un 6,4 % en un año (21 pruebas en
-   cuatro bolsas). En EE. UU., una bajada por sorpresa de un cuarto de punto se asocia a una subida de alrededor del 1 % el mismo día (Bernanke y Kuttner, 2005), un 4 % por punto. El primer día está puesto por la regla del apartado 6: que salga no es un logro. Aparte, si ningún
-   inversor mira los tipos, tenerlos más bajos deja la bolsa un 4,5 % más barata a la larga, cuando debería dejarla igual. Es porque los depósitos pagan menos y los inversores acaban con menos dinero; con los depósitos pagando siempre lo mismo, no pasa. En el mundo real alguien gana
-   lo que ellos pierden (quien debe), y aquí esos están fuera. Medido con la versión 4. Lo que diga este modelo sobre dinero barato y burbujas hay que leerlo con eso delante.
-11. **Los crashes van a menos con los años.** Con las mismas reglas hay 34 por siglo en la primera década medida y unos 10 a partir de la cuarta (veinte simulaciones de 50 años). La frecuencia depende de cuántos años se miren. Medido con la versión 4.
-12. **No hay ventas en corto, ni bonos, ni mercado durante la sesión.** Son 40 empresas y un millar de inversores que representan a grupos: cada uno pesa mucho más que en una bolsa de verdad.
-13. **La partición en dos impide la desigualdad:** nadie llega a ser mucho más rico que la media. El modelo no dice nada sobre desigualdad de riqueza.
-14. **El patrón es la bolsa de EE. UU.**, que es de donde hay datos largos. Otras bolsas pueden ser distintas.
-15. **Dos de los números ajustados no tienen fuente**: el sueldo y la fuerza de la atención. Valen lo que valen porque con ellos salen los hechos 9 y 14.
+10. **Con los tipos, la bolsa se pasa de frenada, y el dinero barato la abarata.** Si el tipo baja 1 punto por sorpresa y se queda ahí, el índice sube un 5,7 % el primer día (5,3 a 6,0), un 8,6 % en un mes (5,6 a 11,7) y un 6,8 % en un año (5,8 a 7,9). Son 55 bajadas
+   en diez bolsas, con la versión 5 (experimento 8). En EE. UU., una bajada por sorpresa de un cuarto de punto se asocia a una subida de alrededor del 1 % el mismo día (Bernanke y Kuttner, 2005), un 4 % por punto. El primer día está puesto por la regla del apartado 6: que salga no es un logro. Aparte, si ningún
+   inversor mira los tipos, tenerlos más bajos deja la bolsa un 2,9 % más barata a la larga (1,1 a 5,2; versión 5), cuando debería dejarla igual. Es porque los depósitos pagan menos y los inversores acaban con menos dinero; con los depósitos pagando siempre lo mismo, no pasa (esto último, comprobado con la versión 4). En el mundo real alguien gana
+   lo que ellos pierden (quien debe), y aquí esos están fuera. Lo que diga este modelo sobre dinero barato y burbujas hay que leerlo con eso delante.
+11. **Hay más crashes al principio.** Con las mismas reglas hay unos 30 por siglo en los primeros diez años medidos y unos 18 después, ya sin bajar más (veinte simulaciones de 50 años, versión 5). La frecuencia depende de cuántos años se miren. Con la versión 4 seguían bajando.
+12. **Con mucho crédito, la bolsa hace burbujas irreales.** De fábrica no pasa. Si se suben los topes del crédito y el máximo a 5 o 10 veces, los precios pueden multiplicarse por cientos (en 9 de 16 y en 16 de 16 simulaciones): el banco presta según el precio y nadie puede apostar en contra. Además, durante el
+   rodaje nadie desaparece, así que con los topes subidos desde el primer día los de la estrategia Apalancado se arruinan en bloque al acabarlo y a menudo hay que rescatar al banco. Hay que subirlos después (experimento 14, versión 5).
+13. **No hay ventas en corto, ni bonos, ni mercado durante la sesión.** Son 40 empresas y un millar de inversores que representan a grupos: cada uno pesa mucho más que en una bolsa de verdad.
+14. **La partición en dos impide la desigualdad:** nadie llega a ser mucho más rico que la media. El modelo no dice nada sobre desigualdad de riqueza.
+15. **El patrón es la bolsa de EE. UU.**, que es de donde hay datos largos. Otras bolsas pueden ser distintas.
+16. **Dos de los números ajustados no tienen fuente**: el sueldo y la fuerza de la atención. Valen lo que valen porque con ellos salen los hechos 9 y 14.
 
 **Para comparar estrategias**, además: la capa que decide cuánto tener en bolsa, las diferencias de opinión y la memoria de las noticias solo actúan en las estrategias que miran algo, y les cuestan más comisiones. Una comparación seria se repite con
 `exposicion.base` = 1 y `exposicion.v` = 0, y con `atencion.dispersion` y `atencion.memoria` a cero. Aun así queda la diferencia de efectivo que viene de cómo está escrita cada estrategia (apartado 7).
@@ -570,6 +573,14 @@ Nadie dejó de pagar en 2000 años simulados, y el precio de la bolsa no se disp
 
 **Los hechos del apartado 12, con los derivados encendidos.** Deja de cumplirse el **14** (se negocia más cuando el precio se mueve): 0,14, y se pide 0,15; sin derivados, en las mismas semillas, 0,17. El 12 no se cumple, pero tampoco sin derivados cuando se mide desde el año 6. La
 inercia de un mes a otro queda en 0,148, al borde del 0,15, pero eso viene de la gente nueva y no de los contratos. Los demás se cumplen. Quien use la bolsa con derivados tiene que saber que está algo peor calibrada que la de fábrica.
+
+**Lo que se vio al revisar el motor, después del experimento, y sigue así:**
+
+- **El futuro del índice está casi siempre barato:** de media, entre un 3,5 y un 3,8 % al año por debajo de lo que tocaría, pegado al máximo que se permite (4 %) seis o siete de cada diez días. Hay más gente que quiere venderlos que comprarlos, y la estrategia de arbitraje no da abasto. En papel, cambiar el fondo por un futuro
+  y un depósito gana unos 3 puntos al año, pagando lo que cuesta el futuro pero sin contar la comisión de vender y recomprar el fondo. Salió bien en más del 99 % de las entradas probadas (cuatro simulaciones de 20 años; se entraba si la víspera el descuento pasaba del 3 %, más de ocho de cada diez días). Es dinero casi seguro, y en una bolsa de verdad no duraría. Favorece a las estrategias que compran futuros y perjudica a las que los venden.
+- **Con mandos muy lejos de los de fábrica** hay tres flecos: una opción pedida que luego no se consigue comprar puede rebajar la garantía que se exige por un futuro; quien opera mucho de golpe no paga el efecto de su propio pedido en la sonrisa hasta el día siguiente; y un cierre forzoso cierra lo justo, así que puede repetirse
+  al día siguiente. Con las estrategias que hay y los valores de fábrica no se ha visto ninguno.
+- **Lo que se buscó y no apareció:** dinero o contratos que se crean o se pierden. En 154 mundos con los mandos al azar, con quiebras e impagos por medio, las cuentas cuadraron todos los días.
 
 ### 17.4 ¿Estabilizan?
 

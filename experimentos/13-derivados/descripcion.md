@@ -86,6 +86,8 @@ Comparada con la bolsa sin derivados, en las mismas 12 semillas y los mismos añ
 
 ## Quién gana y quién pierde con los contratos
 
+**Esta tabla no dice qué estrategia es mejor** *(rebajado al revisar el motor, después del experimento)*. Los futuros del índice están casi siempre un 3,5 % al año, o algo más, por debajo de lo que tocaría, porque hay mucha más gente que quiere venderlos que comprarlos. Eso regala dinero a quien los compra y se lo quita a quien los vende («valor sin bolsa», «seguro dinámico»). No se ha medido qué parte de cada cifra viene de ahí. No se ve cómo cambiaría la respuesta sobre los crashes, porque los contratos y la gente son los mismos en las dos bolsas que se comparan, pero tampoco se ha probado con los futuros a su precio.
+
 En porcentaje de su patrimonio al año. Es solo lo que ganan o pierden con los derivados, no lo que gana la estrategia entera.
 
 | Estrategia | Al año |
@@ -105,6 +107,7 @@ Quien se protege, paga. Es lo que cabe esperar de un seguro, y no dice si compen
 
 # Hasta dónde llega
 
+- **Los futuros están mal de precio:** casi siempre demasiado baratos. En una bolsa de verdad alguien lo aprovecharía hasta que dejara de pasar.
 - **Los topes y el precio límite de la mesa los puso quien diseñó el modelo.** Mandan más en el resultado que los propios derivados. Con ellos, esta bolsa no puede decir cuánto pesarían en una de verdad.
 - La mesa es una sola. En la realidad hay muchos creadores que compiten.
 - Los clientes son unas 150 personas de 1000, por decisión, no por un dato real.
@@ -129,6 +132,8 @@ Se probaron doce combinaciones de capital, aguante, horizonte y sonrisa. Cambiar
 En las 40 bolsas nuevas la prima salió algo más alta que en las seis del ajuste: 6,7 puntos de media, y el límite era 6.
 
 # Cómo repetirlo
+
+Después del experimento se corrigió un caso raro: una mesa quebrada que reabría sin dinero. No pasó en ninguna de estas simulaciones, así que salen iguales.
 
 - `node experimentos/13-derivados/lote.mjs`: 232 simulaciones, unas dos horas con 2 procesos.
 - `node experimentos/13-derivados/sin-limite.mjs`: las 24 de la mesa sin precio límite, en una copia del modelo.

@@ -14,12 +14,14 @@ Las hipótesis se escriben aquí solo cuando ayudan a entender la pregunta. **Na
 | [E3](03-que-estrategia-es-mejor/) | ¿Qué estrategia es mejor? | 2 y 6 |
 | [E7](07-por-que-hay-crashes/) | ¿Por qué hay crashes? | 3 y 9 |
 | [E8](08-moda-o-banco-central/) | ¿Qué hincha más las burbujas: la moda o el banco central? | 4, 5 y 7 |
+| [E13](13-derivados/) | ¿Las opciones y los futuros dan estabilidad o provocan crashes? | 3 |
+| [E14](14-apalancamiento/) | ¿Compensa endeudarse para invertir, y provoca crashes? | 6 y 9 |
 
 ## Reglas comunes
 
 - Las variantes se comparan **por parejas con la misma semilla**, con 5 años de rodaje que no cuentan.
 - Pregunta, control, medida principal e hipótesis se escriben en `experimento.json` **antes** de lanzar.
-- Semillas que no se hayan usado para calibrar (la calibración usó de la 101 a la 108).
+- Semillas que no se hayan usado para calibrar (la del modelo 4 usó de la 11 a la 18 y de la 101 a la 108; la del modelo 5, de la 31 a la 36 y de la 401 a la 408; la de los derivados, de la 1201 a la 1206).
 - Si la conclusión habla de crashes o de burbujas, se repite con las noticias de fuera apagadas (`economia.prima` y
   `economia.rachas` a cero). Si solo sale con ellas, se dice.
 - Si compara estrategias, se repite con la misma exposición para todas (`exposicion.base` a 1 y `exposicion.v` a 0) y sin diferencias de opinión ni memoria
@@ -69,7 +71,7 @@ las mutaciones y con cada generación de inversores nuevos? Selección encendida
 
 ### E10. ¿Cuánto crédito es demasiado?
 
-*Característica 9.* Se deja pedir prestado hasta 1; 1,25; 1,5; 2; 3 y 4 veces lo propio.
+*Característica 9.* Se deja pedir prestado hasta 1; 1,25; 1,5; 2; 3 y 4 veces lo propio. El [experimento 14](14-apalancamiento/) contesta una parte: mucho crédito para todos trae más crashes. Falta saber si hay un escalón o una cuesta, y cuántos se deben a las ventas forzosas. Hay que subir los topes del crédito cuando acaben los años de preparación, no antes.
 
 - **Control:** los mismos préstamos, pero sin ventas forzosas. Si el peligro está en la obligación de vender, y no en la deuda, tiene que notarse.
 - **Se mide:** crashes por siglo, ventas forzosas, ruinas y pérdidas del banco. Se busca si hay un escalón o una cuesta.
@@ -121,6 +123,20 @@ Con las mismas noticias y todos comprando al azar hay cinco veces menos crashes.
 
 - **Control:** la bolsa de monos con las mismas noticias, a la que se va añadiendo una cosa cada vez: que miren las noticias, que ajusten cuánta bolsa tienen, que sigan tendencias, que comparen precios.
 - **Se mide:** crashes por siglo y la inercia del índice, por si son lo mismo.
+
+### E13 bis. Los derivados, con los futuros a su precio y sin red
+
+Los futuros salen demasiado baratos, y la mesa que vende los contratos no opera en los hundimientos.
+
+- **Hace falta** corregir el precio de los futuros, y que el precio límite de la mesa sea una regla que se pueda cambiar.
+- **Se mide:** lo mismo que en el [experimento 13](13-derivados/), y qué parte de lo que gana cada estrategia venía del precio de los futuros.
+
+### E14 bis. Una burbuja que se pueda pinchar
+
+Con 5 o 10 veces de crédito la bolsa sube sin parar y nada la frena. Es un fallo del modelo.
+
+- **Hace falta** que el banco mire lo que valen las empresas y no solo su precio, o que alguien pueda apostar en contra (ventas en corto).
+- **Se mide:** si con ese freno sigue compensando endeudarse con 10 veces, y cuántos crashes hay.
 
 ### Lo que no se ha repetido con el modelo 5
 

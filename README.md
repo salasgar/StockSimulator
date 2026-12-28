@@ -8,7 +8,7 @@ su estrategia. **Ningún precio está escrito de antemano:** salen de lo que uno
 ![Pantalla del mercado: el índice de una bolsa simulada durante 30 años, con varios crashes marcados en rojo](docs/mercado.jpg)
 
 Sirve para hacerse preguntas y probarlas: ¿es mejor comprar lo barato, lo que sube o todo el índice? ¿Por qué hay crashes? ¿Qué
-hincha más una burbuja, la moda o el banco central? Lo que se ha visto hasta ahora, con sus límites, está en
+hincha más una burbuja, la moda o el banco central? ¿Compensa invertir con dinero prestado? Lo que se ha visto hasta ahora, con sus límites, está en
 **[HALLAZGOS](experimentos/HALLAZGOS.md)**.
 
 > **Es un juguete para aprender, no un consejo de inversión.** Las empresas, los inversores y los bancos son inventados. Lo que gana
@@ -24,6 +24,10 @@ hincha más una burbuja, la moda o el banco central? Lo que se ha visto hasta ah
   que decide el tipo de interés.
 - **Todo se puede tocar.** En «Reglas» se cambian los números: la comisión, el crédito, la fuerza de la moda, lo que hace el banco
   central… Con la misma semilla y las mismas reglas sale siempre la misma historia, y se puede compartir con un enlace.
+- **Hay opciones y futuros, si se encienden.** Vienen apagados. Son tratos sobre lo que hará la bolsa: sirven para asegurarse o para apostar, y con ellos entran nueve estrategias
+  más. La pantalla **Derivados** los explica con ejemplos en euros.
+- **Se puede invertir con dinero prestado.** De fábrica solo lo hace una estrategia, hasta 2 veces lo que tiene. En «Reglas» se puede dejar a todos y subir hasta 10 veces. Con mucho
+  crédito, el modelo hace burbujas que no son creíbles, y la propia pantalla lo avisa.
 
 En la pantalla **Crashes** se ve de dónde salió cada caída, y con «¿Y si…?» se vuelve atrás y se repite el futuro sin ese
 mecanismo.
@@ -32,27 +36,29 @@ mecanismo.
 
 ## ¿Se parece a una bolsa de verdad?
 
-En parte. Se ha medido con 17 rasgos que se repiten en las bolsas reales, en ocho simulaciones de 40 años. **En el valor central de las
-ocho se cumplen los 17**, pero hay que leerlo con cuidado:
+En parte. Se ha medido con 17 rasgos que se repiten en las bolsas reales, en veinte simulaciones de 50 años que no se habían usado para ajustar nada. **La de en medio
+cumple 16 de los 17.** Falla el de las caídas de más del 20 %: hay 34,3 por siglo, y el tope que se había puesto es 33,3. Hay que leerlo con cuidado:
 
-- **Once se usaron para ajustar el modelo** (la volatilidad, el PER, los días extremos…). Que se cumplan no demuestra nada.
+- **Once rasgos se usaron para ajustar el modelo** (la volatilidad, el PER, los días extremos…). Que se cumplan no demuestra nada.
 - **Seis no se usaron, y son la prueba:** la rentabilidad descontada la inflación, lo que da la bolsa por encima del dinero seguro,
-  cada cuánto cae un 20 % y un 50 %, y dos sobre la forma de las subidas y las bajadas. Algunos los cumple también una bolsa de
+  cada cuánto cae un 20 % (el que falla) y un 50 %, y dos sobre la forma de las subidas y las bajadas. Algunos los cumple también una bolsa de
   puro azar.
-- **Hay otro rasgo, que se añadió después, y se cumple solo a medias: que un mes no diga nada del siguiente.** En dos de las ocho
+- **Con todos comprando al azar ya se cumplen 14 de los 17.**
+- **Hay otro rasgo, que se añadió después: que un mes no diga nada del siguiente.** La de en medio lo cumple, pero en 4 de las veinte
   simulaciones las subidas y las bajadas se encadenan más de la cuenta.
-- **Cada simulación suelta puede fallar alguno.** En las ocho, los que más fallan son el de las caídas del 20 % y el de que se negocie más
+- **Cada simulación suelta puede fallar alguno.** Solo 5 de las veinte cumplen los 17 a la vez. Los que más fallan son el de las caídas del 20 % y el de que se negocie más
   cuando el precio se mueve.
 
-| | Simulador | Bolsa de EE. UU. |
+| Con el modelo 5 y las reglas de fábrica | Simulador | Bolsa de EE. UU. |
 |---|---|---|
-| Volatilidad del índice, al año | 16,1 % | 11,6 a 18,2 % |
-| La misma, medida de un año a otro | 17,5 % | 15,2 a 22,8 % (lo normal, 16,3) |
+| Volatilidad del índice, al año | 16,7 % | 11,6 a 18,2 % |
 | Cuánto se parece un mes al anterior (0 = nada) | 0,09 | −0,04 a 0,09 |
-| Volatilidad de una acción, al año | 32,2 % | 23 a 30 % |
-| PER (años de beneficios que se pagan) | 14,1 | 12,4 a 21,4 |
-| Rentabilidad al año, descontada la inflación | 4,7 % | 5,5 a 8,1 % |
-| Caídas de más del 20 %, por siglo | 32 | 17 a 38 |
+| Volatilidad de una acción, al año | 33,1 % | 23 a 30 % |
+| PER (años de beneficios que se pagan) | 14,7 | 12,4 a 21,4 |
+| Rentabilidad al año, descontada la inflación | 5,1 % | 5,5 a 8,1 % |
+| Caídas de más del 20 %, por siglo | 34,3 | 17 a 38 |
+
+Con los derivados encendidos se parece algo menos: deja de cumplirse que se negocie más cuando el precio se mueve.
 
 ### Qué viene puesto desde fuera
 
@@ -63,7 +69,7 @@ Hay cosas que **no nacen de los inversores**, porque el programa las inventa al 
 - que las noticias lleguen a rachas. Por eso los días movidos vienen juntos: **el simulador lo enseña, pero no lo explica**.
 
 De los inversores nace lo demás: cuánto se negocia, que una acción esté cara o barata durante años y qué estrategias crecen o
-desaparecen. Los crashes necesitan las dos cosas: con las mismas noticias, pero con todos comprando al azar, casi no hay.
+desaparecen. Los crashes necesitan las dos cosas: con las mismas noticias, pero con todos comprando al azar, hay muchos menos.
 
 ### Qué no se cumple
 
@@ -73,8 +79,11 @@ desaparecen. Los crashes necesitan las dos cosas: con las mismas noticias, pero 
 - Cuando los tipos de interés cambian por sorpresa, la bolsa reacciona el mismo día, como la real, pero se pasa de frenada y tarda
   meses en volver. Y el dinero barato, a la larga, la abarata.
 - Da algo menos de rentabilidad que la bolsa de EE. UU.
-- Las empresas baratas rinden mucho más que las caras: más de 10 puntos al año, cuando en la real son unos 5.
-- No se puede apostar a la baja (ventas en corto), ni hay bonos ni mercado durante el día: una subasta por sesión.
+- Las empresas baratas rinden mucho más que las caras: unos 10 puntos al año, cuando en la real son unos 5.
+- No hay ventas en corto. Con los derivados encendidos se puede apostar a la baja, pero la estrategia que lo hace casi nunca opera.
+- Los futuros salen casi siempre demasiado baratos.
+- Con mucho crédito, los precios pueden dispararse sin que nada los frene.
+- No hay bonos ni mercado durante el día: una subasta por sesión.
 - Quien se hace rico se parte en dos, así que no dice nada sobre desigualdad.
 
 La lista completa, con todas las cifras, está en [ESPECIFICACION.md](ESPECIFICACION.md), y la pantalla **Realismo** la mide en la
@@ -105,7 +114,7 @@ comprueba y tiene que dar cero.
 | [ESPECIFICACION.md](ESPECIFICACION.md) | Las reglas del modelo, cómo se ajustó, qué cumple y qué no, y las fuentes |
 | [FILOSOFIA.md](FILOSOFIA.md) | Qué se quiere estudiar y con qué método |
 | [experimentos/](experimentos/) | Los experimentos: pregunta, controles y resultados. [HALLAZGOS.md](experimentos/HALLAZGOS.md): lo que se ha visto. [IDEAS.md](experimentos/IDEAS.md): los que faltan |
-| `js/motor/` | El motor: mercado, estrategias, bancos, economía, selección natural |
+| `js/motor/` | El motor: mercado, estrategias, bancos, economía, derivados, selección natural |
 | `js/ui/` | La interfaz y las gráficas, dibujadas en `canvas` |
 | `laboratorio/` | Programas para lanzar muchas simulaciones y para calibrar |
 | `datos/` | Cifras de bolsas reales, con su fuente, y las medidas del modelo |

@@ -4,7 +4,7 @@ Lo que se ha visto en los experimentos hechos hasta ahora, con su cifra y su lí
 
 Todo lo que sigue pasa **en una bolsa inventada**. No predice la de verdad y no es un consejo de inversión. Entre paréntesis va el intervalo del 95 %: lo que puede variar la cifra por la suerte de las bolsas simuladas.
 
-**Los cinco experimentos se han repetido con el modelo 5**, que corrige cuatro fallos que ellos mismos señalaron, con bolsas nuevas y los mismos criterios. Qué ha cambiado está en [la tabla](#del-modelo-4-al-modelo-5). Lo que se decía antes se guarda en [HALLAZGOS-modelo-4](HALLAZGOS-modelo-4.md).
+**Todo lo que sigue está medido con el modelo 5, salvo donde se dice otra cosa.** Los cinco primeros experimentos (1, 2, 3, 7 y 8) se hicieron con el modelo 4 y se han repetido con el 5, que corrige cuatro fallos que ellos mismos señalaron, con bolsas nuevas y los mismos criterios. Los dos últimos, el 13 (opciones y futuros) y el 14 (dinero prestado), se han hecho solo con el 5. Qué ha cambiado está en [la tabla](#del-modelo-4-al-modelo-5). Lo que se decía antes se guarda en [HALLAZGOS-modelo-4](HALLAZGOS-modelo-4.md).
 
 ## Las cuatro preguntas
 
@@ -25,6 +25,20 @@ Todo lo que sigue pasa **en una bolsa inventada**. No predice la de verdad y no 
 **Para los crashes, la moda, y con diferencia, si quien la sigue tiene dinero.** Con la décima parte del dinero en manos de inversores con FOMO (el miedo a quedarse fuera), los crashes pasan de unos 30 por siglo a unos 100. Si son muchos pero casi sin dinero, no está claro que añadan alguno.
 
 **Para las burbujas, depende.** Con el 40 % del dinero en FOMO, la moda las hincha, se midan como se midan. Con el 25 %, solo según una de las tres medidas. Con menos, nada. El banco central no llega al mínimo en ninguno de los casos. *(Hallazgos 11 y 13)*
+
+## Otras dos preguntas
+
+Las opciones, los futuros y el dinero prestado para todos vienen apagados. Lo de arriba está medido sin ellos.
+
+### ¿Las opciones y los futuros dan estabilidad o provocan crashes?
+
+**No dan estabilidad.** Con las reglas de fábrica casi no se nota que existan: 25 crashes por siglo si quien vende los contratos se cubre comprando y vendiendo acciones en la bolsa, y 24 si se cubre fuera (+0,9; −0,7 a 2,4). Sin las noticias que llegan de fuera sí se ve algo: de 11 a 13 (+2,0; 0,7 a 3,4). **Pero depende de una regla del modelo:** ese vendedor no opera a cualquier precio, y en pleno hundimiento sus órdenes no se hacen. Si se le obliga a operar cueste lo que cueste, hay 5,7 crashes más por siglo (1,3 a 10,3). Por eso aquí no puede repetirse un 1987. *(Hallazgo 14)*
+
+### ¿Compensa endeudarse para invertir? ¿Provoca crashes?
+
+**Con poco crédito, algo; con mucho, no, salvo dentro de una burbuja que no es creíble.** Con el crédito de fábrica se ganan 0,3 puntos más al año (0,1 a 0,4). Si el banco presta mucho más y deja llegar hasta 2 veces lo que se tiene, se pierden 1,8 (1,3 a 2,2), y se arruina el 66 % de los que quieren deuda frente al 39 % de los que no. Con 5 veces no se sabe. Con 10 se ganan 6,6, pero porque los precios se disparan y nada los frena: es un fallo del modelo. *(Hallazgo 15)*
+
+**Trae más crashes, y más hondos, cuando se juntan dos cosas:** que cualquiera pueda endeudarse y que el banco preste mucho. De 27 por siglo se pasa a 40 (+13; 7 a 20). Frente a las reglas de fábrica, cada cosa por separado no se nota. **Esa tanda se añadió después de ver los primeros resultados,** porque la prevista tenía un fallo de montaje: es un indicio fuerte, no una prueba hecha como estaba escrito. *(Hallazgo 16)*
 
 ## Del modelo 4 al modelo 5
 
@@ -145,9 +159,54 @@ Y las burbujas: con el 40 % del dinero suben las tres medidas (entre 9 y 18 punt
 - *De dónde sale:* [experimento 8](08-moda-o-banco-central/), diez bolsas de 20 años.
 - *Límites:* para que los FOMO conserven el dinero hay que devolvérselo cada mes, porque lo pierden. Una bolsa así no se parece a la real: se mueve un 26 % al año y tiene seis veces más crashes. No se ha probado nada entre el 2 y el 10 % del dinero, que es donde está el salto.
 
+## Opciones y futuros
+
+**14. Los derivados no estabilizan esta bolsa, y con las reglas de fábrica apenas se notan.**
+
+| La mesa que vende los contratos se cubre en la bolsa, y no fuera | Crashes por siglo sin eso | Cuánto cambia | Bolsas |
+|---|---|---|---|
+| Todo de fábrica | 23,9 | +0,9 (−0,7 a 2,4) | 40 |
+| Sin las noticias que llegan de fuera | 10,8 | +2,0 (0,7 a 3,4) | 40 |
+| La mesa opera a cualquier precio | 25,7 | +5,7 (1,3 a 10,3) | 12 |
+| Además, puede vender el triple de contratos | 25,7 | +7,0 (3,7 a 10,3) | 12 |
+
+La bolsa se mueve algo menos de un día para otro (−0,6 puntos al año) y algo más de un mes para otro (+0,5).
+
+- *De dónde sale:* [experimento 13](13-derivados/), modelo 5, bolsas de 25 años.
+- *Límites:* los topes y el precio límite de la mesa los puso quien diseñó el modelo, y mandan más que los propios derivados. El mercado es creíble a medias: las opciones cuestan algo más de la cuenta, el índice del miedo sube cuando la bolsa baja, pero un día tarde y la mitad de lo real, y quien vende seguros arriesga mucho menos que en la realidad.
+- **Los futuros salen demasiado baratos** (visto al revisar, después del experimento): casi siempre están cerca de un 4 % al año por debajo de lo que tocaría, y quien cambia el fondo por un futuro gana unos 3 puntos al año casi sin riesgo (sin contar la comisión de vender y recomprar el fondo). En una bolsa de verdad eso duraría poco. Por eso no se saca ninguna conclusión sobre qué estrategia de derivados gana. De la que apuesta a la baja tampoco: casi nunca opera.
+
+## Dinero prestado
+
+**15. Endeudarse compensa un poco si hay poco crédito, y no compensa si hay mucho.** Dentro de cada estrategia se compara a gente igual, con deuda y sin ella:
+
+| Cuánto deja pedir el banco | Gana de más al año, en puntos | Arruinados con deuda | Arruinados sin deuda |
+|---|---|---|---|
+| Hasta 2 veces, poco crédito (de fábrica) | +0,3 (0,1 a 0,4) | 37 % | 37 % |
+| Hasta 2 veces, mucho crédito | −1,8 (−2,2 a −1,3) | 66 % | 39 % |
+| Hasta 5 veces, mucho crédito | +1,0 (−2,4 a 4,4): no se sabe | 75 % | 60 % |
+| Hasta 10 veces, mucho crédito | +6,6 (4,0 a 8,0), en plena burbuja | 62 % | 74 % |
+
+La selección natural dice lo mismo: castiga la deuda con 2 veces, la favorece con 10 y con 5 no se sabe. De fábrica no se nota.
+
+- *De dónde sale:* [experimento 14](14-apalancamiento/), modelo 5, 12 o 16 bolsas de 25 años.
+- *Límites:* **las burbujas de 5 y de 10 veces son un fallo del modelo.** Si la bolsa sube, los que deben valen más, el banco les deja más y compran más, y aquí nada lo para: el índice llega a multiplicarse por cientos. Los 0,3 puntos de fábrica son poco más de lo que da la suerte (repartiendo a la gente al azar salen 0,1; 0,0 a 0,3). Y en las tres filas de mucho crédito, el crédito estaba abierto también en los años de preparación; al repetirlo sin eso, con 2 y con 10 veces sale parecido, y con 5 no compensa (−3,0; −4,7 a −0,6).
+
+**16. Mucho crédito para todos trae más crashes y más hondos.**
+
+| Frente a las reglas de fábrica, desde que acaban los años de preparación | Crashes de más por siglo | Peor caída en 25 años |
+|---|---|---|
+| Más gente que puede endeudarse, con el mismo crédito | −1,7 (−4,7 a 1,7) | de −57 a −55 % |
+| Mucho crédito, solo para quien ya se endeudaba (hasta 2 veces) | +1,0 (−2,0 a 4,3) | de −57 a −62 % |
+| **Mucho crédito para todos** (media de 2, 5 y 10 veces) | **+13,0** (7,3 a 20,1) | de −57 a −81 % |
+
+- *De dónde sale:* [experimento 14](14-apalancamiento/), 12 bolsas.
+- *Límites:* **las dos últimas filas son de una tanda añadida después de ver resultados.** En la prevista salía +7,2 (2,4 a 11,1) frente a que nadie se endeude, pero +6,3 salían ya sin abrir el crédito a todos: venían del fallo de montaje. Hasta el poco crédito de fábrica trae alguno más que no tener ninguno (+4,7; 1,7 a 8,0). «Mucho crédito» es mucho: entre el 6 y el 20 % de lo que vale la bolsa, cuando en Estados Unidos ronda el 2 %. No se sabe cuántos se deben a las ventas que obliga el banco, ni si dependen de los tipos de interés.
+- **El banco no quiebra por esto** (0 de 36 bolsas), pero aquí se da de baja a quien debe más de lo que tiene ese mismo día. Uno de verdad podría no aguantar.
+
 ## Lo que une a todos
 
-- **No son cinco pruebas independientes.** Los experimentos 1, 2 y 3 comparten simulaciones.
+- **No son pruebas independientes.** Los experimentos 1, 2 y 3 comparten simulaciones.
 - **Se han usado menos bolsas que con el modelo 4** en las variantes de los experimentos 3 y 8 y en las repeticiones del 7, por falta de tiempo. Los intervalos ya lo cuentan, pero con cinco bolsas son aproximados.
 - **Son bolsas de unas 40 empresas y 1000 inversores**, ajustadas con datos de Estados Unidos.
 - **Las reglas y sus puntos flojos** están en la [especificación](../ESPECIFICACION.md), sobre todo en el apartado 14.
