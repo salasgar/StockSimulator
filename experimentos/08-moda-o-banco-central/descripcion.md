@@ -1,129 +1,129 @@
 # La respuesta
 
-**Con este modelo no se puede saber cuál de los dos hincha más las burbujas.** Con las cantidades probadas de partida, ni la moda ni el dinero barato llegan a los 3 puntos que se habían fijado como mínimo. Pero la prueba no vale para decidir, por los dos lados:
+**Para los crashes, la moda, y con diferencia, pero solo si quien la sigue tiene dinero.** Cuando la décima parte del dinero está en manos de inversores con FOMO (el miedo a quedarse fuera), los crashes pasan de unos 30 por siglo a unos 100. Con la cuarta parte, a 125. El banco central no añade ninguno.
 
-- **Se ha probado mucha gente con FOMO** (el miedo a quedarse fuera), **no mucho dinero con FOMO.** Esos inversores son uno de cada cuatro, pero solo tienen el 5 % del dinero cuando se empieza a medir y el 1 % al acabar, porque lo van perdiendo.
-- **Esta bolsa no trata los tipos de interés como la de verdad.** En Estados Unidos, el día en que los tipos bajan por sorpresa un cuarto de punto, la bolsa sube alrededor de un 1 % (Bernanke y Kuttner, 2005): un 4 % por punto. Aquí, ese día no pasa nada, y tarda entre tres y seis meses en subir lo mismo. Y en este modelo el dinero barato, además, **empuja los precios hacia abajo por otro camino que no se ha averiguado**, y que tapa casi toda la subida. Que aquí no hinche burbujas puede ser solo eso.
+**Para las burbujas, depende de cuánto dinero tengan y de a qué se llame burbuja:**
 
-**Lo que sí se ha visto:**
+- Con **la cuarta parte del dinero** en FOMO, la bolsa se aleja mucho más de su propio nivel habitual (8,9 puntos; 6,7 a 11,3). Pero de media no está cara para lo que valen las empresas: está más barata.
+- Con **el 40 % del dinero**, la moda hincha burbujas con cualquiera de las tres medidas: entre 9 y 18 puntos.
+- Con mucha gente FOMO **pero casi sin dinero** (tienen el 2 %), ninguna medida llega a los 3 puntos que se fijaron como mínimo.
+- **El banco central no llega claramente a los 3 puntos en ningún caso.** Ni con el dinero barato al doble ni siempre barato. Lo más que se acerca es cuando el 40 % del dinero ya está en FOMO: añade 3,6 puntos con una de las tres medidas, pero no se distingue de cero (−1,5 a 9,7).
 
-- **Mucha moda agita la bolsa y multiplica los crashes.** Con un 25 % de inversores FOMO apenas cambian; con un 40 % hay 17 más por siglo, y con un 50 %, 52 más. Con el dinero barato no pasa.
-- **Con mucha moda, la respuesta depende de a qué se llame burbuja.** Si se compara cada bolsa con su propio nivel habitual, la moda pasa de los 3 puntos (3,5 con un 40 %; 4,2 con un 50 %). Con las otras dos medidas, no: ahí la moda abarata la bolsa.
-- **El dinero barato hace que las empresas valgan más, y con razón,** un 7 % más. El precio sube, a la larga, menos de un 1 %.
+**Lo que hay que saber antes de creérselo:**
 
-**¿Era lo que se esperaba?** A medias. Se esperaba que el dinero barato encareciera la bolsa por la vía justificada, y casi no la encarece. Que la moda la agitara sin encarecerla sí se esperaba.
+- **Una bolsa con la cuarta parte del dinero en FOMO no se parece a la de verdad.** Se mueve un 26 % al año (la de Estados Unidos, un 15) y tiene seis veces más crashes. Dice qué pasaría, no qué pasa.
+- **Al banco central le falta parte de su papel.** La prueba de control sigue sin salir a cero: en este modelo el dinero barato quita algo de dinero a los inversores, y eso baja los precios. Y nadie busca más riesgo porque los depósitos no paguen nada, que es una de las maneras en que podría hinchar burbujas en la realidad.
+
+# Qué ha cambiado al arreglar el modelo
+
+Con el modelo 4 la respuesta fue «no se puede saber», por dos motivos: los inversores FOMO casi no tenían dinero, y la bolsa no reaccionaba a los tipos el día en que cambiaban. Con el modelo 5 se han corregido los dos, se han usado bolsas nuevas y se han mantenido las preguntas, las medidas y los límites.
+
+| Conclusión del modelo 4 | Con el modelo 5 |
+|---|---|
+| Con las cantidades de partida, ni la moda ni el dinero barato llegan a los 3 puntos | **Se mantiene** |
+| No se había probado qué pasa si los FOMO tienen mucho dinero | **Resuelto:** multiplican los crashes por tres o por cuatro, con solo el 10 % del dinero |
+| Con un 40 % de gente FOMO, 17 crashes más por siglo; con un 50 %, 52 más | **Cambia:** 10 más (−3 a 19, no se distingue de cero) y 15 más (3 a 24). Depende de un número del modelo: mira más abajo |
+| Con mucha gente FOMO, una de las tres medidas de burbuja pasa de 3 puntos | **Se retira:** ya no pasa ninguna |
+| La bolsa no sube el día en que bajan los tipos | **Corregido:** sube un 5,7 % por punto. En la de verdad, un 4 |
+| El dinero barato empuja hacia abajo cuando nadie mira los tipos, y no se sabe por qué | **Sigue, menor** (−2,9 en vez de −4,5), y ya se sabe por qué: los depósitos pagan menos |
 
 # Qué se ha hecho
 
-Quince bolsas inventadas de 1000 inversores, con 20 años cada una, repetidas cambiando dos cosas:
+**Primera parte, la de siempre.** Cinco bolsas inventadas de 1000 inversores, con 20 años cada una (con el modelo 4 fueron quince: esta vez no ha dado tiempo), repetidas cambiando dos cosas:
 
-- **La moda:** cuántos inversores FOMO hay (de ninguno a la mitad) y cuánto se contagia el entusiasmo entre todos. La cantidad de referencia es «bastante moda»: un 25 % de inversores FOMO y un contagio 1,5 veces el normal.
-- **El banco central:** cinco años de cada diez pone los tipos 2 puntos por debajo de lo que tocaría y, si la bolsa cae un 15 %, los baja 3 puntos más para rescatarla. De media, los tipos quedan 1,4 puntos más bajos.
+- **La moda:** cuántos inversores FOMO hay (de ninguno a la mitad) y cuánto se contagia el entusiasmo entre todos. La cantidad de referencia es un 25 % de inversores FOMO y un contagio 1,5 veces el normal.
+- **El banco central:** cinco años de cada diez pone los tipos 2 puntos por debajo de lo que tocaría y, si la bolsa cae un 15 %, los baja 3 puntos más para rescatarla.
 
-«Cuál pesa más» depende de cuánto se mueva cada cosa. Por eso se ha probado también cada una a la mitad y al doble.
+**Segunda parte, la nueva: la moda medida en dinero.** Diez bolsas. Los inversores FOMO pierden casi todo lo que tienen en unos años, así que mucha gente FOMO no es mucho dinero FOMO. Para que lo conserven, una vez al mes inversores FOMO y de los demás, sacados por sorteo, se cambian la cartera entera, hasta que los FOMO vuelven a tener su parte. Es como si gente con dinero se contagiara y otra, ya escarmentada, lo dejara. No entra ni sale dinero, y no se vende nada para hacerlo.
 
-**Qué es una burbuja aquí.** Lo que pasa el precio de lo normal para lo que valen las empresas. Se mide de tres maneras, porque cada una tiene su trampa: con los tipos de interés de cada momento, sin contar los tipos, y comparando cada bolsa con su propio nivel habitual. Antes de empezar se decidió que, si las tres no coincidían, la respuesta sería «depende».
+**Qué es una burbuja aquí.** Lo que pasa el precio de lo normal para lo que valen las empresas. Se mide de tres maneras: con los tipos de interés de cada momento, sin contar los tipos, y comparando cada bolsa con su propio nivel habitual. Antes de empezar se decidió que, si las tres no coincidían, la respuesta sería «depende».
 
-# Lo que ha salido
+# Lo que ha salido con la moda medida en dinero
 
-## El tamaño de las burbujas
+Todo comparado con la misma bolsa sin moda. Las burbujas, en puntos; entre paréntesis, el intervalo del 95 %.
 
-Cuánto cambia, en puntos. En la bolsa de comparación, la burbuja media es de 8.
+| Qué hay | Dinero en manos FOMO | Crashes por siglo | Burbujas, con los tipos de cada momento | Burbujas, sin contar los tipos | Burbujas, frente a su nivel habitual |
+|---|---|---|---|---|---|
+| Sin moda | 0 % | 29,5 | – | – | – |
+| 25 % de la gente | 1,7 % | 28,5 | −2,9 (−5,4 a −0,9) | −2,6 (−4,6 a −0,8) | +1,8 (0,2 a 3,5) |
+| 40 % de la gente | 2,2 % | 35 | −4,5 (−6,6 a −2,7) | −4,0 (−5,9 a −2,3) | +1,0 (−0,3 a 2,4) |
+| 10 % de la gente y del dinero | 10 % | **101,5** | −7,5 (−11,1 a −5,1) | −6,6 (−9,4 a −4,7) | +2,8 (0,5 a 5,0) |
+| 25 % de la gente y del dinero | 25 % | **125** | −3,9 (−7,6 a −1,6) | −3,1 (−6,4 a −0,6) | **+6,9 (3,5 a 9,8)** |
+| 40 % de la gente y del dinero | 39 % | **122,5** | **+8,9 (3,8 a 13,9)** | **+9,2 (4,6 a 14,0)** | **+18,2 (13,2 a 23,5)** |
+| Control: 25 % del dinero en manos de quien compra al azar | 0 % | 29,5 | −4,1 (−6,3 a −2,3) | −3,8 (−5,6 a −2,4) | +1,5 (0,2 a 2,9) |
 
-| Cómo se mide | Bastante moda | Dinero barato y rescate |
+- **Lo que cuenta es el dinero, no la gente.** Con la misma gente FOMO, darles el dinero que les toca añade 96 crashes por siglo (87 a 105).
+- **No es por los cambios de cartera.** El control hace los mismos cambios, y más, entre gente que compra al azar, y no añade ni un crash. Sí baja las dos primeras medidas de burbuja unos 4 puntos: descontándolo, el 25 % de dinero FOMO no las cambia (0,1 y 0,6), y la tercera se queda en 5,5 (2,5 a 8,6).
+- **No es por el contagio, es por lo que hacen.** Con el mismo dinero y sin contagio hay todavía más crashes: 152 por siglo. Compran todos a la vez lo que sube y venden todos a la vez cuando cae.
+- **La bolsa está más barata de media.** Con un 25 % del dinero en FOMO, el nivel medio de los precios baja 31 puntos (26 a 38). Pasan más tiempo en lo hondo de los crashes que en lo alto de las burbujas.
+
+**La moda y el banco central, con las mismas cuentas** (promediando con y sin el otro):
+
+| Qué se mide | La moda, con el 25 % del dinero | Dinero barato y rescate | Pesa más |
+|---|---|---|---|
+| Crashes por siglo | **+103,5 (92 a 113)** | −3,0 (−8,8 a 2,5) | La moda |
+| Burbujas, con los tipos de cada momento | −2,8 (−5,1 a −1,0) | −3,5 (−5,6 a −1,9) | Ninguno las hincha |
+| Burbujas, sin contar los tipos | −2,5 (−4,8 a −0,2) | −0,1 (−1,7 a 1,4) | Ninguno las hincha |
+| Burbujas, frente a su nivel habitual | **+8,9 (6,7 a 11,3)** | +0,9 (−1,2 a 3,1) | La moda |
+
+# ¿Depende de números que nadie sabe bien?
+
+Dos números del modelo están puestos sin un dato detrás. Se ha repetido lo principal cambiándolos.
+
+**Cuánto cambia la moda la parte en bolsa de cada uno** (0,2 en el modelo 5; 0,35 en el 4). **Con la moda medida en gente, la respuesta sobre los crashes sí depende de él.** Con 0,2, un 40 % de gente FOMO añade 5,5 crashes por siglo (−2,4 a 13); con 0,35, 32,5 (26,5 a 38,5). Por eso lo que se dijo con el modelo 4, que mucha gente FOMO dispara los crashes, no se puede dar por seguro. **Con la moda medida en dinero no depende:** 104 y 98 crashes más, y las burbujas, igual.
+
+**Cuánto reacciona la bolsa a un cambio de tipos por sorpresa.** Con la mitad **no cambia ninguna conclusión**, ni con la moda en gente ni en dinero.
+
+| Cuánto sube la bolsa si los tipos bajan 1 punto por sorpresa | Como está | Con la mitad de reacción |
 |---|---|---|
-| Con los tipos de cada momento (la medida principal) | −3,2 (−4,4 a −2,2) | −2,5 (−3,0 a −1,9) |
-| Sin contar los tipos | −3,7 (−4,9 a −2,7) | +0,2 (−0,2 a 0,6) |
-| Frente al nivel habitual de la propia bolsa | +1,3 (0,6 a 2,0) | +0,2 (−0,3 a 0,7) |
+| El primer día | 5,7 % (5,3 a 6,0) | 3,4 % (3,2 a 3,6) |
+| En un mes | 8,6 % (5,6 a 11,7) | 6,4 % (5,1 a 7,7) |
+| En un año | 6,8 % (5,8 a 7,9) | 6,2 % (5,4 a 6,9) |
 
-Entre paréntesis, el intervalo del 95 %. Con estas cantidades, ninguno llega a los 3 puntos hacia arriba con ninguna de las tres medidas. Juntar las dos cosas tampoco las multiplica.
+Son 55 bajadas en diez bolsas. En Estados Unidos, el primer día, un 4 % por punto (Bernanke y Kuttner, 2005). Con el modelo 5 se pasa un poco de frenada, y sigue subiendo durante semanas.
 
-El −2,5 del dinero barato tiene truco: si los tipos bajan, el valor sube y el precio no le sigue, la burbuja «encoge» sola. Por eso hay que mirar también la segunda línea.
+# Lo que ha salido con la moda medida en gente
 
-## El nivel de los precios y los crashes
+Cinco bolsas. Promediando todo lo demás:
 
-| Qué se mide | Bastante moda | Dinero barato y rescate |
+| Qué se mide | 25 % de gente FOMO | Dinero barato y rescate |
 |---|---|---|
-| Nivel medio de los precios, en puntos | −10,9 (−12,5 a −9,3) | +0,9 (0,1 a 1,6) |
-| Lo que los tipos justificarían, en puntos | +0,2 (0,1 a 0,4) | +6,8 (6,0 a 7,6) |
-| Crashes por siglo | −0,3 (−3,5 a 2,7) | −0,8 (−1,9 a 0,5) |
+| Burbujas, con los tipos de cada momento | −1,2 (−3,3 a 0,0) | −3,0 (−4,5 a −1,7) |
+| Burbujas, sin contar los tipos | −1,7 (−3,6 a −0,5) | −0,7 (−1,8 a 0,4) |
+| Burbujas, frente a su nivel habitual | +1,0 (−0,7 a 2,8) | −0,5 (−1,8 a 1,0) |
+| Nivel medio de los precios | −5,0 (−8,2 a −3,4) | −2,2 (−4,2 a 0,4) |
+| Lo que los tipos justificarían | −0,1 (−0,2 a 0,1) | +5,6 (4,3 a 6,9) |
+| Crashes por siglo | +2,3 (−1,7 a 5,3) | −7,2 (−14,4 a −3,8) |
 
-A la larga, el precio recoge más o menos una octava parte de lo que los tipos justificarían.
+**Los tipos justificarían que la bolsa subiera un 5,6 %, y a la larga no sube.** Una sorpresa sí la mueve, y mucho. Pero cuando el dinero barato va y viene cada cinco años, lo que sube al llegar lo baja al irse, y además los inversores cobran menos por sus depósitos.
 
-**¿Es que los inversores no hacen caso a los tipos? No: tardan, y algo los contrarresta.** Después de ver estos resultados se probó otra cosa: bajar el tipo 1 punto de golpe y dejarlo ahí (43 veces, en nueve bolsas). Esto es lo que sube la bolsa por esa bajada:
+**A la mitad y al doble:**
 
-| Cuándo | Sube |
-|---|---|
-| El primer día | 0,0 % |
-| En una semana | 1,1 % (0,6 a 1,6) |
-| En un mes | 2,9 % (1,8 a 4,2) |
-| En seis meses | 4,6 % (2,9 a 6,3) |
-| En un año | 5,3 % (3,5 a 6,9) |
-
-Es decir, en un año sube más o menos lo justificado. Pero con cinco años de dinero barato y cinco sin él, durante veinte, de eso no queda casi nada. La prueba de control de más abajo da la pista.
-
-Tener crédito para comprar acciones añade 1 punto a las burbujas (0,7 a 1,2) y 3 crashes por siglo (2,0 a 4,7).
-
-## A la mitad y al doble
-
-Cambio frente a la bolsa sin moda (en la moda) o con el banco central normal (en el dinero barato):
-
-| Variante | Burbujas, medida principal | Burbujas, sin contar los tipos | Burbujas, frente a su nivel habitual | Crashes por siglo |
+| Variante | Burbujas, con los tipos de cada momento | Sin contar los tipos | Frente a su nivel habitual | Crashes por siglo |
 |---|---|---|---|---|
-| Moda a la mitad (12 o 13 %) | −1,1 | −1,2 | +1,2 (0,5 a 2,1) | −1 (−4 a 2) |
-| Bastante moda (25 % de inversores FOMO) | −4,0 | −3,9 | +1,6 (0,6 a 2,5) | −2 (−7 a 3) |
-| Mucha moda (40 %) | −3,9 | −3,9 | **+3,5 (2,1 a 5,0)** | **+17 (9 a 25)** |
-| Muchísima moda (50 %) | −1,3 | −1,4 | **+4,2 (2,7 a 5,6)** | **+52 (40 a 64)** |
-| Dinero barato, a la mitad | −1,8 | −0,7 (−1,5 a 0,1) | +0,2 (−0,7 a 1,0) | −4 (−7 a −1) |
-| Dinero barato, al doble | −2,8 | +1,7 (0,7 a 2,6) | −1,2 (−2,0 a −0,4) | −2 (−6 a 2) |
-| Dinero barato siempre | −2,6 | +1,0 (0,5 a 1,6) | −0,4 (−0,9 a 0,1) | −3 (−6 a 0) |
+| Moda a la mitad (12 o 13 %) | 0,0 | −0,1 | −0,2 (−2,4 a 1,4) | −1 (−5 a 4) |
+| Un 25 % de gente FOMO | −1,7 | −1,8 | +1,9 (−0,8 a 5,6) | +2 (−5 a 9) |
+| Un 40 % | −2,7 | −2,9 | +1,0 (0,0 a 2,0) | +10 (−3 a 19) |
+| Un 50 % | −1,3 | −1,4 | +0,5 (−1,5 a 3,1) | **+15 (3 a 24)** |
+| Dinero barato, a la mitad | −1,1 | +0,4 | +0,6 (−0,7 a 2,8) | −11 (−18 a −5) |
+| Dinero barato y rescate | −3,7 | −0,5 | +0,7 (−2,2 a 4,6) | −5 (−10 a 0) |
+| Dinero barato, al doble | −3,9 | +0,6 | +1,8 (−0,3 a 4,7) | +6 (−4 a 15) |
+| Dinero barato siempre | −3,4 | 0,0 | +0,2 (−1,7 a 2,8) | −7 (−15 a 3) |
 
-**La moda no crece poco a poco: hasta un 25 % de inversores FOMO los crashes casi no cambian, y a partir de un 40 % se disparan.** Aun con la mitad de la gente en FOMO, su parte del dinero es de solo un 5 % de media.
+**¿Evita crashes el banco central?** Puede que el rescate, sí. En las diez bolsas de la segunda parte, sin moda, hay 11 menos por siglo (5,5 a 18). Pero al doble no se ve, y sin las noticias fuertes de fuera, tampoco. Es una pista, no una conclusión.
 
-**El dinero barato, al doble o para siempre, encarece algo la bolsa si no se cuentan los tipos,** entre 1 y 2 puntos. No llega a los 3.
+**Si se apagan las noticias que llegan de fuera** (lo que se pide a la bolsa y las rachas agitadas), las burbujas dan lo mismo: nadie las hincha. Con los crashes se ve algo mejor lo que añade la moda en gente: 16 más por siglo con un 40 % (5 a 25) y 22 con un 50 % (12 a 33).
 
-Son muchas comparaciones. Alguna diferencia pequeña, como los 4 crashes menos con el dinero barato a la mitad, puede ser casualidad: con la dosis normal y con la doble no se repite.
-
-**¿Cuánto dinero barato equivale a un 10 % más de inversores FOMO?** No se puede decir. Para comparar así, las dos cosas tendrían que hinchar las burbujas con la medida principal, y no lo hacen.
-
-## Qué cambia al apagar las noticias de fuera
-
-Los crashes de esta bolsa necesitan noticias que llegan de fuera: las que cambian lo que la gente pide a la bolsa y las rachas agitadas. Por eso se ha repetido todo sin ellas.
-
-**Con bastante moda:**
-
-| Qué se mide | Con todo | Sin noticias sobre lo que se pide a la bolsa | Sin esas noticias ni rachas |
-|---|---|---|---|
-| Burbujas, medida principal | −3,2 | −3,4 | −3,7 |
-| Burbujas, frente a su nivel habitual | +1,3 (0,6 a 2,0) | +2,0 (0,8 a 3,3) | +2,0 (1,1 a 3,1) |
-| Crashes por siglo | −0,3 (−3,5 a 2,7) | **+4,2 (1,1 a 7,1)** | **+6,9 (3,7 a 10,2)** |
-
-**Con dinero barato y rescate:**
-
-| Qué se mide | Con todo | Sin noticias sobre lo que se pide a la bolsa | Sin esas noticias ni rachas |
-|---|---|---|---|
-| Burbujas, medida principal | −2,5 | −2,3 | −2,1 |
-| Burbujas, frente a su nivel habitual | +0,2 (−0,3 a 0,7) | +0,3 (−0,4 a 1,0) | −0,6 (−1,1 a 0,0) |
-| Crashes por siglo | −0,8 (−1,9 a 0,5) | −2,0 (−4,3 a −0,3) | −1,5 (−2,8 a −0,4) |
-
-- **Las burbujas:** con las medidas que miran el valor de las empresas, lo mismo. Frente al nivel habitual de cada bolsa, la moda queda por delante, y podría pasar por poco de los 3 puntos.
-- **Los crashes:** aquí sí cambia. Sin esas noticias se ve que la moda añade crashes y el banco central no. Aun así, con la moda a la mitad y el banco central al doble, ninguno de los dos los sube.
-
-## Comprobaciones
-
-- **La prueba de control no ha salido limpia.** Si nadie mira los tipos de interés, bajarlos no debería cambiar nada. Pero los precios bajan 4,5 puntos (3,6 a 5,1), y la burbuja sin contar los tipos, 2,7 (2,0 a 3,5). O sea, el dinero barato empuja también hacia abajo por otro camino, que no se ha averiguado. Puede ser que los inversores cobran menos por sus depósitos y tienen menos dinero para comprar, pero no se ha comprobado. Lo que se ve en las tablas es la suma de los dos empujones. Quitando ese, que los inversores miren los tipos sube la burbuja sin contar los tipos unos 2,4 puntos (1,3 a 3,1). Con 5 bolsas, y en esa prueba faltan además cuatro estrategias.
-- **De las dos mitades de la moda, la que pesa es el contagio.** El contagio solo baja los precios 10 puntos (7 a 14). Los inversores FOMO solos, 3, que no se distingue de cero. Con 5 bolsas.
-- **Con otras reglas**, siempre con 5 bolsas: si quien ofrece comprar y vender no mira las noticias, si todos las leen igual, o si hay la mitad o el doble de inversores que se fijan en el valor, con la medida principal ninguno hincha las burbujas. Frente al nivel habitual de la bolsa, en dos de las cuatro no se sabe.
-- **Un fallo del programa.** Después de hacer las simulaciones se vio que los inversores FOMO y los de stop-loss pierden las compras que se les quedan a medias. Se han repetido con el fallo corregido diez de las quince bolsas, con las cinco cantidades de moda y con el dinero barato. Lo principal sigue igual: hasta un 25 % de inversores FOMO los crashes no suben, y a partir de ahí se disparan, aunque algo menos (con un 40 %, 12 más por siglo en vez de 16 en esas mismas diez bolsas; con un 50 %, 34 en vez de 43). Frente al nivel habitual, la moda pasa de los 3 puntos solo con un 50 %.
+**La prueba de control.** Si nadie mira los tipos, bajarlos no debería cambiar nada. Los precios bajan 2,9 puntos (1,1 a 5,2) y la burbuja sin contar los tipos, 1,9 (1,1 a 3,3). Queda por debajo de los 3 puntos que se habían fijado, pero no es cero. La causa es que los depósitos pagan menos y hay menos dinero para invertir. En el mundo real hay otra gente, la que debe dinero, a la que le pasa lo contrario, y en este modelo no está.
 
 # Lo que no se puede concluir
 
-- **Que en el mundo real el dinero barato no hinche burbujas.** Aquí la bolsa tarda meses en reaccionar a los tipos, y hay algo en el modelo que contrarresta la subida. Y si en la realidad la gente busca más riesgo cuando los depósitos no pagan nada, esta bolsa no lo recoge.
-- **Que los inversores FOMO sean inofensivos.** Con tan poco dinero en sus manos, no se ha probado.
-- **Que lo de «mucha moda» sea solo la moda.** Para que haya más inversores FOMO tiene que haber menos de los demás, también de los que compran barato y frenan las subidas. Y sube a la vez el contagio. No se sabe cuál de las tres cosas dispara los crashes, ni en qué punto entre el 25 % y el 40 %.
-- **Por qué la moda abarata la bolsa.** Casi todo el efecto viene del contagio, y no se ha averiguado cómo.
-- **Que el rescate del banco central evite crashes.** De media salen uno o dos menos por siglo, pero con todas las noticias puestas no se distingue de la suerte.
-- **Que esto confirme el experimento de los crashes.** Comparten diez de las quince bolsas de partida.
+- **Que en el mundo real el dinero barato no hinche burbujas.** Aquí no hay quien pida prestado más barato para comprar casas o montar empresas, ni quien busque riesgo porque el depósito no paga. Lo que se puede decir es que **no lo hace por las vías que este modelo tiene**.
+- **Cuánto dinero FOMO hay en la bolsa de verdad.** No se sabe. Los crashes de la real son unos 20 por siglo, y aquí un 10 % del dinero en FOMO da 100: o hay menos, o se compensan con algo que falta aquí.
+- **Dónde está el límite.** Entre el 2 y el 10 % del dinero los crashes se disparan. No se han probado cantidades intermedias.
+- **Que sea solo cosa de los FOMO.** Para que tengan más dinero lo tienen que tener menos los demás, también los que compran barato y frenan las caídas. El control lo reparte igual y no da crashes, pero no lo descarta del todo.
+- **Mucho de los números de la moda en gente.** Son cinco bolsas y muchas comparaciones: alguna diferencia pequeña puede ser casualidad.
+- **Qué pasa con otras reglas.** Con el modelo 4 se probó además con otras maneras de leer las noticias y con la mitad o el doble de inversores value. Esta vez no se ha repetido.
 - **Nada sobre burbujas que tarden más de 20 años en formarse**, ni sobre bolsas en las que los inversores se arruinan y los sustituyen otros: aquí el reparto de estrategias se dejó fijo para poder comparar.
 
-El experimento que podría contestar la pregunta está en la lista de [ideas](../IDEAS.md): medir la moda en dinero y no en gente, y arreglar antes cómo responde la bolsa a los tipos.
+Lo que salió con el modelo 4 está en [modelo-4](modelo-4/descripcion.md). Es una bolsa inventada para aprender y no es un consejo de inversión.
