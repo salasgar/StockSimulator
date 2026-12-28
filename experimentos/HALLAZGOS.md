@@ -228,6 +228,11 @@ Experimentos hechos solo con el modelo 5, después de juntar los derivados. Las 
 - *De dónde sale:* [experimento 5](05-invasion/), 12 bolsas de 10 años por residente, sin que nazca ni muera nadie.
 - *Límites:* «invadir» es ganar más en minoría durante 10 años, no llegar a quedarse con la bolsa. Las nueve llegan a la vez, no una sola. En dos bolsas (contraria y FOMO) un grupo pequeño de la residente ya gana distinto que el grande; contra ese grupo pequeño cambian 5 de 90 comparaciones, y lo de arriba no.
 
+**21. El FOMO se queda sin dinero con selección y sin ella, y las burbujas no se van con él.** Con la selección natural 150 años, el dinero de los inversores con FOMO pasa del 0,7 % en la primera década al 0,08 % en la segunda, y a casi nada desde los 100 años. Pero sin selección (nadie nace ni muere) también llega a casi nada: lo pierde operando. Las burbujas no desaparecen: la bolsa se encarece con los años en todas las variantes y las mayores son las del final. Con selección, en los últimos 50 años, la bolsa está algo menos cara que sin ella y hay más crashes (24 por siglo frente a 14; +10, de 4 a 19), sobre todo porque sin ella bajan. Las oleadas de novatos traen gente, pero no dinero al FOMO.
+
+- *De dónde sale:* [experimento 9](09-se-extingue-el-fomo/), cinco bolsas de 150 años.
+- *Límites:* el control no sirvió para lo que se pensó: sin selección el FOMO también se extingue, así que no se puede decir qué hace la selección con él. Lo que cambia al final no es por el FOMO, y no se sabe por qué es. Se iban a hacer 200 años y seis bolsas; el motor no llega (las acciones y el dinero pasan de sus límites) y se recortó antes de mirar resultados.
+
 ## Lo que une a todos
 
 - **No son pruebas independientes.** Los experimentos 1, 2 y 3 comparten simulaciones.

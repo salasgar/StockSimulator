@@ -53,7 +53,7 @@
   "id": "09-se-extingue-el-fomo",
   "titulo": "E9. ¿Se extingue el FOMO?",
   "pregunta": "Con la selección natural encendida durante mucho tiempo, ¿desaparecen los inversores que compran por miedo a quedarse fuera (FOMO), y con ellos las burbujas y los crashes? ¿O vuelven, porque la mutación y las oleadas de novatos los traen de nuevo?",
-  "resultados": false
+  "resultados": true
  },
  {
   "carpeta": "10-cuanto-credito",
@@ -74,7 +74,7 @@
   "id": "12-hacia-donde-van-los-genes",
   "titulo": "E12. ¿Hacia dónde evolucionan los genes?",
   "pregunta": "Con la selección natural, ¿los inversores acaban operando menos? ¿Cuánto efectivo conviene guardar, cuántas empresas tener, a qué PER comprar, cuánta deuda? ¿Y cambia la respuesta si operar cuesta más?",
-  "resultados": false
+  "resultados": true
  },
  {
   "carpeta": "13-derivados",
