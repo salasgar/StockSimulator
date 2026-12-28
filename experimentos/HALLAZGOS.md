@@ -213,6 +213,11 @@ Experimentos hechos solo con el modelo 5, después de juntar los derivados. Las 
 - *De dónde sale:* [experimento 6](06-cuanta-indexacion/), diez bolsas de 20 años, sin que nazca ni muera nadie.
 - *Límites:* no se sabe por qué comprar y mantener ayuda a los precios. Y la gente no se mueve: en una bolsa de verdad, si indexarse dejara de compensar, se irían a otra cosa.
 
+**18. El rescate del banco central evita crashes, y aquí no los agranda.** Si baja los tipos cuando la bolsa cae un 10 % o más, hay unos 7 crashes menos por siglo, de 24 (entre 2,5 y 12,5 menos según la variante), y la peor caída en 20 años pasa del 57 % a alrededor del 50 %. Las burbujas no crecen. La caída se para antes: hay más caídas de entre el 10 y el 20 % y menos de más.
+
+- *De dónde sale:* [experimento 11](11-rescate-del-banco-central/), doce bolsas de 20 años.
+- *Límites:* funciona porque en el modelo 5 una bajada de tipos por sorpresa sube la bolsa en el acto, y eso está puesto en las reglas. Falta la vía por la que podría agrandar crashes futuros: aquí nadie se arriesga más sabiendo que el banco central acudirá. Y el control que tenía que dejar igual el tipo medio se quedó corto (0,3 y 0,7 puntos por debajo): que no sea solo por el dinero barato es un indicio, no una prueba.
+
 ## Lo que une a todos
 
 - **No son pruebas independientes.** Los experimentos 1, 2 y 3 comparten simulaciones.

@@ -67,7 +67,7 @@
   "id": "11-rescate-del-banco-central",
   "titulo": "E11. El rescate del banco central",
   "pregunta": "Cuando la bolsa se hunde, el banco central puede bajar los tipos para rescatarla. ¿Evita así los crashes, o solo los aplaza y los hace más hondos? Para no confundirlo con tener el dinero más barato, se compara también con un banco central que rescata pero, el resto del tiempo, tiene los tipos algo más altos, de modo que el tipo medio sea el mismo.",
-  "resultados": false
+  "resultados": true
  },
  {
   "carpeta": "12-hacia-donde-van-los-genes",
