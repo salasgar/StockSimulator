@@ -21,7 +21,7 @@ if (process.send) process.once('message', obrero); else await principal();
 async function obrero({ dir, t, destino }) {
   process.on('disconnect', () => process.exit(1));
   try {
-    os.setPriority(10);
+    try { os.setPriority(10); } catch { /* ya va con menos prioridad */ }
     const motor = await importarDe(dir, 'motor.js'), { Azar } = await importarDe(dir, 'azar.js'), { FLUJO } = await importarDe(dir, 'contratos.js'), { detectarCrashes } = await importarDe(dir, 'analisis/crashes.js');
     /** El azar de cada inversor, con otra semilla y sin tocar el de la economía ni el de las empresas. */
     class Otro extends Azar { constructor(r) { super(); this.r = r; } sembrar(a, b = 0, c = 0, d = 0, e = 0) { return super.sembrar(a, this.r ? b + 7919 * this.r : b, c, d, e); } }
