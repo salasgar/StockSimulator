@@ -2,7 +2,7 @@
 
 **¿Se alejan los precios de lo que valen las empresas si casi todos se indexan?** Un poco, y solo al final. Con el 10, el 30, el 50 o el 70 % de la gente indexada, los precios se apartan de lo que valen lo mismo. Con el 90 %, un 4,5 % más que con el 10 % (de 0,3 a 9 %). Antes de lanzar se fijó un 5 % como mínimo para decir que «empeoran», así que **se queda en el límite: suben un poco, no está claro que empeoren.**
 
-**Pero frente al control sí se nota.** Si el grupo grande, en vez de indexarse, compra unas pocas empresas y no las toca nunca (comprar y mantener), los precios quedan *más cerca* de lo que valen. Con el 90 % de la gente así, la diferencia con los indexados es de un 14 % (de 5 a 23 %), y es parecida desde el 30 %. **No se sabe por qué** comprar y mantener ayuda a los precios; no estaba previsto.
+**Pero frente al control sí se nota.** Si el grupo grande, en vez de indexarse, compra unas pocas empresas y no las toca nunca (comprar y mantener), los precios quedan *más cerca* de lo que valen que con los indexados. Con el 90 % de la gente así, la diferencia es de un 14 % (de 5 a 23 %), y ya se nota con el 10 %. **No quiere decir que comprar y mantener acerque los precios:** del 10 al 90 % de gente así, no se sabe si cambian. No se sabe de dónde sale la diferencia; no estaba prevista.
 
 **¿Ganan más los que sí miran lo que valen las empresas?** Con indexados, no se ve: con el 90 %, PER, valor intrínseco y contraria ganan lo mismo que con el 10 % (las tres, «no se sabe»).
 
@@ -60,7 +60,7 @@ Con más pasivos la bolsa se mueve más (la volatilidad del índice sube unos 3,
 
 - **Los pasivos no se mueven:** no nace ni muere nadie y nadie cambia de estrategia. En una bolsa de verdad, si indexarse dejara de compensar, la gente se iría a otra cosa.
 - **Diez bolsas de 20 años.** Los cambios que se dicen tienen el intervalo por encima o por debajo de 0, pero los de los precios son pequeños.
-- **No se sabe por qué comprar y mantener deja los precios más cerca de lo que valen,** ni por qué trae más crashes. Una explicación posible: esos inversores retiran de la bolsa para siempre las acciones de unas pocas empresas, y el resto se negocia entre menos gente. No se ha comprobado.
+- **No se sabe por qué con comprar y mantener los precios quedan más cerca de lo que valen que con indexados,** ni por qué hay más crashes. Una explicación posible: esos inversores retiran de la bolsa para siempre las acciones de unas pocas empresas, y el resto se negocia entre menos gente. No se ha comprobado.
 - Las cifras son de **esta** bolsa: los inversores activos que quedan son de 24 estrategias a partes iguales, no los que habría en una real.
 
 # Cómo repetirlo

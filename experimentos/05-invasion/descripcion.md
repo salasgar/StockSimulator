@@ -1,11 +1,11 @@
 # La respuesta
 
-**¿Le va mejor a una estrategia que llega nueva que a la que ya estaba?** Depende casi solo de lo buena que sea cada una por su cuenta. Cinco estrategias ganan al índice o se quedan cerca: comprar y mantener, indexarse, PER, valor intrínseco y el mono, que compra al azar. Las otras cinco pierden: contraria, momentum, growth, multifactor y FOMO. **Cualquiera de las cinco primeras, si llega con unos pocos inversores, gana más que las residentes en las bolsas de las cinco segundas (25 de 25), y ninguna de las cinco segundas lo consigue en las bolsas de las primeras (0 de 25).**
+**¿Le va mejor a una estrategia que llega nueva que a la que ya estaba?** Depende casi solo de lo buena que sea cada una por su cuenta. Cinco estrategias ganan al índice o se quedan cerca: comprar y mantener, indexarse, PER, valor intrínseco y el mono, que compra al azar. Las otras cinco pierden: contraria, momentum, growth, multifactor y FOMO. **Cualquiera de las cinco primeras, si llega con unos pocos inversores, gana más que las residentes en las bolsas de las cinco segundas (25 de 25), y ninguna de las cinco segundas lo consigue en las bolsas de las primeras (0 de 25: en 21 gana claramente menos y en 4 no se sabe).**
 
 **Por parejas**, de las 45:
 
 - en 23, una **domina** a la otra (entra en su bolsa, y la otra no entra en la suya);
-- en 7, **conviven**: cada una, cuando es la que llega, le saca a la residente;
+- en 7, **conviven**: cada una, cuando es la que llega, le saca a la residente (es un indicio: ninguna de las siete pasa en los dos sentidos la corrección por hacer 90 comparaciones);
 - en ninguna **gana la que llegó primero** (que ninguna pueda entrar en la bolsa de la otra);
 - en 15 **no se sabe**.
 
@@ -56,7 +56,11 @@ En negrita, las que invaden (resta positiva con todo el intervalo). Las negativa
 | Gana la primera (0) | — |
 | No se sabe (15) | el resto |
 
-Con la corrección por haber hecho 90 comparaciones (Holm), pasan 47. Con 12 bolsas, para pasarla hacen falta las 12 a favor.
+Con la corrección por haber hecho 90 comparaciones (Holm), pasan 47. Con 12 bolsas, para pasarla hacen falta las 12 a favor. La regla escrita antes de lanzar decía que lo que no la pasara se diría como indicio, y no como resultado. Así quedan las cosas (*añadido al revisar*):
+
+- **De las 25 en que una buena entra en la bolsa de una mala, la pasan 22.** Las otras tres son en la bolsa del momentum: comprar y mantener, PER y valor intrínseco.
+- **De las siete parejas que conviven, ninguna la pasa en los dos sentidos.** Que convivan es un indicio.
+- Los dos grupos, las cinco buenas y las cinco malas, no estaban en la ficha. Salen del experimento 3, donde las primeras quedan entre 0,9 puntos por encima del índice y 1,3 por debajo, y las otras pierden bastante más.
 
 ## El control: la gemela
 

@@ -44,6 +44,8 @@ const sube = NIV.map((n) => analisis.frenteANadie[`L${n}`].crashesSiglo.media);
 if (primero >= 0 && sube.every((x, k) => k === 0 || x >= sube[k - 1] - 1) && sube[primero] < 0.5 * Math.max(...sube)) analisis.umbral += ' (pero los crashes suben poco a poco: crece sin umbral)';
 for (const n of NIV) { const e = analisis.sinVentasFrenteAConVentas[n].crashesSiglo; analisis.ventasObligadas[n] = e.alto < 0 ? 'explican los crashes de más' : 'no los explican'; }
 for (const g of [...Object.values(analisis.frenteANadie), ...Object.values(analisis.sinVentasFrenteAConVentas)]) for (const e of Object.values(g)) delete e.valores;
+// Añadido al revisar: cuánto pesan las ventas que obliga el banco dentro de los crashes (parte de todo lo que venden los inversores), y el peor día de cada crash. Media de todos los crashes de cada nivel.
+analisis.obligadasEnCrash = Object.fromEntries([...a.celda].map(([id, l]) => { const c = l.flatMap((x) => x.extra.crashes); return [id, { crashes: c.length, parte: R(media(c.map((y) => y.llamada + y.recorte))), peorDia: R(media(c.map((y) => y.peorDia || 0))) }]; }));
 const def = { ...a.def, brazos: [...a.def.brazos, ...b.def.brazos] };
 escribir({ def, S, inf, motor: a.motor, modelo: a.lib.VERSION_MODELO, carpeta: AQUI }, valores, 'L1', analisis, { brazos: MEDIDAS, diferencias: ['crashesSiglo', 'peorCaida', 'ruina'] });
 console.log(JSON.stringify({ umbral: analisis.umbral, ventasObligadas: analisis.ventasObligadas, medias: analisis.medias, crashes: Object.fromEntries(Object.entries(analisis.frenteANadie).map(([k, v]) => [k, v.crashesSiglo])),

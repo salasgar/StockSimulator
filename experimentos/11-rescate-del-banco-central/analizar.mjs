@@ -24,6 +24,9 @@ for (const id of ['R1', 'R1c', 'R2', 'R2c']) {
   const f = analisis.frenteASinRescate[id], peor = f.profundidad.bajo > 0 || f.peorCaida.bajo > 0, menos = f.crashesSiglo.alto < 0;
   analisis.veredicto[id] = menos && !peor ? 'evita crashes' : peor ? 'los aplaza y agranda' : 'no hace nada';
 }
+// Añadido al revisar: la burbuja se mide contra lo que valen las empresas con los tipos de hoy, y con tipos más bajos valen más. Esto es lo mismo contra lo que valdrían con los tipos normales: ln(P/V con tipos normales), media de los 20 años.
+const neutral = new Map([...celda].map(([id, l]) => [id, l.map((x) => { const w = x.extra.semanal; return media(w.carestia.map((y, k) => y + w.T[k]).filter(Number.isFinite)); })]));
+analisis.precioConTiposNormales = Object.fromEntries(['R1', 'R1c', 'R2', 'R2c'].map((id) => { const e = efecto(inf, S.map((_, s) => neutral.get(id)[s] - neutral.get('R0')[s])); delete e.valores; return [id, e]; }));
 for (const g of [...Object.values(analisis.frenteASinRescate), ...Object.values(analisis.compensadoFrenteANo)]) for (const e of Object.values(g)) delete e.valores;
 escribir(d, valores, 'R0', analisis);
 console.log(JSON.stringify(analisis, null, 1));

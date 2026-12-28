@@ -32,13 +32,13 @@ Lo que se iba a medir y qué contaría como cada respuesta se escribió antes de
 Entre paréntesis, la diferencia con sin rescate (en puntos, en las caídas). La caída media de un crash solo cuenta las bolsas con crashes en las dos variantes.
 
 - **Las cuatro variantes evitan crashes** según el criterio de la ficha: menos crashes con todo el intervalo, y ni la peor caída ni la caída media empeoran.
-- **Las burbujas no crecen.** Con el rescate grande, incluso, son algo menores.
+- **Las burbujas no crecen.** Con el rescate grande salen algo menores, pero es por cómo se miden: la burbuja es lo que pasa el precio de lo que valen las empresas con los tipos de hoy, y con tipos más bajos valen más. *(Mirado al revisar.)* Comparando con lo que valdrían con los tipos normales, no se ve que los precios cambien con ninguna de las cuatro variantes (ninguna diferencia se distingue de 0).
 - **Algo más de crédito y algo más de movimiento:** el crédito para comprar acciones pasa del 2,3 al 2,5 % de lo que vale la bolsa (+0,2 puntos; 0,1 a 0,4), y la volatilidad del índice sube de 16,4 a entre 17,3 y 18,0 % al año.
 - *(Mirado después.)* Las caídas de más del 20 % a cualquier ritmo bajan de 40 a 32 por siglo; las de entre el 10 y el 20 % suben de 96 a entre 125 y 142. La bolsa rinde lo mismo o algo más (+0,2 a +0,5 puntos al año, sin intervalo claro).
 
 # Hasta dónde llega
 
-- **El rescate funciona aquí porque una bajada de tipos por sorpresa sube la bolsa el mismo día** (un 5,7 % por punto; en Estados Unidos, alrededor de un 4 %). Esa reacción está puesta en las reglas del modelo 5. Con una reacción más floja, el rescate pararía menos caídas.
+- **Lo más probable es que el rescate funcione aquí porque una bajada de tipos por sorpresa sube la bolsa el mismo día** (un 5,7 % por punto; en Estados Unidos, alrededor de un 4 %). Esa reacción está puesta en las reglas del modelo 5, y no se ha probado a quitarla. Con una reacción más floja, es de esperar que el rescate parase menos caídas.
 - **Falta la vía por la que un rescate podría agrandar crashes futuros:** que, sabiendo que el banco central acudirá, la gente se endeude más o se arriesgue más (el «put de la Fed»). Aquí nadie cambia su conducta por eso. Que no se vea no quiere decir que no pase.
 - **El control del tipo medio quedó corto,** como se ha dicho: la comparación con el dinero barato es un indicio, no una prueba.
 - Doce bolsas de 20 años. Lo que pase a más largo plazo (por ejemplo, si los rescates repetidos acaban en algo peor) no se ve aquí.

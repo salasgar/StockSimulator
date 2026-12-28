@@ -4,15 +4,15 @@
 
 **Y los crashes son mucho más hondos.** La peor caída en 20 años pasa del 60 % sin deuda al 80 % con 1,5 veces y a casi el 90 % con 2 o más. Se arruina más gente: del 32 % al 42 % con 1,5 veces y al 56 % con 3.
 
-**¿Es porque el banco obliga a vender?** **No.** Con un banco que no obliga nunca, los crashes son los mismos en todos los niveles (ninguna diferencia se distingue de 0). Se arruina algo menos gente (2 a 3 puntos menos) y, con 2 veces, la peor caída es algo menor. Qué es lo que los trae no se sabe.
+**¿Es porque el banco obliga a vender a quien debe demasiado?** **No parece.** Con un banco que no lo hace nunca, hay los mismos crashes o alguno más (ninguna diferencia se distingue de 0). Con 2, 3 y 4 veces está bastante claro: esas ventas explicarían, como mucho, un tercio de los crashes de más. Con 1,5 veces no tanto: podrían explicar algo más de la mitad. Se arruina algo menos gente (2 a 3 puntos menos) y, con 2 veces, la peor caída es algo menor. Qué es lo que los trae no se sabe.
 
-**¿Era lo que se esperaba?** En parte. Se esperaba que hasta 1,5 veces no se notara, y con 1,5 ya se nota. Se esperaba que con 3 y 4 veces apareciera en alguna bolsa la burbuja sin freno del experimento 14, y no ha aparecido en ninguna. Y se esperaba que sin ventas obligadas hubiera menos crashes, y hay los mismos.
+**¿Era lo que se esperaba?** En parte. Se esperaba que hasta 1,5 veces no se notara, y con 1,5 ya se nota. Se esperaba que con 3 y 4 veces apareciera en alguna bolsa la burbuja sin freno del experimento 14, y no ha aparecido en ninguna. Y se esperaba que sin ventas obligadas hubiera menos crashes, y no se ven menos.
 
 # Qué se ha hecho
 
 Bolsas inventadas de 1000 inversores y 40 empresas. Durante los 5 años de preparación, todo de fábrica; al acabar, se abre el crédito a todos y el banco puede prestar mucho (hasta el 50 % de lo que vale la bolsa y 10 veces su capital). A cada inversor le toca al azar cuánto quiere endeudarse; la mitad, nada. Lo único que cambia entre variantes es cuánto deja pedir el banco: 1 vez lo que se tiene (es decir, nada), 1,25; 1,5; 2; 3 o 4 veces. Es el montaje con que acabó el [experimento 14](../14-apalancamiento/), con más niveles y más bajos. Después, 20 años que se miden.
 
-Para saber si lo que pasa se debe a las ventas que obliga el banco, los niveles de 1,25 a 4 se repiten con un banco que no obliga nunca: no pide más garantías y no recorta el crédito ya dado (la misma copia del modelo que en el experimento 14). Y, como referencia, las reglas de fábrica.
+Para saber si lo que pasa se debe a las ventas que obliga el banco, los niveles de 1,25 a 4 se repiten con un banco que no obliga a vender por la deuda: no pide más garantías y no recorta el crédito ya dado (la misma copia del modelo que en el experimento 14). Los embargos por no pagar los gastos siguen, en los dos casos; son una de cada diez mil ventas. Y, como referencia, las reglas de fábrica.
 
 10 bolsas por variante, las mismas en todas. Lo que se iba a medir y qué contaría como cada respuesta se escribió antes de lanzar. Entre paréntesis, el intervalo del 95 %.
 
@@ -43,12 +43,13 @@ Para saber si lo que pasa se debe a las ventas que obliga el banco, los niveles 
 | 3 veces | +2,5 (−6,0 a 10,5) | −0,9 puntos | −2,5 puntos (−4,1 a −1,1) |
 | 4 veces | +1,5 (−5,0 a 8,0) | +0,6 puntos | −1,9 puntos (−4,2 a 0,8) |
 
-Las ventas que obliga el banco son muy pocas: menos del 2 % de todas las ventas forzosas, incluso con 4 veces. Quitarlas no cambia los crashes.
+Las ventas que obliga el banco son pocas en el total: menos del 2 % de todo lo que venden los inversores, incluso con 4 veces. *(Mirado al revisar.)* **Dentro de los crashes pesan más:** con 2 veces son el 3 % de lo que se vende, y el 22 %, de media, en el peor día de cada crash; con 4 veces, el 9 % y el 45 %. Aun así, al quitarlas no se ven menos crashes.
 
 # Hasta dónde llega
 
-- **«Mucho crédito» sigue siendo mucho:** con 1,5 veces, el 5 % de lo que vale la bolsa; en Estados Unidos, alrededor del 2 %. Con el poco crédito de fábrica (2,4 %) no hay ningún crash de más. Lo que se mide es qué pasa si el banco presta todo lo que se le pida hasta ese tope.
-- **No se sabe qué trae los crashes de más.** No son las ventas obligadas. Puede ser que quien está endeudado reduzca su deuda por su cuenta cuando la bolsa baja (compra al subir y vende al bajar), o los embargos de los que se arruinan. No se ha medido.
+- **«Mucho crédito» sigue siendo mucho:** con 1,5 veces, el 5 % de lo que vale la bolsa; en Estados Unidos, alrededor del 2 %. Con el poco crédito de fábrica (2,4 %) aquí no se ve ningún crash de más. Lo que se mide es qué pasa si el banco presta todo lo que se le pida hasta ese tope.
+- **Con el experimento 14 no cuadra una cosa.** Allí, el poco crédito de fábrica traía 4,7 crashes más por siglo que no tener ninguno (1,7 a 8,0); aquí, ninguno (−3,0 a 3,5). Son otras bolsas, y aquí el crédito solo se cierra al acabar la preparación. No está claro si trae alguno.
+- **No se sabe qué trae los crashes de más.** No parece que sean las ventas obligadas. Puede ser que quien está endeudado reduzca su deuda por su cuenta cuando la bolsa baja (compra al subir y vende al bajar), o los embargos de los que se arruinan. No se ha medido.
 - **Diez bolsas de 20 años.** Que con 3 y con 4 veces salga lo mismo puede ser porque el tope del banco se alcanza; no se ha comprobado.
 - El interés es el mismo para todos, deban lo que deban, y nadie aprende a pedir menos.
 

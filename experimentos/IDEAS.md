@@ -12,8 +12,14 @@ Las hipótesis se escriben aquí solo cuando ayudan a entender la pregunta. **Na
 | [E1](01-se-parece-a-una-bolsa/) | ¿Se parece a una bolsa? | 1 |
 | [E2](02-liga-de-monos/) | ¿Cuánto gana la mejor por pura suerte? | 2 y 6 |
 | [E3](03-que-estrategia-es-mejor/) | ¿Qué estrategia es mejor? | 2 y 6 |
+| [E5](05-invasion/) | ¿Quién desplaza a quién? | 2 |
+| [E6](06-cuanta-indexacion/) | ¿Cuánta indexación aguanta un mercado? | 10 |
 | [E7](07-por-que-hay-crashes/) | ¿Por qué hay crashes? | 3 y 9 |
 | [E8](08-moda-o-banco-central/) | ¿Qué hincha más las burbujas: la moda o el banco central? | 4, 5 y 7 |
+| [E9](09-se-extingue-el-fomo/) | ¿Se extingue el FOMO? | 4, 6 y 7 |
+| [E10](10-cuanto-credito/) | ¿Cuánto crédito es demasiado? | 9 |
+| [E11](11-rescate-del-banco-central/) | ¿El rescate del banco central evita los crashes o los agranda? | 5 |
+| [E12](12-hacia-donde-van-los-genes/) | ¿Hacia dónde evolucionan los genes? | 6 |
 | [E13](13-derivados/) | ¿Las opciones y los futuros dan estabilidad o provocan crashes? | 3 |
 | [E14](14-apalancamiento/) | ¿Compensa endeudarse para invertir, y provoca crashes? | 6 y 9 |
 
@@ -38,68 +44,26 @@ ruinas).
 - **Se mide:** cuánto baja la ventaja al subir la parte, y con qué parte se anula.
 - **Coste:** es el más largo de la lista. Se puede empezar por diez estrategias.
 
-### E5. ¿Quién desplaza a quién?
-
-*Característica 2.* Diez estrategias, de dos en dos: una tiene el 80 % del dinero, la otra llega con el 2 % y el resto son monos, para que haya con quién negociar.
-Después, al revés. Son 90 combinaciones.
-
-- **Control:** un mono que invade a otro mono.
-- **Se mide:** si la que llega gana ventaja. Hay tres finales posibles: una domina siempre, conviven (cada una crece cuando es rara) o gana la que estaba antes.
-
 ### El torneo largo
 
-*Característica 2.* Todas las estrategias a la vez, con selección, durante 200 años.
+*Característica 2.* Todas las estrategias a la vez, con selección, durante 200 años. El programa no llega: hacia los 120-180 años, el dinero o las acciones pasan de los números que admite. Habría que ampliarlo o quedarse en 100.
 
 - **Control:** la liga de monos, igual de larga.
 - **Se mide:** cuántas estrategias de peso quedan al final y si son las mismas en todas las semillas.
 
-### E6. ¿Cuánta indexación aguanta un mercado?
-
-*Característica 10.* Con un 10, 30, 50, 70 y 90 % del dinero indexado.
-
-- **Control:** lo mismo, pero con inversores que compran y mantienen en vez de indexarse. Así se separa «indexarse» de «no operar».
-- **Se mide:** cuánto se separan los precios de lo que valen las empresas, cuánto ganan de más quienes las analizan, cuánto se negocia y cuántos crashes hay
-  por década.
-
-### E9. ¿Se extingue el FOMO?
-
-*Características 4, 6 y 7.* Si quien compra por miedo a quedarse fuera pierde dinero, la selección debería acabar con él, y quizá con las burbujas. ¿O vuelve con
-las mutaciones y con cada generación de inversores nuevos? Selección encendida, 200 años, con y sin oleadas de gente nueva cuando la bolsa sube.
-
-- **Control:** el mismo mercado con las partes de cada estrategia sujetas.
-- **Se mide:** la parte del dinero en manos del FOMO y lo que se paga de más, década a década, y cuál de las dos va por delante.
-
-### E10. ¿Cuánto crédito es demasiado?
-
-*Característica 9.* Se deja pedir prestado hasta 1; 1,25; 1,5; 2; 3 y 4 veces lo propio. El [experimento 14](14-apalancamiento/) contesta una parte: mucho crédito para todos trae más crashes. Falta saber si hay un escalón o una cuesta, y cuántos se deben a las ventas forzosas. Hay que subir los topes del crédito cuando acaben los años de preparación, no antes.
-
-- **Control:** los mismos préstamos, pero sin ventas forzosas. Si el peligro está en la obligación de vender, y no en la deuda, tiene que notarse.
-- **Se mide:** crashes por siglo, ventas forzosas, ruinas y pérdidas del banco. Se busca si hay un escalón o una cuesta.
-
-### E11. ¿El rescate del banco central evita los crashes o los agranda?
-
-*Característica 5.* Con y sin un banco central que baja los tipos cuando la bolsa cae, **con el mismo tipo medio** en los dos casos. Si no, se confundiría
-rescatar con tener el dinero barato.
-
-- **Se mide:** cuántos crashes hay **y** cuánto caen, el crédito medio y lo que se paga de más.
-
-### E12. ¿Hacia dónde evolucionan los genes?
-
-*Característica 6.* 200 años con comisiones del 0, 0,1, 0,5 y 1 %. ¿Se acaba operando menos cuando operar es caro? ¿Cuántos meses de gastos conviene guardar? ¿Qué PER se
-considera barato?
-
-- **Control:** los genes testigo, que no sirven para nada.
-- **Se mide:** la media de cada gen a lo largo del tiempo, frente a lo que se mueven los testigos.
-
 ## Lo que han dejado abierto los experimentos hechos
 
-Los cuatro fallos que señalaron los primeros experimentos se corrigieron en el modelo 5, y los cinco experimentos se han repetido con él. Lo que sigue es lo que queda por contestar.
+Los cuatro fallos que señalaron los primeros experimentos se corrigieron en el modelo 5, y los cinco primeros experimentos se han repetido con él. Lo que sigue es lo que queda por contestar.
 
 | Qué queda | Qué se ve | Qué habría que hacer |
 |---|---|---|
 | **Las baratas rinden demasiado** | El modelo 5 no lo ha corregido: entre las empresas baratas y las caras hay unos 10 puntos al año; en la bolsa real, unos 5 | Averiguar por qué nadie corrige esa diferencia. Afecta a lo que se dice de comprar barato y de comprar y mantener |
 | **Por qué gana comprar y mantener** | Con el modelo 4, una copia de la bolsa entera, sin tocarla, también le ganaba al índice. Con el 5 no se ha repetido | Repetir esa copia con el modelo 5 y probar qué pasa si lo hace la mitad de la gente |
 | **El dinero barato quita dinero** | Si nadie mira los tipos, bajarlos abarata la bolsa casi un 3 %: los depósitos pagan menos | Añadir a quien le pasa lo contrario: gente y empresas que deben dinero |
+| **Los experimentos 5, 6 y 9 a 12, sin las noticias de fuera** | Se han hecho solo con las reglas normales, y las reglas comunes de arriba piden repetirlos | Repetir lo principal de cada uno con las noticias apagadas y, en el 5, con la misma exposición para todos |
+| **Qué hace la selección con el FOMO** | Sin selección también se queda sin dinero, así que el control del experimento 9 no sirve para saberlo | Otro control, en el que el FOMO no pueda perder su parte |
+| **Por qué el crédito trae crashes** | No parece que sea porque el banco obligue a vender (experimento 10) | Mirar si quien debe reduce su deuda por su cuenta cuando la bolsa baja, y qué pasa con lo que venden los que se arruinan |
+| **Si el rescate funciona solo por la sorpresa** | El rescate evita crashes, y una bajada por sorpresa sube la bolsa en el acto (experimento 11) | Repetirlo con los inversores sin mirar los tipos, y con gente que se arriesgue más porque cuenta con el rescate |
 
 ### E8 ter. ¿Cuánto dinero FOMO hace falta?
 
