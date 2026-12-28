@@ -1,0 +1,128 @@
+# La respuesta
+
+**¿Compensa endeudarse?** Depende de cuánto crédito haya en toda la bolsa, no solo de cuánto pida uno.
+
+- **Con el poco crédito de fábrica, un poco:** 0,3 puntos más al año, ya pagados los intereses (de 0,1 a 0,4), y se arruinan los mismos.
+- **Con mucho crédito y hasta 2 veces lo que se tiene, no:** 1,8 puntos menos al año (de 1,3 a 2,2). En 25 años se arruina el 66 % de los que quieren deuda y el 39 % de los que no, con las mismas estrategias.
+- **Con mucho crédito y hasta 10 veces, sí, pero porque la bolsa se rompe:** 6,6 puntos más (de 4,0 a 8,0), dentro de una burbuja que multiplica los precios por cientos y que aquí nada frena. No vale como consejo ni como predicción.
+- **Hasta 5 veces, no se sabe:** unas bolsas caen en esa burbuja y otras no.
+
+**¿La selección natural favorece la deuda?** La castiga con 2 veces y la favorece con 10, por lo mismo. Con 5 no se sabe.
+
+**¿Hay más crashes?** Sí, y más hondos, cuando se juntan las dos cosas: que cualquiera pueda endeudarse y que el banco preste mucho. **Frente a las reglas de fábrica, ninguna de las dos por separado los trae.** Comparado con que nadie se endeude, de 23 crashes por siglo se pasa a 30 (+7; de 2 a 11), y la peor caída en 25 años, del 54 al 70 %.
+
+**¿Y el banco?** No quiebra por esto, si el crédito se abre al acabar los años de preparación. En la primera tanda sí quebraba, pero era culpa de cómo se montó el experimento.
+
+**¿Era lo que se esperaba?** Que con 5 y 10 veces hubiera más ruina y no compensara, sí se esperaba, y con 10 ha salido lo contrario. La burbuja no se había previsto.
+
+# Qué se ha hecho
+
+Bolsas inventadas de 1000 inversores y 40 empresas, 25 años cada una. Al empezar a medir, a cada inversor le toca al azar cuánto quiere endeudarse: la mitad, nada. Así, en cada estrategia hay gente idéntica con deuda y sin ella, en la misma bolsa y a la vez. Eso es lo que se compara. Quien se arruina cuenta como dinero perdido: no se mira solo a los que sobreviven.
+
+**Más gente endeudada no es lo mismo que más crédito.** De fábrica, el banco presta como mucho el 3 % de lo que vale la bolsa, y ese tope se agota enseguida, lo pida quien lo pida. «Mucho crédito» es subirlo al 50 %. Se probó cada cosa por su lado y las dos juntas.
+
+16 bolsas de cada para lo principal, 12 sin las noticias de fuera que cambian lo que se le pide a la bolsa, y 8 para los tipos de interés y los derivados. Lo que se iba a medir se escribió antes de lanzar. Lo añadido después lleva su aviso. Entre paréntesis, el intervalo del 95 %.
+
+# Lo que ha salido
+
+## Endeudarse o no, con la misma estrategia
+
+| Cuánto deja pedir el banco | Gana de más al año, en puntos | Arruinados con deuda | Arruinados sin deuda | De cada 100 endeudados, acaban por delante de uno igual sin deuda |
+|---|---|---|---|---|
+| Hasta 2 veces, poco crédito (de fábrica) | **+0,3** (0,1 a 0,4) | 37 % | 37 % | 55 |
+| Hasta 2 veces, mucho crédito | **−1,8** (−2,2 a −1,3) | 66 % | 39 % | 35 |
+| Hasta 5 veces, mucho crédito | +1,0 (−2,4 a 4,4) | 75 % | 60 % | 45 |
+| Hasta 10 veces, mucho crédito | **+6,6** (4,0 a 8,0) | 62 % | 74 % | 63 |
+
+- **La suerte sola no explica las diferencias grandes.** Repartiendo a la gente en dos mitades por un gen que no sirve para nada, la diferencia es de 0,1 puntos (−0,1 a 0,3) con 2 veces, y de 0,4 (−0,1 a 0,9) con 10. Los 0,3 de fábrica son pequeños: con ese mismo gen salen 0,1 (0,0 a 0,3).
+- **Sin las noticias de fuera sale lo mismo** con 2 veces (−1,6) y con 10 (+6,2). Con 5 sí compensa (+5,1; 1,7 a 7,3), porque caen en la burbuja 11 bolsas de 12.
+- **Cuanta más deuda, peor.** Con 2 veces y mucho crédito, a los que quieren poca les cuesta 0,4 puntos al año y a los que quieren mucha, 3,6. De estos se arruina el 82 %.
+- **Arruinarse es fácil también sin deuda:** el 36 % cuando nadie puede endeudarse, porque todos tienen gastos fijos. Lo que importa es la diferencia.
+- **Muchos quieren deuda y no la usan,** porque su estrategia deja parte del dinero parado. Los que quieren deuda la tienen la mitad del tiempo.
+- **La estrategia Apalancado**, que siempre se ha endeudado, pierde 0,8 puntos al año frente a indexarse, que compra lo mismo sin deuda (0,2 a 1,5; reglas de fábrica).
+
+## La burbuja
+
+*(Separar las bolsas con burbuja y sin ella se decidió después de ver los resultados.)*
+
+Con hasta 10 veces, la bolsa sube sin parar en las 16 bolsas: al menos uno de cada diez días, el precio pasa de 100 veces los beneficios (sin deuda, ese listón no llega a 27 en ninguna bolsa) y el índice acaba multiplicado por 280 en la bolsa de en medio. Si sube, los que deben valen más, el banco les deja más y compran más. Con hasta 5 veces pasa en 9 de 16. Con 2, en ninguna.
+
+| Con hasta 5 veces | Ventaja de endeudarse | Peor caída |
+|---|---|---|
+| Las 9 bolsas con burbuja | +7,0 puntos al año | −56 % |
+| Las 7 sin ella | −4,5 puntos al año | −88 % |
+
+**¿Acaba estallando?** Se repitieron 8 bolsas durante 40 años (añadido después). Con 10 veces solo estalló en una; con 5, de las tres que entraron, cayó más del 99 % en dos, y en una de ellas no quedó ningún inversor. En las otras seguía hinchándose. Una bolsa de verdad no puede valer miles de veces más mientras la economía sigue igual: al modelo le falta lo que lo impediría. Nadie puede apostar contra ella vendiendo lo que no tiene, y el banco presta según el precio, sin mirar si es un disparate.
+
+**En la burbuja también pierde quien no se endeuda:** los gastos de todos suben con la riqueza media, y quien se queda atrás no llega. Por eso se arruina el 74 %.
+
+## La selección natural
+
+El rasgo de endeudarse se hereda. Se compara con 200 genes testigo, que se heredan igual y no hacen nada. Va de 0 a 1, y la media empieza en 0,5.
+
+| | Cambio en 25 años, además del de los testigos | Al final quieren deuda |
+|---|---|---|
+| De fábrica, abierto a todos | +0,01 (0,00 a 0,01) | 50 % |
+| Mucho crédito, hasta 2 veces | **−0,07** (−0,09 a −0,06) | 38 % |
+| Hasta 5 veces | +0,04 (−0,06 a 0,14) | 53 % |
+| Hasta 10 veces | **+0,22** (0,18 a 0,24) | 79 % |
+
+Los primeros cinco años engañan: con 5 veces el rasgo sube al principio en casi todas las bolsas, y donde no hay burbuja se desploma con el primer hundimiento.
+
+## Crashes
+
+Caídas de un 20 % o más en dos meses, por siglo, y la mayor caída del índice en los 25 años.
+
+| Qué se compara | Crashes sin eso | Cuántos más | Peor caída | Bolsas |
+|---|---|---|---|---|
+| **Todos con mucho crédito, frente a nadie** (media de 2, 5 y 10 veces) | 23 | **+7,2** (2,4 a 11,1) | de −54 a −70 % | 16 |
+| Solo hasta 2 veces | 23 | +11,0 (6,5 a 15,0) | de −54 a −83 % | 16 |
+| Solo hasta 5 veces | 23 | +10,3 (2,5 a 17,5) | de −54 a −76 % | 16 |
+| Solo hasta 10 veces | 23 | +0,3 (−7,5 a 9,3) | de −54 a −50 % | 16 |
+| Lo primero, sin noticias de fuera | 8 | +8,8 (3,4 a 15,6) | de −43 a −64 % | 12 |
+| **Más gente, con el mismo crédito** (de fábrica) | 27 | −1,7 (−4,7 a 1,7) | de −57 a −55 % | 12 |
+| El poco crédito de fábrica, frente a nadie | 22 | +4,7 (1,7 a 8,0) | de −53 a −57 % | 12 |
+
+Hasta el poco crédito de fábrica trae alguno más que no tener ninguno, aunque casi no los hace más hondos. Con 10 veces no salen más en 25 años: la burbuja aún no ha estallado en casi ninguna bolsa.
+
+**Un fallo del montaje, y su arreglo (añadido después).** Los cinco primeros años, de preparación, no se miden y nadie desaparece aunque lo pierda todo. Con el tope subido desde el primer día, los de la estrategia Apalancado se hundían entonces y al acabar se arruinaban todos a la vez. Eso daba más crashes en los dos primeros años, y también la quiebra del banco. Se repitió abriendo el crédito al acabar la preparación, con 12 bolsas, frente a las reglas de fábrica:
+
+| Desde que acaba la preparación | Crashes de más por siglo | Peor caída |
+|---|---|---|
+| Mucho crédito, pero solo para Apalancado (hasta 2 veces) | +1,0 (−2,0 a 4,3) | de −57 a −62 % |
+| Lo mismo, hasta 5 veces | +2,3 (−0,7 a 5,7) | de −57 a −65 % |
+| **Mucho crédito para todos** (media de 2, 5 y 10 veces) | **+13,0** (7,3 a 20,1) | de −57 a −81 % |
+
+Sale más claro que en la primera tanda. También cambia lo de 5 veces: así no compensa (−3,0 puntos; −4,7 a −0,6), y solo hay burbuja en 2 de 12. Con 2 veces (−1,7) y con 10 (+4,4; 0,9 a 7,4) se repite lo de antes.
+
+**¿Es por las ventas que obliga el banco?** En parte, y no parece lo principal. En los crashes, de lo que venden los inversores, el banco obliga a vender el 2 % con 2 veces y el 11 % con 5. En una copia del modelo en que nunca obliga, las peores caídas son 10 puntos menos hondas (3 a 20). En el número de crashes no se puede decir si cambia algo (+0,7; −14,8 a 11,3). Quien se endeuda también vende por su cuenta cuando baja, para no pasarse de su propio límite.
+
+## ¿Depende de lo barato que esté el dinero?
+
+**Con 8 bolsas no se puede saber.** Con los tipos 2 puntos más bajos, endeudarse sale 3,2 puntos mejor que con 2 más altos, pero podría ir de −0,2 a 8,0. En los crashes, el margen es de más de 20 por siglo hacia cada lado. Tampoco se sabe si los derivados cambian algo (8 bolsas): con ellos, abrir el crédito a todos también hace más honda la peor caída (de −55 a −78 %).
+
+## El banco
+
+| | Bolsas en que quiebra | Pierde al año con los arruinados, en parte de la bolsa |
+|---|---|---|
+| Nadie se endeuda, o reglas de fábrica | 0 de 16, 0 de 12 | 0,09 %, 0,10 % |
+| Mucho crédito desde el primer día, solo Apalancado o todos | 33 de 48, y 33 de 48 | 0,09 %, 0,09 % |
+| Mucho crédito al acabar la preparación, solo Apalancado | 0 de 24 | 0,11 % |
+| Mucho crédito al acabar la preparación, todos | **0 de 36** | 0,14 % |
+
+Quiebra igual con «todos» que con «solo Apalancado», en las mismas bolsas: es la ruina en bloque del final de la preparación. Después aguanta incluso caídas del 90 %, aunque su capital llega a quedarse en la mitad que con las reglas de fábrica. Tampoco quiebra más en la copia del modelo en que no puede obligar a vender. **No quiere decir que un banco de verdad aguantara:** aquí se da de baja a quien debe más de lo que tiene ese mismo día, y el banco solo pierde la diferencia.
+
+# Hasta dónde llega
+
+- **«Mucho crédito» es mucho:** de media, el 6 % de la bolsa con 2 veces y casi el 20 % con 10, con picos de más del 35 %. En Estados Unidos, el crédito para comprar acciones ronda el 2 %. De fábrica, aquí, el 2,5 %.
+- **Las burbujas de 5 y 10 veces no son creíbles.** Lo que sale de ellas dice qué le pasa a este modelo sin frenos, no qué pasaría en una bolsa.
+- El interés es el mismo para todos, deban lo que deban. En la realidad, a quien debe más le cobran más.
+- Los inversores representan grupos, no personas, y su deuda no cambia a lo largo de su vida: nadie aprende a pedir menos.
+- «Con deuda» quiere decir que la quiere. Compara la intención, no lo que cada uno acaba debiendo.
+
+# Cómo repetirlo
+
+- `node experimentos/14-apalancamiento/lote.mjs`: las 244 simulaciones de la ficha, unas dos horas con 2 procesos.
+- `node experimentos/14-apalancamiento/sin-ventas.mjs`: las 24 en que el banco no obliga a vender, en una copia del modelo.
+- Añadidas después: `lote.mjs --experimento` con `largo/experimento.json` (24, a 40 años) y con `tras-el-rodaje/experimento.json` (60, con el crédito abierto al acabar la preparación).
+- `node experimentos/14-apalancamiento/analizar.mjs --ver`: escribe `resultados.json`.
