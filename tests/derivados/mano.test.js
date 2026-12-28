@@ -7,7 +7,7 @@ import { K, CTA, CONCEPTO, DER, FUND, FUND_N, MOTIVO, SUCESO } from '../../js/mo
 import { mover, repartirPorAcciones, vaciarLibro } from '../../js/motor/libro.js';
 import { mesa, camara, posicionDe, partirContratos, cobrarDeuda, altaInversor, patrimonio, mediaHorquilla, tasa, FASE } from '../../js/motor/mundo.js';
 import { abrirDerivados, negociarDerivados, cerrarDerivados } from '../../js/motor/derivados/derivados.js';
-import { objetivoCapital } from '../../js/motor/derivados/mesa.js';
+import { inaugurar, medirCapital, objetivoCapital } from '../../js/motor/derivados/mesa.js';
 import { pasoSucesos } from '../../js/motor/economia/sucesos.js';
 import { pasoRiesgos } from '../../js/motor/banca/riesgos.js';
 import { arruinar } from '../../js/motor/evolucion/poblacion.js';
@@ -190,6 +190,19 @@ test('quiebra de la mesa con el banco sin capital: el banco no pone un céntimo,
   while (m.dia < d.abreDia) { avanzarDia(m); cuadra(m, `día ${m.dia}`); assert.equal(d.fase, FASE.CERRADO); for (let o = 0; o < m.libro.n; o++) if (m.libro.motivo[o] === MOTIVO.COBERTURA) vende++; }
   assert.ok(vende > 0 || acciones === 0, 'la mesa nueva deshace la cobertura de la vieja');
   avanzarDia(m); assert.equal(d.fase, FASE.ABIERTO); assert.ok(m.sucesos.some((s) => s.tipo === SUCESO.MESA && s.quien === 'reapertura')); cuadra(m);
+});
+
+test('reapertura: si la mesa nueva ha perdido todo deshaciendo lo heredado, vuelve a tener medio capital; si le queda algo, nadie pone nada', () => {
+  for (const [queda, toca] of [[-1e6, true], [1e6, false]]) {
+    const m = mundoAbierto(), d = m.deriv, t = mesa(m);
+    d.fase = FASE.CERRADO; d.quiebras = 1;
+    medirCapital(m); ponerSaldo(m, t, m.saldo[t] - Math.round(d.capital) + queda); medirCapital(m);
+    const puesto = d.puesto;
+    inaugurar(m);
+    assert.equal(d.fase, FASE.ABIERTO);
+    if (toca) assert.ok(Math.abs(d.capital / (0.5 * objetivoCapital(m)) - 1) < 1e-6 && d.puesto > puesto); else assert.equal(d.capital, queda);
+    cuadra(m);
+  }
 });
 
 test('bipartición: el contrato impar se lo queda la madre, y las deudas se parten al céntimo', () => {

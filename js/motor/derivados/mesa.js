@@ -308,6 +308,8 @@ export function quebrarMesa(m) {
 export function inaugurar(m) {
   const d = m.deriv, primera = d.fase === FASE.SIN_ABRIR;
   if (primera) { dotarCuenta(m, mesa(m), objetivoCapital(m)); medirCapital(m); }
+  // la nueva heredó las acciones de la que quebró: si al deshacerlas se ha quedado sin nada, vuelve a poner el dinero quien lo puso, que si no quebraría esta misma noche
+  else if (d.capital <= 0) { dotarCuenta(m, mesa(m), CAPITAL_NUEVO * objetivoCapital(m) - d.capital); medirCapital(m); }
   d.fondo += dotarCuenta(m, camara(m), FONDO_INICIAL * m.mercado.capitalizacion - d.fondo);
   d.fase = FASE.ABIERTO;
   anunciar(m, primera ? 'apertura' : 'reapertura', d.capital);
