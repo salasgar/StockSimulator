@@ -1,0 +1,48 @@
+{
+ "id": "09-se-extingue-el-fomo",
+ "titulo": "E9. ¿Se extingue el FOMO?",
+ "pregunta": "Con la selección natural encendida durante mucho tiempo, ¿desaparecen los inversores que compran por miedo a quedarse fuera (FOMO), y con ellos las burbujas y los crashes? ¿O vuelven, porque la mutación y las oleadas de novatos los traen de nuevo?",
+ "hipotesis": "Escrita antes de lanzar. Sin oleadas, el FOMO pierde casi toda su cuota de dinero en las primeras décadas (en el experimento 3 se arruina en tres de cada cuatro bolsas), pero no llega a cero porque la mutación lo resiembra; las burbujas y los crashes casi no cambian, porque ya con la composición de fábrica el FOMO tiene muy poco dinero (hallazgo 13). Con oleadas, la cuota del FOMO sube y baja con la bolsa y hay algo más de crashes que sin ellas. El desfase entre la cuota del FOMO y la burbuja será pequeño y poco claro.",
+ "control": "la composición sujeta: sin nacimientos ni muertes, y cada uno gasta la misma parte de lo que tiene. Ahí el FOMO no puede extinguirse, así que lo que cambie con la selección es efecto de la selección.",
+ "criterio": [
+  "Tres brazos: selección encendida (de fábrica), selección con oleadas de novatos (evolucion.oleada 0,1) y composición sujeta. 5 años de rodaje y 200 útiles si el motor aguanta; si no, los que aguante, dicho. 6 bolsas (2901-2906).",
+  "Medida principal: cuota de dinero del FOMO en la última década, frente a la composición sujeta, semilla a semilla. SE EXTINGUE si con selección queda por debajo del 0,5 % de media en la última década y por debajo de la sujeta con todo el intervalo. RETROCEDE si está por debajo con todo el intervalo pero por encima del 0,5 %. NO RETROCEDE si no.",
+  "Burbujas: burbuja media (Ā, la media de la parte positiva de B = ln(P/V) − b0, con P y V de toda la bolsa, cada semana) y crashes por década. Para que los tres brazos se midan con la misma vara, b0 es el de la composición sujeta en la misma semilla (la mediana de ln(P/V) en sus 200 años): con el b0 de cada simulación, una bolsa que se encarece despacio parecería en burbuja al final y barata al principio. ACABA CON LAS BURBUJAS si Ā de las décadas 11-20 es menor que la de la composición sujeta en las mismas décadas con todo el intervalo; lo mismo con los crashes. VUELVEN CON LAS OLEADAS si con oleadas Ā o los crashes de las décadas 11-20 superan a los de la selección sin oleadas con todo el intervalo.",
+  "Desfase: correlación, año a año, entre la cuota del FOMO y la burbuja media de ese año, con la cuota adelantada o retrasada de −5 a +5 años; se da el retraso con más correlación, de mediana entre semillas. Es descriptivo: no se le pide intervalo.",
+  "Con seis bolsas el intervalo es aproximado, y se dice.",
+  "Modelo 5, derivados y crédito para todos apagados."
+ ],
+ "version": 1,
+ "base": {},
+ "brazos": [
+  {
+   "id": "seleccion",
+   "nombre": "Selección natural encendida",
+   "cambios": {}
+  },
+  {
+   "id": "oleadas",
+   "nombre": "Selección y oleadas de novatos",
+   "cambios": {
+    "evolucion.oleada": 0.1
+   }
+  },
+  {
+   "id": "sujeta",
+   "nombre": "Composición sujeta (control)",
+   "cambios": {
+    "evolucion.biparticion": false,
+    "evolucion.ruina": false,
+    "banco.fuga": "proporcional"
+   }
+  }
+ ],
+ "semillas": "2901-2906",
+ "anios": 200,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "burbujas.burbujaMedia"
+ ],
+ "principal": "crashesDecada"
+}

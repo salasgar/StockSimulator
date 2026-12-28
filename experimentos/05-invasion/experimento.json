@@ -1,0 +1,943 @@
+{
+ "id": "05-invasion",
+ "titulo": "E5. Invasión: ¿quién desplaza a quién?",
+ "pregunta": "Si casi todos los inversores siguen una estrategia (la residente, el 80 % de la gente) y llega un grupo pequeño con otra (la invasora, el 2 %), ¿le va mejor a la recién llegada que a las residentes? Con las diez estrategias principales, las 90 parejas: ¿hay alguna que se imponga a todas, parejas que conviven (cada una invade a la otra) o casos en que gana la que llegó primero (ninguna invade a la otra)?",
+ "hipotesis": "Escrita antes de lanzar. Comprar y mantener invade a casi todas, porque es la que más gana con la mezcla normal (experimento 3). FOMO, momentum y stop-loss no invaden a nadie. Habrá pocas parejas que se invaden mutuamente; si alguna, entre value (PER, valor intrínseco, contraria) y las que persiguen precios (momentum, FOMO), porque las de valor ganan cuando los precios se alejan del valor y las de tendencia cuando hay inercia. Con 4 bolsas, la mayoría de las 90 parejas saldrán «no se sabe».",
+ "control": "el mono que invade al mono: dos etiquetas de la misma estrategia, 80 % y 2 %. Toda ventaja ahí es suerte, y su intervalo da el tamaño del ruido de un grupo de 20 inversores en 10 años.",
+ "criterio": [
+  "Montaje (doc. 3, apartado 3.3): residente 80 %, invasora 2 %, y un 18 % de monos fijo para que haya con quién negociar. Selección apagada: no nace ni muere nadie, y cada uno gasta la misma parte de lo que tiene (fuga proporcional), para que las cuotas sean las que se ponen. 5 años de rodaje y 10 útiles.",
+  "Medida principal: ventaja de la invasora sobre la residente = ventaja de la invasora menos ventaja de la residente (puntos al año, rentabilidad neta en logaritmos frente al índice), semilla a semilla; intervalo del 95 % remuestreando semillas.",
+  "A INVADE A B si esa diferencia (A recién llegada, B residente) es positiva con todo el intervalo. NO INVADE si es negativa con todo el intervalo. NO SE SABE si el intervalo incluye el 0.",
+  "Por parejas, solo con las que se saben en los dos sentidos: A DOMINA a B si A invade a B y B no invade a A. CONVIVEN si cada una invade a la otra. GANA LA PRIMERA si ninguna invade a la otra.",
+  "Las 90 pruebas se dan también con la corrección de Holm; lo que no la pase se dice como indicio, no como resultado.",
+  "Control: si el mono que invade al mono sale con todo el intervalo lejos de 0, el montaje está mal y no se concluye nada.",
+  "Diez estrategias: mono, comprar y mantener, indexado, PER, valor intrínseco, contraria, momentum, growth, multifactor y FOMO (las del experimento 3 de más interés; stop-loss y medias móviles se dejan fuera para que quepa).",
+  "Semillas: 2201-2204 (4), porque son 546 simulaciones y el ordenador se comparte; si sobra tiempo se amplían a 2205-2206 mirando el reloj y no los resultados. Si falta, se recortan bolsas, nunca parejas ni el control.",
+  "Modelo 5, con los derivados y el crédito para todos apagados, como vienen de fábrica."
+ ],
+ "version": 1,
+ "base": {
+  "evolucion.biparticion": false,
+  "evolucion.ruina": false,
+  "banco.fuga": "proporcional"
+ },
+ "brazos": [
+  {
+   "id": "mono.en.mono",
+   "nombre": "Control: el mono invade al mono",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "mono#invasora": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.mono",
+   "nombre": "Comprar y mantener invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.mono",
+   "nombre": "Indexado invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.mono",
+   "nombre": "PER invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.mono",
+   "nombre": "Valor intrínseco invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.mono",
+   "nombre": "Contraria invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.mono",
+   "nombre": "Momentum invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.mono",
+   "nombre": "Growth invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.mono",
+   "nombre": "Multifactor invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.mono",
+   "nombre": "FOMO invade a Mono (al azar)",
+   "cambios": {},
+   "poblacion": {
+    "mono": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.comprar-mantener",
+   "nombre": "Mono (al azar) invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.comprar-mantener",
+   "nombre": "Indexado invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.comprar-mantener",
+   "nombre": "PER invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.comprar-mantener",
+   "nombre": "Valor intrínseco invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.comprar-mantener",
+   "nombre": "Contraria invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.comprar-mantener",
+   "nombre": "Momentum invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.comprar-mantener",
+   "nombre": "Growth invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.comprar-mantener",
+   "nombre": "Multifactor invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.comprar-mantener",
+   "nombre": "FOMO invade a Comprar y mantener",
+   "cambios": {},
+   "poblacion": {
+    "comprar-mantener": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.indexado",
+   "nombre": "Mono (al azar) invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.indexado",
+   "nombre": "Comprar y mantener invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.indexado",
+   "nombre": "PER invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.indexado",
+   "nombre": "Valor intrínseco invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.indexado",
+   "nombre": "Contraria invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.indexado",
+   "nombre": "Momentum invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.indexado",
+   "nombre": "Growth invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.indexado",
+   "nombre": "Multifactor invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.indexado",
+   "nombre": "FOMO invade a Indexado",
+   "cambios": {},
+   "poblacion": {
+    "indexado": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.per",
+   "nombre": "Mono (al azar) invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.per",
+   "nombre": "Comprar y mantener invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.per",
+   "nombre": "Indexado invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.per",
+   "nombre": "Valor intrínseco invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.per",
+   "nombre": "Contraria invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.per",
+   "nombre": "Momentum invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.per",
+   "nombre": "Growth invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.per",
+   "nombre": "Multifactor invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.per",
+   "nombre": "FOMO invade a PER",
+   "cambios": {},
+   "poblacion": {
+    "per": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.valor-intrinseco",
+   "nombre": "Mono (al azar) invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.valor-intrinseco",
+   "nombre": "Comprar y mantener invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.valor-intrinseco",
+   "nombre": "Indexado invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.valor-intrinseco",
+   "nombre": "PER invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.valor-intrinseco",
+   "nombre": "Contraria invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.valor-intrinseco",
+   "nombre": "Momentum invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.valor-intrinseco",
+   "nombre": "Growth invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.valor-intrinseco",
+   "nombre": "Multifactor invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.valor-intrinseco",
+   "nombre": "FOMO invade a Valor intrínseco",
+   "cambios": {},
+   "poblacion": {
+    "valor-intrinseco": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.contraria",
+   "nombre": "Mono (al azar) invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.contraria",
+   "nombre": "Comprar y mantener invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.contraria",
+   "nombre": "Indexado invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.contraria",
+   "nombre": "PER invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.contraria",
+   "nombre": "Valor intrínseco invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.contraria",
+   "nombre": "Momentum invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.contraria",
+   "nombre": "Growth invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.contraria",
+   "nombre": "Multifactor invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.contraria",
+   "nombre": "FOMO invade a Contraria",
+   "cambios": {},
+   "poblacion": {
+    "contraria": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.momentum",
+   "nombre": "Mono (al azar) invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.momentum",
+   "nombre": "Comprar y mantener invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.momentum",
+   "nombre": "Indexado invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.momentum",
+   "nombre": "PER invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.momentum",
+   "nombre": "Valor intrínseco invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.momentum",
+   "nombre": "Contraria invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.momentum",
+   "nombre": "Growth invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.momentum",
+   "nombre": "Multifactor invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.momentum",
+   "nombre": "FOMO invade a Momentum",
+   "cambios": {},
+   "poblacion": {
+    "momentum": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.growth",
+   "nombre": "Mono (al azar) invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.growth",
+   "nombre": "Comprar y mantener invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.growth",
+   "nombre": "Indexado invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.growth",
+   "nombre": "PER invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.growth",
+   "nombre": "Valor intrínseco invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.growth",
+   "nombre": "Contraria invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.growth",
+   "nombre": "Momentum invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.growth",
+   "nombre": "Multifactor invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.growth",
+   "nombre": "FOMO invade a Growth",
+   "cambios": {},
+   "poblacion": {
+    "growth": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.multifactor",
+   "nombre": "Mono (al azar) invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.multifactor",
+   "nombre": "Comprar y mantener invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.multifactor",
+   "nombre": "Indexado invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.multifactor",
+   "nombre": "PER invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.multifactor",
+   "nombre": "Valor intrínseco invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.multifactor",
+   "nombre": "Contraria invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.multifactor",
+   "nombre": "Momentum invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.multifactor",
+   "nombre": "Growth invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "fomo.en.multifactor",
+   "nombre": "FOMO invade a Multifactor",
+   "cambios": {},
+   "poblacion": {
+    "multifactor": 80,
+    "fomo": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "mono.en.fomo",
+   "nombre": "Mono (al azar) invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "mono": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "comprar-mantener.en.fomo",
+   "nombre": "Comprar y mantener invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "comprar-mantener": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "indexado.en.fomo",
+   "nombre": "Indexado invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "indexado": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "per.en.fomo",
+   "nombre": "PER invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "per": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "valor-intrinseco.en.fomo",
+   "nombre": "Valor intrínseco invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "valor-intrinseco": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "contraria.en.fomo",
+   "nombre": "Contraria invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "contraria": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "momentum.en.fomo",
+   "nombre": "Momentum invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "momentum": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "growth.en.fomo",
+   "nombre": "Growth invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "growth": 2,
+    "mono#fondo": 18
+   }
+  },
+  {
+   "id": "multifactor.en.fomo",
+   "nombre": "Multifactor invade a FOMO",
+   "cambios": {},
+   "poblacion": {
+    "fomo": 80,
+    "multifactor": 2,
+    "mono#fondo": 18
+   }
+  }
+ ],
+ "semillas": "2201-2204",
+ "anios": 10,
+ "calentamiento": 5,
+ "medidas": [
+  "volIndice"
+ ],
+ "principal": "volIndice"
+}

@@ -1,0 +1,102 @@
+{
+ "id": "10-cuanto-credito-sin-ventas",
+ "titulo": "E10, con un banco que no obliga a vender",
+ "pregunta": "Los brazos de 1,25 a 4 veces del experimento 10, con el mismo crédito, pero sin que el banco pueda obligar a vender. Corren en una copia del motor: ver ../sin-ventas.mjs. La ficha es la de ../experimento.json.",
+ "version": 1,
+ "base": {},
+ "brazos": [
+  {
+   "id": "L1.25.sv",
+   "nombre": "Mucho crédito para todos, hasta 1,25 veces, y el banco no obliga a vender",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 1.25,
+      "banco.margen": "todos",
+      "banco.mantenimiento": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "L1.5.sv",
+   "nombre": "Mucho crédito para todos, hasta 1,5 veces, y el banco no obliga a vender",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 1.5,
+      "banco.margen": "todos",
+      "banco.mantenimiento": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "L2.sv",
+   "nombre": "Mucho crédito para todos, hasta 2 veces, y el banco no obliga a vender",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2,
+      "banco.margen": "todos",
+      "banco.mantenimiento": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "L3.sv",
+   "nombre": "Mucho crédito para todos, hasta 3 veces, y el banco no obliga a vender",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 3,
+      "banco.margen": "todos",
+      "banco.mantenimiento": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "L4.sv",
+   "nombre": "Mucho crédito para todos, hasta 4 veces, y el banco no obliga a vender",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 4,
+      "banco.margen": "todos",
+      "banco.mantenimiento": 0
+     }
+    }
+   ]
+  }
+ ],
+ "semillas": "3001-3010",
+ "anios": 20,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}

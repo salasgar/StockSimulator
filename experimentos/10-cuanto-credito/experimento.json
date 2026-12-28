@@ -1,0 +1,128 @@
+{
+ "id": "10-cuanto-credito",
+ "titulo": "E10. ¿Cuánto crédito es demasiado?",
+ "pregunta": "Si cualquiera puede pedir prestado para invertir y el banco presta mucho, ¿hay un punto a partir del cual el endeudamiento desestabiliza la bolsa? Se sube poco a poco cuánto deja pedir el banco: 1 vez lo que se tiene (nada), 1,25; 1,5; 2; 3 y 4 veces. Y, para saber si lo que pasa se debe a que el banco obliga a vender, lo mismo con un banco que no obliga nunca.",
+ "hipotesis": "Escrita antes de lanzar, sabiendo lo que salió en el experimento 14 (con todos y mucho crédito, de 2, 5 y 10 veces juntos, +13 crashes por siglo, y con 5 y 10 veces burbujas que nada frena). Se espera que hasta 1,5 veces no se note, que con 2 empiecen a subir los crashes, y que con 3 y 4 aparezcan ya en algunas bolsas las burbujas sin freno del experimento 14. Si es así, el umbral estará entre 1,5 y 3. Sin ventas obligadas habrá menos crashes al mismo nivel, pero más ruina y más pérdidas del banco.",
+ "control": "el mismo crédito con un banco que no obliga a vender (garantía mínima 0 y sin recortar el crédito ya dado; experimento 14, sin-ventas.mjs); y, como referencia, las reglas de fábrica.",
+ "criterio": [
+  "Montaje del experimento 14 tal como acabó (carpeta tras-el-rodaje): todo de fábrica durante los 5 años de rodaje, y ese día se abre el crédito a todos y se sube el tope del banco (50 % de lo que vale la bolsa y 10 veces su capital). A cada inversor le toca al azar cuánto quiere endeudarse; la mitad, nada. 20 años útiles. 10 bolsas (3001-3010), las mismas en todos los brazos.",
+  "Medida principal: crashes por siglo, frente a «1 vez» (nadie puede endeudarse), semilla a semilla, con intervalo del 95 % remuestreando semillas.",
+  "UMBRAL: el primer nivel cuyo aumento de crashes frente a «1 vez» es positivo con todo el intervalo. HAY UMBRAL si por debajo de él ningún nivel tiene el intervalo por encima de 0 y por encima los siguientes tampoco lo tienen por debajo. Si los crashes suben poco a poco sin salto, se dice CRECE SIN UMBRAL. Si ningún nivel sale, NO SE VE.",
+  "Además, con los mismos criterios: ventas obligadas por el banco (parte de todas las ventas forzosas), ruina (parte de los inversores del principio que se arruinan), lo que pierde el banco al año, la peor caída y si la bolsa entra en la burbuja sin freno (PER del índice por encima de 100 algún día).",
+  "LAS VENTAS OBLIGADAS EXPLICAN LOS CRASHES DE MÁS si, al mismo nivel, el brazo sin ventas tiene menos crashes con todo el intervalo. Si tiene los mismos o más, NO LOS EXPLICAN.",
+  "Modelo 5, derivados apagados."
+ ],
+ "version": 1,
+ "base": {},
+ "brazos": [
+  {
+   "id": "F",
+   "nombre": "Reglas de fábrica: solo la estrategia Apalancado, hasta 2 veces, poco crédito",
+   "cambios": {}
+  },
+  {
+   "id": "L1",
+   "nombre": "Mucho crédito para todos, hasta 1 veces (nadie puede endeudarse)",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 1,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L1.25",
+   "nombre": "Mucho crédito para todos, hasta 1,25 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 1.25,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L1.5",
+   "nombre": "Mucho crédito para todos, hasta 1,5 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 1.5,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "nombre": "Mucho crédito para todos, hasta 2 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "nombre": "Mucho crédito para todos, hasta 3 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 3,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L4",
+   "nombre": "Mucho crédito para todos, hasta 4 veces",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 4,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  }
+ ],
+ "semillas": "3001-3010",
+ "anios": 20,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}
