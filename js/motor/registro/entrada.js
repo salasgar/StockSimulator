@@ -27,6 +27,11 @@ export function entradaAnalisis(reg, op = {}) {
   };
   e.forzosas = new Float32Array(e.dias);
   for (const g of e.grupos) for (const x of FORZOSOS) { const v = e.ventas[g][x]; if (v) for (let k = 0; k < v.length; k++) e.forzosas[k] += v[k]; }
+  if (reg.tiene('metales')) {      // el oro y la plata (analisis/metales.js): solo los encendidos
+    const claves = new Set(reg.descripcion('metales').map((c) => c.clave)), M = (c) => s('metales', c);
+    e.metales = { relacion: M('relacion'), tipoReal: M('tipoReal') };
+    for (const id of ['oro', 'plata']) if (claves.has(`${id}:precio`)) e.metales[id] = Object.fromEntries(['precio', 'ref', 'volumen', 'inversores', 'parte', 'deFuera', 'fuera', 'minado', 'consumido', 'custodia', 'profundidad'].map((c) => [c, M(`${id}:${c}`)]));
+  }
   if (op.empresas) {
     e.empresas = reg.d.empresas.ficha.filter((f) => f && f.nace <= hasta && (f.muere < 0 || f.muere > desde)).map((f) => ({ id: f.id, simbolo: f.simbolo, nombre: f.nombre, sector: SECTORES[f.sector].id,
       nace: f.nace, muere: f.muere, cierre: reg.cierres(f.id, desde, hasta, 'precio').y, cierreTotal: reg.cierres(f.id, desde, hasta, 'dividendos').y, volumen: volumen(reg, f.id, desde, hasta) }));

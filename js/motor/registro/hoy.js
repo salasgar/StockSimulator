@@ -7,7 +7,7 @@ import { INSTITUCIONES } from './canales/flujos.js';
 
 /** Lo que entra o sale de un inversor sin ser ganancia ni pérdida de su cartera. */
 const EXTERNOS = [CONCEPTO.INICIAL, CONCEPTO.SUELDO, CONCEPTO.GASTO, CONCEPTO.RESCATE, CONCEPTO.INMIGRACION, CONCEPTO.OTROS];
-const COSTES = [CONCEPTO.COMISION, CONCEPTO.HORQUILLA];
+const COSTES = [CONCEPTO.COMISION, CONCEPTO.HORQUILLA, CONCEPTO.GASTO_FONDO];     // GASTO_FONDO: la custodia del metal (los fondos pagan su gasto desde su propia cuenta)
 
 export function crearHoy(m) {
   const E = m.plantel.length, G = (E + INSTITUCIONES.length) * MOTIVO_N, estr = {};

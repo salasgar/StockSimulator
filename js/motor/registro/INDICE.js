@@ -8,5 +8,6 @@ import _flujos from './canales/flujos.js';
 import _fundamentales from './canales/fundamentales.js';
 import _genes from './canales/genes.js';
 import _indices from './canales/indices.js';
+import _metales from './canales/metales.js';
 
-export const CANALES = [_accionariado, _banca, _derivados, _empresas, _estrategias, _flujos, _fundamentales, _genes, _indices];
+export const CANALES = [_accionariado, _banca, _derivados, _empresas, _estrategias, _flujos, _fundamentales, _genes, _indices, _metales];

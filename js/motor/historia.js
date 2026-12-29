@@ -106,6 +106,16 @@ function ponerCierre(h, a, k, p) {
   if (p > h.maximo[a]) h.maximo[a] = p;
 }
 
+/** Metal nuevo en el activo a (al crear el mundo, antes de inventarHistoria): 1300 sesiones hacia atrás desde su precio, con su propio azar r y su agitación diaria s. Sin volumen. */
+export function inventarCierresMetal(m, a, r, s) {
+  const h = m.hist;
+  let x = 0;
+  for (let k = H - 1; k >= 0; k--) {
+    x -= s * r.normal();
+    ponerCierre(h, a, k, Math.max(1, Math.round(m.precio[a] * exp(x))));
+  }
+}
+
 /** Historia de todas las empresas vivas y de los dos fondos. Al crear el mundo, con hist.k en el último hueco. */
 export function inventarHistoria(m) {
   const { M, precio, emitidas, viva } = m, h = m.hist, r = azar(m, FLUJO.HISTORIA), comun = new Float64Array(H);

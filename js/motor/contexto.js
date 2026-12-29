@@ -1,10 +1,11 @@
 // Lo que ve una estrategia: ctx (el mercado, solo lectura) y yo (el inversor que decide). Son objetos únicos que se
 // rellenan cada vez: no se guardan referencias. Aquí NO se exponen m, V_r, V_n ni nada de otros inversores.
-import { IND_N, GEN_N, MEM_N, COMUNES_N, PROPIOS_MAX, GENES_COMUNES, GEN, K, USO } from './contratos.js';
+import { IND_N, GEN_N, MEM_N, COMUNES_N, PROPIOS_MAX, GENES_COMUNES, GEN, K, F, USO } from './contratos.js';
 import { azarInversor } from './azar.js';
 import { patrimonio, ventana, estrategiaDe, apalancamientoDe } from './mundo.js';
 import { ranking, z, carterasRicos } from './indicadores.js';
 import { vistaDerivados, cargarContratos, crearContratos } from './derivados/vista.js';
+import { activoDe, vistaMetales } from './metales/metales.js';
 
 /** El contexto de hoy. Llamar después de pasoIndicadores. */
 export function contexto(m) {
@@ -14,6 +15,7 @@ export function contexto(m) {
   ctx.dia = m.dia; ctx.vivas = 0;
   for (let j = 0; j < m.M; j++) if (m.viva[j]) ctx.vivas++;
   ctx.deriv = m.deriv ? vistaDerivados(m) : null;
+  ctx.metales = vistaMetales(m, ctx.metales);
   return ctx;
 }
 
@@ -21,6 +23,12 @@ function crearContexto(m) {
   const { ind } = m, a0 = m.tmp;
   return {
     dia: m.dia, M: m.M, A: m.A, FONDO_INDICE: m.M, FONDO_EQUI: m.M + 1,
+    /** Activo del oro y de la plata, o −1 si ese metal está apagado (siempre −1 sin metales). */
+    ORO: activoDe(m, 0), PLATA: activoDe(m, 1),
+    /** null sin metales; si no: { relacion: precio del oro / precio de la plata de ayer (NaN si falta uno), tipoReal: tipo largo menos inflación }. */
+    metales: null,
+    /** ¿Es a un metal? Lo demás de un metal se lee como el de cualquier activo: ctx.precio[a], ctx.dato(a, IND.CAIDA252), ctx.rentabilidad(a, h)… */
+    esMetal: (a) => a >= m.M + F && a < m.A,
     vivas: 0,                                   // empresas cotizadas hoy
     precio: m.precio, ind, viva: m.viva, sector: m.sector, macro: m.macro, nombre: m.nombre, simbolo: m.simbolo,
     /** Indicador k del activo a. Igual que ind[a * IND_N + k]. */

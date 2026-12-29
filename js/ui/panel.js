@@ -1,5 +1,5 @@
 // Panel de reglas: se genera solo de PARAMETROS. Lo que vale en caliente se aplica al momento; lo demás espera a reiniciar.
-import { PARAMETROS, ESTRATEGIAS, composicionPorDefecto } from '../motor/motor.js';
+import { PARAMETROS, ESTRATEGIAS, composicionPorDefecto, hayMetales } from '../motor/motor.js';
 import { FAMILIAS } from '../motor/contratos.js';
 import { numero } from './formato.js';
 import { h, boton, seleccion, segmentado, dialogo } from './controles.js';
@@ -10,7 +10,7 @@ const NOTAS = { 'evolucion.rescate': 'En la aplicación viene encendido; los exp
 export const GRUPOS = {
   mundo: 'El mundo', apalancamiento: 'Apalancamiento', economia: 'La economía', empresas: 'Las empresas', valor: 'Valor de referencia', central: 'Banco central',
   banco: 'Banco y crédito', mercado: 'El mercado', creador: 'Creador de mercado', ejecucion: 'Órdenes', atencion: 'Atención',
-  exposicion: 'Cuánto se invierte en bolsa', fondos: 'Fondos', moda: 'La moda', derivados: 'Opciones y futuros', evolucion: 'Selección natural', mutacion: 'Mutaciones',
+  exposicion: 'Cuánto se invierte en bolsa', fondos: 'Fondos', moda: 'La moda', derivados: 'Opciones y futuros', metales: 'Oro y plata', evolucion: 'Selección natural', mutacion: 'Mutaciones',
   contrafactual: '¿Y si…?',
 };
 /** Lo que se cuenta al abrir un grupo, antes y después de sus reglas. */
@@ -120,7 +120,7 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
   }
 
   function composicionPorFamilias() {
-    const pesos = () => compo ?? composicionPorDefecto(({ ...vivos, ...pendientes })['derivados.activo'] === true, ({ ...vivos, ...pendientes })['derivados.peso']);
+    const pesos = () => { const v = { ...vivos, ...pendientes }; return compo ?? composicionPorDefecto({ derivados: v['derivados.activo'] === true, pesoDerivados: v['derivados.peso'], metales: hayMetales({ 'metales.oro': true, 'metales.plata': true, ...v }), pesoMetales: v['metales.peso'] ?? 1 }); };
     const filas = ESTRATEGIAS.map((e) => {
       const salida = h('span', { class: 'cifra panel-unidad' }, numero(pesos()[e.id] ?? 0, 0));
       return h('label', { class: 'panel-peso', title: e.descripcion }, h('span', {}, h('i', { class: 'punto', style: `background:var(--fam-${e.familia})`, title: FAMILIAS[e.familia] }), e.nombre),

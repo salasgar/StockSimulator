@@ -11,6 +11,7 @@ import { crearInstitucional, pasoInstitucional } from './mercado/institucional.j
 import { crearSubastas, pasoSubastas } from './mercado/subasta.js';
 import { crearCierre, pasoCierre } from './mercado/cierre.js';
 import { abrirDerivados, negociarDerivados, cerrarDerivados } from './derivados/derivados.js';
+import { crearMetales, abrirMetales, subastaMetales } from './metales/metales.js';
 import { crearEvolucion, pasoEvolucion } from './evolucion/poblacion.js';
 import { vaciarLibro } from './libro.js';
 import { repartoInicial } from './mundo.js';
@@ -21,6 +22,7 @@ export function crearModulos(m) {
   crearEconomia(m);        // m.econ, m.macro
   crearCentral(m);         // tipos de m.macro, m.banca
   crearEmpresas(m);        // empresas: precio, emitidas, fund, m.banco
+  crearMetales(m);         // m.metal, solo si hay alguno encendido: precio, onzas (todas de fuera) e historia
   crearSucesos(m);
   crearBanco(m);           // m.banca, caja del banco
   crearInstitucional(m);   // m.fondos: participaciones y precio de los fondos
@@ -45,6 +47,7 @@ export function simularDia(m, reg) {
   pasoEmpresas(m);
   pasoSucesos(m);
   if (m.deriv) abrirDerivados(m);
+  if (m.metal) abrirMetales(m);
   pasoPagos(m);
   pasoRiesgos(m);
   pasoIndicadores(m);
@@ -53,6 +56,7 @@ export function simularDia(m, reg) {
   pasoInstitucional(m);
   if (m.deriv) negociarDerivados(m);
   pasoSubastas(m);
+  if (m.metal) subastaMetales(m);
   pasoCierre(m);
   if (m.deriv) cerrarDerivados(m);
   pasoEvolucion(m);

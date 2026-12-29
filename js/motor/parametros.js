@@ -12,13 +12,16 @@ for (const q of PARAMETROS) {
   POR_CLAVE.set(q.clave, q);
 }
 
-/** Los derivados.* solo están en m.p si el interruptor está encendido: así, apagados, el estado es el de siempre, bit a bit. */
-const APARTE = 'derivados.', ENCIENDE = 'derivados.activo';
+/** Los derivados.* y los metales.* solo están en m.p si su interruptor está encendido: así, apagados, el estado es el de siempre, bit a bit. */
+const APARTES = [{ prefijo: 'derivados.', interruptor: 'derivados.activo' }, { prefijo: 'metales.', interruptor: 'metales.activo' }];
+/** El apartado de una clave, o undefined si va siempre. */
+const apartado = (clave) => APARTES.find((x) => clave.startsWith(x.prefijo));
+/** ¿Cuenta la clave con los interruptores de p? */
+const cuenta = (p, clave) => { const x = apartado(clave); return !x || p?.[x.interruptor] === true; };
 
-/** Valores de fábrica. Los de los derivados, solo si p los tiene encendidos. */
+/** Valores de fábrica. Los de cada apartado, solo si p lo tiene encendido. */
 export function defectos(p) {
-  const si = p?.[ENCIENDE] === true;
-  return Object.fromEntries(PARAMETROS.filter((q) => si || !q.clave.startsWith(APARTE)).map((q) => [q.clave, q.defecto]));
+  return Object.fromEntries(PARAMETROS.filter((q) => cuenta(p, q.clave)).map((q) => [q.clave, q.defecto]));
 }
 
 /** Valida un valor (acepta textos de la línea de órdenes). Devuelve el valor bueno; lo que se sale del rango se acota y se avisa. */
@@ -53,26 +56,31 @@ export function validar(clave, valor, avisos = []) {
 
 /** Parámetros completos a partir de los cambios. Una clave desconocida es un error (una errata no pasa inadvertida). */
 export function resolverParametros(cambios = {}) {
-  const avisos = [], si = ENCIENDE in cambios && validar(ENCIENDE, cambios[ENCIENDE]), p = defectos({ [ENCIENDE]: si });
+  const avisos = [], si = Object.fromEntries(APARTES.map(({ interruptor: k }) => [k, k in cambios && validar(k, cambios[k])])), p = defectos(si);
   p['mundo.composicion'] = {};
   for (const clave of Object.keys(cambios)) {
     const valor = validar(clave, cambios[clave], avisos);
-    if (si || !clave.startsWith(APARTE)) p[clave] = valor;
-    else if (clave !== ENCIENDE) avisos.push(`${clave}: no cuenta, porque el mercado de derivados está apagado`);
+    if (cuenta(si, clave)) p[clave] = valor;
+    else if (clave !== apartado(clave).interruptor) avisos.push(`${clave}: no cuenta, porque ${APAGADO[apartado(clave).prefijo]} está apagado`);
   }
-  if (!Object.keys(p['mundo.composicion']).length) p['mundo.composicion'] = composicionPorDefecto(si, p['derivados.peso']);
+  if (!Object.keys(p['mundo.composicion']).length) {
+    p['mundo.composicion'] = composicionPorDefecto({ derivados: si['derivados.activo'], pesoDerivados: p['derivados.peso'], metales: hayMetales(p), pesoMetales: p['metales.peso'] });
+  }
   return { p, avisos };
 }
+const APAGADO = { 'derivados.': 'el mercado de derivados', 'metales.': 'el mercado del oro y la plata' };
+/** ¿Hay algún metal encendido? (Con el interruptor general y los dos metales apagados, no hay metales.) */
+export const hayMetales = (p) => p['metales.activo'] === true && (p['metales.oro'] === true || p['metales.plata'] === true);
 
 /**
- * Cambia parámetros en caliente. Los de cambio 'reiniciar' no se aplican (ni los de los derivados en un mundo que nació sin ellos). Lo aplicado queda en m.cambios con su día.
+ * Cambia parámetros en caliente. Los de cambio 'reiniciar' no se aplican (ni los de los derivados o los metales en un mundo que nació sin ellos). Lo aplicado queda en m.cambios con su día.
  * Devuelve { aplicados, reiniciar, avisos }.
  */
 export function aplicarParametros(m, cambios) {
   const r = { aplicados: [], reiniciar: [], avisos: [] };
   const nuevos = Object.keys(cambios).map((clave) => [clave, validar(clave, cambios[clave], r.avisos)]);
   for (const [clave, valor] of nuevos) {
-    if (POR_CLAVE.get(clave).cambio === 'reiniciar' || (clave.startsWith(APARTE) && !(ENCIENDE in m.p))) { r.reiniciar.push(clave); continue; }
+    if (POR_CLAVE.get(clave).cambio === 'reiniciar' || (apartado(clave) && !(apartado(clave).interruptor in m.p))) { r.reiniciar.push(clave); continue; }
     const antes = m.p[clave];
     if (antes === valor) continue;
     m.p[clave] = valor;

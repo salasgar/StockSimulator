@@ -1,11 +1,12 @@
 // Fichas: todo lo que se sabe hoy de una empresa, un inversor, una estrategia, el banco o el banco central. Dinero en euros, tipos en tanto por uno.
-import { SECTORES, FUND, FUND_N, IND, IND_N, K, CTA, GEN_N, GENES_COMUNES, COMUNES_N, MOTIVO } from '../motor/contratos.js';
+import { SECTORES, FUND, FUND_N, IND, IND_N, K, CTA, GEN_N, GENES_COMUNES, COMUNES_N, MOTIVO, METALES } from '../motor/contratos.js';
 import { explicar } from '../motor/motor.js';
 import { genesDe, estrategiaDe, riesgoTotal, apalancamientoDe, describirRasgo, todosSeEndeudan } from '../motor/mundo.js';
 import { cuentaEmpresa } from '../motor/libro.js';
 import { ultimasOperaciones } from '../motor/registro/inversores.js';
 import { datosDeActivo, accionistas, vida, listar } from './listas.js';
 import { contratosDe } from './derivados.js';
+import { metalesDe, idActivo } from './metales.js';
 
 const FICHAS = { empresa, inversor, estrategia, banco, central };
 const MOTIVOS = Object.keys(MOTIVO);
@@ -37,7 +38,7 @@ function carteraDe(m, reg, t) {
   for (let a = 0; a < m.A; a++) {
     const q = m.pos[t * m.A + a];
     if (q === 0) continue;
-    r.push({ casilla: a, id: a < m.M ? m.idEmp[a] : a === m.M ? 'indice' : 'equi', nombre: m.nombre[a], simbolo: m.simbolo[a], acciones: q, precio: m.precio[a] / 100, valor: q * m.precio[a] / 100 });
+    r.push({ casilla: a, id: idActivo(m, a), nombre: m.nombre[a], simbolo: m.simbolo[a], acciones: q, precio: m.precio[a] / 100, valor: q * m.precio[a] / 100 });
   }
   return r.sort((x, y) => y.valor - x.valor);
 }
@@ -61,7 +62,7 @@ function inversor(sim, clave) {
   });
   return { ...r, efectivo: Math.max(0, saldo) / 100, deuda: Math.max(0, -saldo) / 100, lineaMargen: linea / 100, gastoMensual: gasto / 100, sueldoMensual: sueldo / 100,
     mesesDeColchon: saldo > 0 && gasto > 0 ? saldo / gasto : 0, diasEnDescubierto: m.diasRojo[i], embargado: m.embargado[i] === 1, proximaRevision: m.proxima[i], entusiasmo: m.entus[i],
-    apalancamiento: apalancamiento(m, i, est), enLlamada: m.embargado[i] === 2, cartera, genes: genesDeInversor(m, i), puestoPorRiqueza: puesto(m, w), ...contratosDe(m, i) };
+    apalancamiento: apalancamiento(m, i, est), enLlamada: m.embargado[i] === 2, cartera, genes: genesDeInversor(m, i), puestoPorRiqueza: puesto(m, w), ...contratosDe(m, i), ...metalesDe(m, i) };
 }
 /** hoy: cartera / patrimonio (null si no le queda patrimonio). quiere: null si no se endeuda por su cuenta. garantia: patrimonio / cartera. */
 function apalancamiento(m, i, est) {
@@ -73,6 +74,7 @@ function apalancamiento(m, i, est) {
 function sucesosDe(reg, tipo, cumple, desde = 0) { return reg.d.sucesos.filter((s) => s.tipo === tipo && s.dia >= desde && cumple(s)); }
 function puesto(m, w) { let n = 1; for (let i = 0; i < m.N; i++) if (m.vivo[i] && m.patr[i] > w) n++; return { puesto: n, de: m.vivos }; }
 function nombreActivo(m, reg, x) {
+  if (x <= -3) { const { id, nombre, simbolo } = METALES[-3 - x]; return { activo: id, nombre, simbolo }; }       // −3 el oro, −4 la plata (registro/inversores.js)
   if (x < 0) return { activo: x === -1 ? 'indice' : 'equi', nombre: m.nombre[m.M - x - 1], simbolo: m.simbolo[m.M - x - 1] };
   const e = reg.d.empresas.ficha[x];
   return { activo: x, nombre: e ? e.nombre : '', simbolo: e ? e.simbolo : '' };
@@ -97,7 +99,7 @@ function estrategia(sim, clave) {
   const est = estrategiaDe(m, e), valor = new Float64Array(m.A);
   let w = 0;
   for (let i = 0; i < m.N; i++) if (m.vivo[i] && m.estr[i] === e) { w += m.patr[i]; for (let a = 0; a < m.A; a++) valor[a] += m.pos[(K + i) * m.A + a] * m.precio[a]; }
-  const cartera = Array.from(valor, (v, a) => ({ id: a < m.M ? m.idEmp[a] : a === m.M ? 'indice' : 'equi', nombre: m.nombre[a], simbolo: m.simbolo[a], valor: v / 100, peso: v / w })).filter((x) => x.valor > 0).sort((x, y) => y.valor - x.valor);
+  const cartera = Array.from(valor, (v, a) => ({ id: idActivo(m, a), nombre: m.nombre[a], simbolo: m.simbolo[a], valor: v / 100, peso: v / w })).filter((x) => x.valor > 0).sort((x, y) => y.valor - x.valor);
   return { etiqueta: clave, nombre: est.nombre, familia: est.familia, descripcion: est.descripcion, representa: est.representa, matizable: est.matizable, apalanca: est.apalanca === true,
     genes: genesDe(m, e).map(({ clave: c, nombre, ayuda, min, max, escala, entero }) => ({ clave: c, nombre, ayuda, min, max, escala, entero })).concat(conSerieDelRasgo(reg, clave) ? [describirRasgo(m)] : []), patrimonio: w / 100, cartera,
     ricos: listar(sim, { lista: 'inversores', orden: 'ricos', estrategia: clave, limite: 5 }).filas };

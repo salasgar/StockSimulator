@@ -142,3 +142,10 @@ export const GEN_DEUDA = GEN_N - 1;
 export const RASGO_DEUDA = Object.freeze({ clave: 'apalancamiento', min: -1, max: 1, escala: 'lineal', entero: false });
 /** Genes propios que caben en una estrategia. */
 export const PROPIOS_MAX = GEN_N - COMUNES_N - 1;
+
+// ---------------------------------------------------------------- oro y plata (metales/, solo si metales.activo)
+/** Los metales que se pueden encender, en este orden: `cual` 0 es el oro y 1 la plata. Su activo es M + F + g, con g su orden entre los encendidos. */
+export const METALES = Object.freeze([
+  { id: 'oro', nombre: 'Oro', simbolo: 'ORO', interruptor: 'metales.oro' },
+  { id: 'plata', nombre: 'Plata', simbolo: 'PLATA', interruptor: 'metales.plata' },
+].map(Object.freeze));

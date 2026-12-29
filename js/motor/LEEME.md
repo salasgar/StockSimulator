@@ -15,7 +15,7 @@ qué hay que rehacer.
 ## Reglas
 
 - Los módulos de una carpeta solo importan de la suya y de `contratos.js`, `mates.js`, `azar.js`, `libro.js` y `mundo.js` (que
-  reexporta lo útil de `historia.js` y `plantel.js`). `mercado/`, `evolucion/` y `derivados/` pueden además `contexto.js`. Lo demás se lee en `m`.
+  reexporta lo útil de `historia.js` y `plantel.js`). `mercado/`, `evolucion/` y `derivados/` pueden además `contexto.js`. (`metales/` no está entre los hermanos: lee `economia/ciclo.js` y `mercado/subasta.js`.) Lo demás se lee en `m`.
 - El dinero se mueve con `mover(m, de, a, centimos, CONCEPTO.X)`, siempre entero (`Math.floor`/`round` antes). Dinero «nuevo» = `CTA.REAL`, que puede ser negativa: `dotar(m, cuenta, centimos, concepto)`.
 - Caja de una empresa: **`cuentaEmpresa(m, j)`**, nunca `K+N+j` a pelo (la del banco es `CTA.BANCO`).
 - Azar: `const r = azar(m, FLUJO.ECONOMIA)` → `r.uniforme()`, `r.normal()`, `r.student(4)`, `r.entero(n)`. Por inversor, `azarInversor(m, m.idInv[i], USO.X)`.
@@ -119,6 +119,36 @@ Apagado de fábrica. **Con `derivados.activo` en `false` no hay `m.deriv` ni cla
 - Un pedido insiste 5 sesiones y a menudo se hace a trozos, por los topes de la mesa: no vuelvas a pedir lo mismo en otro contrato si `yo.tiene` aún va por la mitad. Caben 8 contratos distintos y 4 pedidos. Se paga **al cierre** de hoy, no al precio que se ve. El día que vence no se hace nada: se deja vencer.
 - Lo invertible en bolsa es `yo.patrimonio − yo.reserva`, y la reserva ya incluye la garantía, lo pedido y lo que valen sus opciones: los pesos se dicen sobre el resto.
 - `m.deriv.rechazos` cuenta, por motivos (`RECHAZO`), los contratos pedidos y no hechos: lo primero que hay que mirar si una estrategia no opera.
+
+## Oro y plata (`metales/`)
+
+Apagado de fábrica. **Con `metales.activo` en `false` (o con los dos metales apagados) no hay `m.metal`, ni claves `metales.*` en `m.p`, y `A = M + F`**: en el motor se pregunta por `m.metal`, nunca por el parámetro. Solo se enciende al crear el mundo.
+El diseño es `reparto/diseno/5-oro-plata.md`, y lo que la tarea 38 cambió de él, `reparto/diseno/decisiones/38-oro-plata.md`.
+
+- **Son activos como los demás, detrás de los fondos**: `a = M + F + g`, `A = M + F + G` (`G`, los encendidos; el oro va antes que la plata, y con solo la plata, la plata es `M + F`). Tienen `pos`, `precio`, `emitidas` (onzas troy enteras) y
+  su histórico de cierres: el patrimonio, `riesgoTotal`, la ejecución, el embargo, la ruina y la bipartición los recogen solos. **Donde se leía `a >= m.M` como «es un fondo», ahora `esFondo(m, a)`; el metal es `esMetal(m, a)`** (los dos en `mundo.js`).
+- Quien tiene el metal que no es de los inversores es **fuera, `CTA.REAL`** (la cuenta y la fila de `pos`): cobra a quien compra, paga a quien vende y en la ruina se queda el metal al cierre. **El creador de mercado no toca el metal.**
+- `metales/`: `parametros` (los mandos), `precio` (lo que quiere tener fuera: noticias, sorpresas del tipo real y del ciclo, IPC, tendencia y H*), `subasta` (la subasta diaria contra la curva de fuera) y `metales` (estado, mañana: minas y custodia; lo que ven las estrategias).
+- Dos pasos en `dia.js`: `abrirMetales` (tras los sucesos y los derivados) y `subastaMetales` (tras la subasta de las acciones, antes del cierre). Y `crearMetales` en `crearModulos`, tras `crearEmpresas`. Gastan sorteos **solo de su flujo propio**
+  (`m.metal.azar`, sembrado con el índice `FLUJO_N`: `FLUJO` no cambia), así que con nadie de aquí en metal las acciones son las mismas bit a bit. El metal **cotiza todos los días**, aunque nadie opere (volumen 0 con precio nuevo).
+- Las órdenes de metal se ponen como las de una acción (rampa con límite y prisa), **sin tope de volumen y con el tope de accionista** (5 % del metal que hay); su horquilla es `metales.horquilla`, no la del creador. La custodia (`GASTO_FONDO`, a fuera) se paga el día de pagos de cada uno.
+- `cuadre` comprueba además que `emitidas = inicial + minado − consumido` en cada metal: las minas y la joyería y la industria son los únicos sitios donde aparece o desaparece metal.
+
+**Una estrategia de metales** lleva `metales: true, porDefecto: false, matizable: false, fijaExposicion: true, apalanca: false` y su `tolerancia(yo)`. A quien tenga metal con una estrategia sin `metales: true` el motor le pone el peso del metal a 0 tras `decidir`: lo vende.
+Con `metales.sinTendencia`, lo mismo con `metales-tendencia` (tarea 39). Ejemplos que compran y venden: `tests/metales/estrategias.js` (`p-oro-fijo`, `p-vaiven`, `p-persigue`).
+
+```js
+ctx.ORO, ctx.PLATA     // el activo, o −1 si ese metal está apagado (siempre −1 sin metales)
+ctx.metales            // null sin metales; si no: { relacion: precio del oro / precio de la plata de ayer (NaN si falta uno), tipoReal: iL − pi }
+ctx.esMetal(a)         // true si a es un metal
+salida.peso[ctx.ORO] = 0.1                           // como cualquier activo, en partes de lo invertible
+ctx.precio[a], ctx.dato(a, IND.CAIDA252), ctx.rentabilidad(a, h), ctx.media(a, h), ctx.volatilidad(a, h), ctx.ventana(a, h)   // los de precio, como los de un fondo
+```
+
+- Los indicadores de empresa (`PER`, `DIV`…) de un metal son `NaN`; `ctx.ranking`, `ctx.z` y `carterasRicos` no los devuelven. Ninguna estrategia ve `ref`, `H*` ni lo que tiene fuera.
+- Su historia de antes de empezar (1300 sesiones) es un paseo al azar con su ruido de fuera, inventado con su flujo: los indicadores de precio tienen dato desde el primer día.
+- **Para la pantalla (tarea 40)**: el canal `metales` del registro (`oro:precio, oro:ref, …, relacion, tipoReal`), la lista `metales` y `metales` en la ficha del inversor (`js/trabajador/LEEME.md`), y `js/motor/analisis/metales.js`
+  (`hechosMetales(e)`, `metalesEnCrashes(e, crashes)`, `burbujasMetal(e)`, sobre la entrada del análisis, que lleva `e.metales` si hay metales).
 
 ## El registro (`registro/`)
 

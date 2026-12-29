@@ -4,7 +4,7 @@
 import { CTA, K, DIAS_ANIO, DIAS_MES, CONCEPTO, SUCESO, USO } from '../contratos.js';
 import { azarInversor } from '../azar.js';
 import { mover, anotarSuceso } from '../libro.js';
-import { altaInversor, bajaInversor, sembrarGenes, cerrarCliente } from '../mundo.js';
+import { altaInversor, bajaInversor, sembrarGenes, cerrarCliente, esFondo } from '../mundo.js';
 import { crearGenealogia, apuntarNacimiento, apuntarMuerte, ORIGEN } from './genealogia.js';
 import { biparticiones, entradas } from './nacimientos.js';
 import { crearCartera, pasoCartera } from './cartera.js';
@@ -98,7 +98,7 @@ export function arruinar(m, i, causa) {
     const suyas = a < M ? Math.max(0, Math.min(q, Math.floor(m.saldo[CTA.CREADOR] / precio[a]))) : 0;
     for (const [quien, n] of [[CTA.CREADOR, suyas], [CTA.REAL, q - suyas]]) {
       if (n === 0) continue;
-      mover(m, quien, t, n * precio[a], a < M ? CONCEPTO.COMPRAVENTA : CONCEPTO.FONDO);
+      mover(m, quien, t, n * precio[a], esFondo(m, a) ? CONCEPTO.FONDO : CONCEPTO.COMPRAVENTA);     // el metal se lo queda fuera, como en una venta
       pos[quien * A + a] += n;
       if (quien === CTA.REAL && a === m.banco) m.banca.estadoVende = Math.max(m.banca.estadoVende, Math.ceil(n / DIAS_ANIO));   // las del banco las vende así
     }

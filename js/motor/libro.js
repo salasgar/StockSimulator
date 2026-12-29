@@ -82,6 +82,10 @@ export function cuadre(m) {
     if ((a >= M || m.viva[a]) && !(m.precio[a] >= 1 && m.precio[a] === Math.floor(m.precio[a]))) errores.push(`precio no válido en ${a}: ${m.precio[a]}`);
   }
   if (m.deriv) cuadreDerivados(m, errores);
+  if (m.metal) for (let g = 0; g < m.metal.G; g++) {     // el metal solo aparece en las minas y solo desaparece en la joyería y la industria
+    const mt = m.metal, a = mt.a[g];
+    if (emitidas[a] !== mt.inicial[g] + mt.minado[g] - mt.consumido[g]) errores.push(`metal ${a}: hay ${emitidas[a]} onzas y deberían ser ${mt.inicial[g] + mt.minado[g] - mt.consumido[g]}`);
+  }
   return { ok: errores.length === 0, dinero, positivos, errores };
 }
 

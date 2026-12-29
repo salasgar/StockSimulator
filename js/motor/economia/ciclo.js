@@ -34,16 +34,28 @@ export function pasoEconomia(m) {
   pasoPrima(m);
   c.ipc *= 1 + c.pi / DIAS_ANIO;
   c.pib *= 1 + (p['economia.crecimiento'] + c.pi) / DIAS_ANIO;
-  if (m.dia % DIAS_TRIM !== DIAS_TRIM - 1) return;
+  if (!actualizaHoy(m)) return;
   const r = azar(m, FLUJO.ECONOMIA), z = p['economia.choques'];
   const e1 = r.normal(), hay = r.uniforme(), cuanto = r.uniforme(), e2 = r.normal();     // siempre cuatro sorteos
-  const real = c.iL - p['central.prima'] - c.pi - p['central.neutralReal'];
-  let y = 1.16 * c.y - 0.25 * m.econ.yAntes - p['economia.efectoTipo'] * real + 0.007 * z * e1;
+  let y = yBase(p, c.y, m.econ.yAntes, c.iL, c.pi) + 0.007 * z * e1;
   if (hay < p['economia.recesiones']) y -= 0.03 * cuanto;
-  if (p['economia.riqueza'] > 0) y += p['economia.riqueza'] / 4 * ln(1 + (m.ind[m.M * IND_N + IND.R252] || 0));
+  if (p['economia.riqueza'] > 0) y += riqueza(m);
   y = acotar(y, Y_MIN, Y_MAX);
-  c.pi = 0.25 * p['central.objetivo'] + 0.75 * c.pi + 0.10 * c.y + 0.0035 * z * e2;
+  c.pi = piEsperada(p, c.pi, c.y) + 0.0035 * z * e2;
   c.pib *= (1 + y) / (1 + c.y);
   m.econ.yAntes = c.y;
   c.y = y;
 }
+
+/** ¿Cambian hoy la brecha y la inflación? (El último día de cada trimestre.) */
+export const actualizaHoy = (m) => m.dia % DIAS_TRIM === DIAS_TRIM - 1;
+/** Lo que se espera de la inflación del trimestre que viene: la fórmula de pasoEconomia sin su sorteo. Es pública. */
+export function piEsperada(p, pi, y) { return 0.25 * p['central.objetivo'] + 0.75 * pi + 0.10 * y; }
+/** Lo que se espera de la brecha del trimestre que viene: la fórmula de pasoEconomia sin sus sorteos (ni golpe ni imprevisto). r252: lo que ha hecho el fondo índice en el año. */
+export function yEsperada(p, y, yAntes, iL, pi, r252) { return acotar(yBase(p, y, yAntes, iL, pi) + riquezaDe(p, r252), Y_MIN, Y_MAX); }
+function yBase(p, y, yAntes, iL, pi) {
+  const real = iL - p['central.prima'] - pi - p['central.neutralReal'];
+  return 1.16 * y - 0.25 * yAntes - p['economia.efectoTipo'] * real;
+}
+const riquezaDe = (p, r252) => (p['economia.riqueza'] > 0 ? p['economia.riqueza'] / 4 * ln(1 + (r252 || 0)) : 0);
+const riqueza = (m) => riquezaDe(m.p, m.ind[m.M * IND_N + IND.R252]);

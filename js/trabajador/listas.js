@@ -5,8 +5,9 @@ import { CAUSAS } from '../motor/registro/inversores.js';
 import { entradaAnalisis } from '../motor/registro/entrada.js';
 import { familiaDe } from './consultas.js';
 import { derivados } from './derivados.js';
+import { metales } from './metales.js';
 
-const LISTAS = { entrada: ({ reg }, q) => entradaAnalisis(reg, q), empresas, estrategias, inversores, sucesos, genes, genealogia, resultados, instantaneas, derivados };
+const LISTAS = { entrada: ({ reg }, q) => entradaAnalisis(reg, q), empresas, estrategias, inversores, sucesos, genes, genealogia, resultados, instantaneas, derivados, metales };
 
 export function listar(sim, q) {
   const f = LISTAS[q.lista];

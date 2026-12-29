@@ -80,4 +80,5 @@ export function resortear(m, sorteo) {
     const s = m.azar.subarray(f * 4, f * 4 + 4);
     new Azar(s).sembrar(mezcla(s[0], s[1], s[2], s[3]), sorteo, f, m.dia);
   }
+  if (m.metal) { const s = m.metal.azar; new Azar(s).sembrar(mezcla(s[0], s[1], s[2], s[3]), sorteo, FLUJO_N, m.dia); }   // el de los metales (metales/metales.js), también
 }

@@ -9,7 +9,7 @@ import { crearEmpresas, medirEmpresas, ajustes } from './empresas.js';
 import { crearInversores, medirInversores } from './inversores.js';
 
 const FORMATO = 1;
-/** Canales del modo 'resumen' (laboratorio): lo que hace falta para el análisis, sin lo que solo se mira en la aplicación. Y 'derivados', si los hay. */
+/** Canales del modo 'resumen' (laboratorio): lo que hace falta para el análisis, sin lo que solo se mira en la aplicación. Y 'derivados' y 'metales', si los hay. */
 export const RESUMEN = ['indices', 'empresas', 'estrategias', 'flujos', 'banca'];
 
 /**
@@ -17,7 +17,7 @@ export const RESUMEN = ['indices', 'empresas', 'estrategias', 'flujos', 'banca']
  * inversor). op.canales: lista de canales, si se quiere otra. Se puede crear en cualquier momento de la simulación: empieza en m.dia.
  */
 export function crearRegistro(m, op = {}) {
-  const modo = op.modo || 'completo', ids = op.canales || (modo === 'resumen' ? RESUMEN.concat('derivados') : CANALES.map((c) => c.id)).filter((id) => { const { hay } = CANALES.find((c) => c.id === id); return !hay || hay(m); });
+  const modo = op.modo || 'completo', ids = op.canales || (modo === 'resumen' ? RESUMEN.concat('derivados', 'metales') : CANALES.map((c) => c.id)).filter((id) => { const { hay } = CANALES.find((c) => c.id === id); return !hay || hay(m); });
   const d = { formato: FORMATO, modo, desde: m.dia, dias: 0, sucesos: [], empresas: crearEmpresas(m), inversores: crearInversores(m, modo === 'completo'),
     canales: {} };
   for (const id of ids) {

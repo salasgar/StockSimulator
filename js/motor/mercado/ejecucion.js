@@ -5,7 +5,7 @@ import { K, GEN, GEN_N, MOTIVO, IND, IND_N, USO } from '../contratos.js';
 import { exp, ln } from '../mates.js';
 import { azarInversor } from '../azar.js';
 import { anadirOrden } from '../libro.js';
-import { estrategiaDe, apalancamientoDe } from '../mundo.js';
+import { estrategiaDe, apalancamientoDe, esFondo } from '../mundo.js';
 import { horquilla } from './liquidacion.js';
 import { segunNoticia, precioDeHoy } from './opinion.js';
 
@@ -203,14 +203,14 @@ function enviar(m, c, t, i, ini, fin) {
     t.gastado[i] += q * p * coste(m, a, c.limite[e]);
   }
 }
-/** Lo que puede costar, por céntimo de hoy: hasta el límite, más comisión y horquilla. */
-function coste(m, a, limite) { return a >= m.M ? 1 : limite / m.precio[a] * (1.0005 + m.p['mercado.comision'] + horquilla(m, a)); }
-/** Céntimos que puede pedir hoy: el resto, sin pasar del tope del volumen ni del tope de accionista. */
+/** Lo que puede costar, por céntimo de hoy: hasta el límite, más comisión y horquilla (la del metal es la suya: la del creador lee creador.sigma, que es de las empresas). */
+function coste(m, a, limite) { return esFondo(m, a) ? 1 : limite / m.precio[a] * (1.0005 + m.p['mercado.comision'] + (a < m.M ? horquilla(m, a) : m.p['metales.horquilla'])); }
+/** Céntimos que puede pedir hoy: el resto, sin pasar del tope del volumen ni del tope de accionista (el metal, sin tope de volumen pero con el de accionista). */
 function comprable(m, a, b, resto, maxAccionista) {
-  if (a >= m.M) return resto;
+  if (esFondo(m, a)) return resto;
   return Math.max(0, Math.min(resto, m.precio[a] * Math.min(tope(m, a), Math.floor(maxAccionista * m.emitidas[a]) - m.pos[b + a])));
 }
-/** Acciones que caben en una orden. Los fondos no tienen tope: siempre hay participaciones. */
+/** Acciones que caben en una orden. Los fondos y los metales no tienen tope: siempre hay participaciones, y fuera siempre tiene metal. */
 export function tope(m, a, parte = m.p['ejecucion.parteVolumen']) {
   return a >= m.M ? Infinity : Math.max(1, Math.floor(parte * m.ind[a * IND_N + IND.VOLUMEN63]) || 0, Math.floor(SUELO_VOLUMEN * m.emitidas[a]));
 }

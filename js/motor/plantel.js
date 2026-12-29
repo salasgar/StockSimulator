@@ -14,12 +14,15 @@ export function estrategiaPorId(etiqueta) {
 }
 
 /**
- * Composición por defecto: todas a partes iguales, menos las que llevan porDefecto: false. Con el mercado de derivados encendido, 2 para cada una de esas
- * y `peso` para cada estrategia que los usa (derivados: true); con peso 0 no están ni en el plantel.
+ * Composición por defecto: todas a partes iguales, menos las que llevan porDefecto: false. Con el mercado de derivados o algún metal encendido, 2 para cada
+ * una de esas, `pesoDerivados` para cada estrategia que usa derivados (derivados: true) y `pesoMetales` para cada una que usa metales (metales: true); con
+ * peso 0 no están ni en el plantel. Se llama con { derivados, pesoDerivados, metales, pesoMetales } o, como antes, con (conDerivados, peso).
  */
-export function composicionPorDefecto(conDerivados = false, peso = 1) {
-  const normales = ESTRATEGIAS.filter((e) => e.porDefecto !== false).map((e) => [e.id, conDerivados ? 2 : 1]);
-  return Object.fromEntries(conDerivados && peso > 0 ? normales.concat(ESTRATEGIAS.filter((e) => e.derivados === true).map((e) => [e.id, peso])) : normales);
+export function composicionPorDefecto(op = false, peso = 1) {
+  const { derivados = false, pesoDerivados = 1, metales = false, pesoMetales = 1 } = op !== null && typeof op === 'object' ? op : { derivados: op, pesoDerivados: peso };
+  const de = (clave, w) => ESTRATEGIAS.filter((e) => e[clave] === true).map((e) => [e.id, w]);
+  return Object.fromEntries(ESTRATEGIAS.filter((e) => e.porDefecto !== false).map((e) => [e.id, derivados || metales ? 2 : 1])
+    .concat(derivados && pesoDerivados > 0 ? de('derivados', pesoDerivados) : [], metales && pesoMetales > 0 ? de('metales', pesoMetales) : []));
 }
 
 /**

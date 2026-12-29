@@ -1,6 +1,6 @@
 // El estado del mundo: qué arrays hay, altas y bajas de casillas y reparto inicial.
 // Todo lo que cuelga de m se guarda, salvo m.tmp (cachés que se rehacen solas) y m.libro (órdenes del día).
-import { K, F, CTA, CONCEPTO, CONCEPTO_N, FUND_N, IND_N, GEN_N, MEM_N, GEN, GENES_COMUNES, VERSION_MODELO } from './contratos.js';
+import { K, F, CTA, CONCEPTO, CONCEPTO_N, FUND_N, IND_N, GEN_N, MEM_N, GEN, GENES_COMUNES, VERSION_MODELO, METALES } from './contratos.js';
 import { crearAzar } from './azar.js';
 import { crearLibro, mover, cuentaInversor } from './libro.js';
 import { repartirPlantel } from './plantel.js';
@@ -27,7 +27,7 @@ export const PARAMETROS = [
 export function crearEstado(p, semilla) {
   const N = Math.max(p['mundo.casillas'], p['mundo.inversores']) + (p['derivados.activo'] === true ? 2 : 0);   // las dos de más, para la mesa y la cámara
   const M = Math.max(p['mundo.casillasEmpresas'], p['mundo.empresas']);
-  const A = M + F, T = K + N;
+  const metales = metalesEncendidos(p), A = M + F + metales.length, T = K + N;
   const m = {
     version: VERSION_MODELO, semilla: semilla >>> 0, sorteo: 0, dia: 0, N, M, A, p, cambios: [],
     azar: crearAzar(semilla >>> 0, 0),
@@ -56,6 +56,7 @@ export function crearEstado(p, semilla) {
     plantel: [], hist: null,
     econ: {}, banca: {}, creador: {}, mercado: {}, fondos: {}, moda: {}, evol: {},
   };
+  metales.forEach((c, g) => { m.nombre[M + F + g] = METALES[c].nombre; m.simbolo[M + F + g] = METALES[c].simbolo; });
   const reparto = repartirPlantel(p['mundo.composicion'], p['mundo.inversores']);
   m.plantel = reparto.etiquetas;
   m.evol.siembra = reparto.cuantos;
@@ -67,6 +68,22 @@ export function crearEstado(p, semilla) {
   crearDerivados(m);
   prepararVolatil(m);
   return m;
+}
+
+/** Metales encendidos (`cual` de METALES, en orden). Sin metales.activo, ninguno: entonces A = M + F, como siempre. */
+export function metalesEncendidos(p) { return p['metales.activo'] === true ? METALES.map((x, c) => c).filter((c) => p[METALES[c].interruptor] === true) : []; }
+/** ¿Es a uno de los dos fondos? ¿Es un metal? Sin metales, esFondo(m, a) es lo mismo que a >= m.M. */
+export const esFondo = (m, a) => a >= m.M && a < m.M + F;
+export const esMetal = (m, a) => a >= m.M + F;
+
+/**
+ * Tras decidir: quien tiene metal con una estrategia que no lo usa (sin `metales: true`) lo vende, y con `metales.sinTendencia` la que persigue a los
+ * metales deja esa parte en efectivo. Las 25 de siempre no miran el metal: sin esto, un hijo que cambia de estrategia lo guardaría para siempre.
+ */
+export function soltarMetal(m, est, yo, salida) {
+  const mt = m.metal, ajena = est.metales !== true, quieta = !ajena && est.id === 'metales-tendencia' && m.p['metales.sinTendencia'] === true;
+  if (!ajena && !quieta) return;
+  for (let g = 0; g < mt.G; g++) if (quieta || yo.acciones[mt.a[g]] > 0) salida.peso[mt.a[g]] = 0;
 }
 
 /** Campos que no se guardan. */

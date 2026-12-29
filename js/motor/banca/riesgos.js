@@ -2,7 +2,7 @@
 // m.embargado[i]: 0 libre, 1 embargo por descubierto, 2 llamada de margen. Con 1 o 2 el inversor no decide: vende el banco.
 import { CTA, CONCEPTO, IND, IND_N, K, MOTIVO, SUCESO } from '../contratos.js';
 import { mover, anadirOrden, anotarSuceso } from '../libro.js';
-import { estrategiaDe, riesgoTotal, apalancamientoDe, sembrarDeuda, todosSeEndeudan } from '../mundo.js';
+import { estrategiaDe, riesgoTotal, apalancamientoDe, sembrarDeuda, todosSeEndeudan, esMetal } from '../mundo.js';
 import { apuntar, fotografiar } from './cuentas.js';
 
 const conCredito = (p) => p['banco.margen'] !== false;
@@ -124,16 +124,16 @@ function descubiertos(m) {
 }
 
 /**
- * Órdenes forzosas por valor de `falta` céntimos, de lo más líquido a lo menos (los fondos, primero), sin pasar de `ritmo`
- * veces el volumen medio de cada empresa. Devuelve el valor de las órdenes a los precios de ayer.
+ * Órdenes forzosas por valor de `falta` céntimos, de lo más líquido a lo menos (los fondos y el metal, primero; con metales.ventaForzosa 'ultimo', el metal
+ * después de todo), sin pasar de `ritmo` veces el volumen medio de cada empresa. Devuelve el valor de las órdenes a los precios de ayer.
  */
 function vender(m, i, falta, ritmo, motivo) {
-  const { A, M, pos, precio, ind, tmp } = m, b = (K + i) * A;
+  const { A, M, pos, precio, ind, tmp } = m, b = (K + i) * A, metalAlFinal = m.metal !== undefined && m.p['metales.ventaForzosa'] === 'ultimo';
   const lista = tmp.liquidez || (tmp.liquidez = new Int32Array(A)), dinero = tmp.liquidezV || (tmp.liquidezV = new Float64Array(A));
   let n = 0, puesto = 0;
   for (let a = 0; a < A; a++) {
     if (!(pos[b + a] > 0)) continue;
-    const v = a >= M ? Infinity : (ind[a * IND_N + IND.VOLUMEN63] || 0) * precio[a];
+    const v = a >= M ? (metalAlFinal && esMetal(m, a) ? -1 : Infinity) : (ind[a * IND_N + IND.VOLUMEN63] || 0) * precio[a];
     let k = n++;
     while (k > 0 && dinero[k - 1] < v) { dinero[k] = dinero[k - 1]; lista[k] = lista[k - 1]; k--; }
     dinero[k] = v; lista[k] = a;
