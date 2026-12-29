@@ -44,13 +44,14 @@ PANELES.forEach((p, k) => {
   for (const v of ty) { svg += `<line x1="${ox}" x2="${ox + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? BASE : GRID}" stroke-width="${v === 0 ? 1.5 : 1}"/>`; svg += t(ox - 6, Y(v) + 4, (v === 0 ? '0' : conSigno(v, dy)), { anchor: 'end', size: 12 }); }
   for (const v of ticks(x0, x1)) if (Number.isInteger(v)) svg += t(X(v), oy + ph + 18, `${v} %`, { anchor: 'middle', size: 12 });
   svg += `<line x1="${ox}" x2="${ox + pw}" y1="${oy + ph}" y2="${oy + ph}" stroke="${BASE}"/>`;
+  svg += `<text transform="translate(${(ox - 46).toFixed(1)} ${(oy + ph / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="12" fill="${INK2}">Ventaja, en puntos al año</text>`;
   const rep = p.puntos.filter((q) => q.serie === 'repeticion').sort((a, b) => a.x - b.x);
   svg += `<line x1="${X(rep[0].x)}" y1="${Y(rep[0].y)}" x2="${X(rep[1].x)}" y2="${Y(rep[1].y)}" stroke="${p.color}" stroke-width="2"/>`;
   if (p.dep === 'FT' && !esc) {      // la recta alargada hasta el 0: no estaba prevista
     const [a, b] = rep, xc = b.x + (b.x - a.x) * b.y / (a.y - b.y);
     svg += `<line x1="${X(b.x)}" y1="${Y(b.y)}" x2="${X(xc)}" y2="${Y(0)}" stroke="${p.color}" stroke-width="2" stroke-dasharray="4 4"/>`;
     svg += `<circle cx="${X(xc)}" cy="${Y(0)}" r="3.5" fill="#fff" stroke="${p.color}" stroke-width="2"/>`;
-    svg += t(X(xc) + 9, Y(0) - 36, `≈ ${coma(xc)} %`, { size: 12.5, fill: INK, weight: 600 }) + t(X(xc) + 9, Y(0) - 22, 'alargando la recta', { size: 11.5 }) + t(X(xc) + 9, Y(0) - 8, '(no previsto)', { size: 11.5 });
+    svg += t(X(xc) + 9, Y(0) - 36, `≈ ${coma(xc)} %`, { size: 12.5, fill: INK, weight: 600 }) + t(X(xc) + 9, Y(0) - 22, 'recta alargada', { size: 11.5 }) + t(X(xc) + 9, Y(0) - 8, '(no previsto)', { size: 11.5 });
   }
   for (const q of p.puntos) {
     const c = q.serie === 'repeticion' ? p.color : q.serie === 't' ? '#6a4ce2' : '#008a17';
