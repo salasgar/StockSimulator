@@ -1,0 +1,159 @@
+{
+ "id": "14-apalancamiento-tipos-escalera",
+ "titulo": "E14, ¿a qué coste del préstamo deja de compensar endeudarse?",
+ "pregunta": "AÑADIDO DESPUÉS de ver los resultados de tipos-mas-bolsas/, a petición del autor (29-12-2026). Allí, con el poco crédito de fábrica abierto a todos, endeudarse compensaba con el préstamo al 4,4 % y con el 6,3 % ya no se distinguía de 0; con mucho crédito hasta 2 veces no compensaba con ninguno. Aquí se prueban más costes para ver dónde deja de compensar, de dos maneras que no son lo mismo: (1) ESCALERA DEL PRÉSTAMO: solo cambia lo que el banco cobra por encima del tipo oficial (banco.interesMargen: 0; 2,5, el de fábrica; 5; 7,5; 10 y 15 puntos). La economía y los tipos son los de siempre: es la pregunta de un inversor al que le ofrecen un préstamo. (2) ESCALERA DE LOS TIPOS: cambian todos los tipos (central.sesgo: −4, −2, 0, +2 y +4 puntos), y con ellos la economía, la inflación y lo que rinde la bolsa. Las dos comparten el brazo de fábrica (d.m25). Y con mucho crédito hasta 2 veces, si llega a compensar con el préstamo más barato posible.",
+ "hipotesis": "Escrita antes de lanzar, sin haber probado estas semillas. En tipos-mas-bolsas/, con el dinero barato se pagaban 0,08 puntos menos de intereses al año y se ganaban 0,34 más: casi todo venía de que la bolsa rendía más, no del interés. Por eso se espera que la escalera de los tipos corte mucho antes que la del préstamo: la de los tipos, alrededor de un préstamo del 6,5 al 7,5 % (alargando la recta de allí salía el 6,8 %); la del préstamo, alrededor del 10 % o más, porque cada punto de diferencial cuesta poco, unos 0,04 puntos al año, al deberse poco y poco tiempo. Con mucho crédito hasta 2 veces, que no compense ni con el préstamo al tipo oficial ni con el banco central 4 puntos por debajo.",
+ "control": "Se compara dentro de cada bolsa a gente igual con deuda y sin ella, como en la ficha del experimento. Las mismas 24 semillas en todos los brazos, nuevas (no usadas en el experimento 14). El coste del préstamo de cada brazo es el que se mide, no el que se pone: el tipo oficial medio de los 25 años (resumen.contexto.tipo) más el diferencial del brazo.",
+ "criterio": [
+  "VENTAJA en cada brazo: ventajaDeuda, la misma medida que la ficha. Compensa si el intervalo del 95 % está entero por encima de 0, no compensa si está entero por debajo; si no, no se sabe.",
+  "DÓNDE DEJA DE COMPENSAR, en cada escalera por separado (la del préstamo: d.m0 a d.m150; la de los tipos: t.s-4, t.s-2, d.m25, t.s+2, t.s+4), ordenada por el coste medido: el coste al que la ventaja media cruza el 0 por primera vez, interpolando en línea recta entre los dos brazos vecinos. Su intervalo del 95 %, remuestreando semillas (4000 veces, las mismas semillas en todos los brazos); si en una muestra no cruza dentro de la escalera, cuenta como «por encima del último» o «por debajo del primero», y se dice en qué parte de las muestras pasa.",
+  "Además, el último brazo que compensa y el primero que no compensa según el criterio de arriba: el corte firme está entre los dos.",
+  "LA PENDIENTE: cuánto cambia la ventaja por cada punto que sube el coste, en cada escalera (recta por mínimos cuadrados con las medias de los brazos; intervalo remuestreando semillas). Si la de los tipos es más empinada que la del préstamo, con intervalo de la diferencia sin el 0, se confirma que el tipo pesa sobre todo por lo que rinde la bolsa.",
+  "MUCHO CRÉDITO: r.m0 y r.s-4m0, con el mismo criterio de compensa o no; y su diferencia con r.m25.",
+  "No se añaden semillas ni brazos después de mirar. La unidad es la bolsa entera."
+ ],
+ "version": 1,
+ "brazos": [
+  {
+   "id": "d.m0",
+   "nombre": "Poco crédito de fábrica, todos; el préstamo cuesta el tipo oficial, sin nada más",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.interesMargen": 0
+   }
+  },
+  {
+   "id": "d.m25",
+   "nombre": "Poco crédito de fábrica, todos; el préstamo cuesta el tipo oficial más 2,5 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.interesMargen": 0.025
+   }
+  },
+  {
+   "id": "d.m50",
+   "nombre": "Poco crédito de fábrica, todos; el préstamo cuesta el tipo oficial más 5 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.interesMargen": 0.05
+   }
+  },
+  {
+   "id": "d.m75",
+   "nombre": "Poco crédito de fábrica, todos; el préstamo cuesta el tipo oficial más 7,5 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.interesMargen": 0.075
+   }
+  },
+  {
+   "id": "d.m100",
+   "nombre": "Poco crédito de fábrica, todos; el préstamo cuesta el tipo oficial más 10 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.interesMargen": 0.1
+   }
+  },
+  {
+   "id": "d.m150",
+   "nombre": "Poco crédito de fábrica, todos; el préstamo cuesta el tipo oficial más 15 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.interesMargen": 0.15
+   }
+  },
+  {
+   "id": "t.s-4",
+   "nombre": "Poco crédito de fábrica, todos; el banco central, 4 puntos por debajo de su regla",
+   "cambios": {
+    "banco.margen": "todos",
+    "central.sesgo": -0.04
+   }
+  },
+  {
+   "id": "t.s-2",
+   "nombre": "Poco crédito de fábrica, todos; el banco central, 2 puntos por debajo de su regla",
+   "cambios": {
+    "banco.margen": "todos",
+    "central.sesgo": -0.02
+   }
+  },
+  {
+   "id": "t.s+2",
+   "nombre": "Poco crédito de fábrica, todos; el banco central, 2 puntos por encima de su regla",
+   "cambios": {
+    "banco.margen": "todos",
+    "central.sesgo": 0.02
+   }
+  },
+  {
+   "id": "t.s+4",
+   "nombre": "Poco crédito de fábrica, todos; el banco central, 4 puntos por encima de su regla",
+   "cambios": {
+    "banco.margen": "todos",
+    "central.sesgo": 0.04
+   }
+  },
+  {
+   "id": "r.m25",
+   "nombre": "Mucho crédito hasta 2 veces desde el final del rodaje, todos; préstamo como de fábrica",
+   "cambios": {},
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r.m0",
+   "nombre": "Mucho crédito hasta 2 veces desde el final del rodaje, todos; el préstamo cuesta el tipo oficial",
+   "cambios": {
+    "banco.interesMargen": 0
+   },
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r.s-4m0",
+   "nombre": "Mucho crédito hasta 2 veces desde el final del rodaje, todos; el préstamo cuesta el tipo oficial y el banco central va 4 puntos por debajo de su regla",
+   "cambios": {
+    "banco.interesMargen": 0,
+    "central.sesgo": -0.04
+   },
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  }
+ ],
+ "semillas": "1445-1468",
+ "anios": 25,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}
