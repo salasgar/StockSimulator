@@ -13,12 +13,16 @@ import { estrategiaDe } from './plantel.js';
 export const todosSeEndeudan = (m) => m.p['banco.margen'] === 'todos' && m.dia >= Math.round(m.p['evolucion.rodaje'] * DIAS_ANIO);
 
 /**
- * Siembra el rasgo de quien aún no lo tiene (0 = sin sembrar): por igual entre −1 y 1, así que la mitad empieza sin querer deuda. Se hace el
- * primer día que la regla está en «todos», no al nacer: así la siembra de los demás genes es la misma con la regla puesta o sin ella.
+ * Siembra el rasgo de quien aún no lo tiene (0 = sin sembrar). Una parte (banco.parteDeuda; de fábrica, la mitad) empieza queriendo deuda, con el
+ * rasgo repartido por igual entre 0 y 1; los demás, por igual entre −1 y 0, sin querer nada. Con la mitad es lo mismo, bit a bit, que repartirlo por
+ * igual entre −1 y 1, como se hacía antes. Se hace el primer día que la regla está en «todos», no al nacer: así la siembra de los demás genes es la
+ * misma con la regla puesta o sin ella.
  */
 export function sembrarDeuda(m, i) {
   const k = i * GEN_N + GEN_DEUDA;
-  if (m.genes[k] === 0) m.genes[k] = RASGO_DEUDA.min + (RASGO_DEUDA.max - RASGO_DEUDA.min) * azarInversor(m, m.idInv[i], USO.DEUDA).uniforme();
+  if (m.genes[k] !== 0) return;
+  const u = azarInversor(m, m.idInv[i], USO.DEUDA).uniforme(), sin = 1 - m.p['banco.parteDeuda'], { min, max } = RASGO_DEUDA;     // min −1, max 1: el 0 separa
+  m.genes[k] = u < sin ? min + (0 - min) * (u / sin) : (max - 0) * ((u - sin) / (1 - sin));
 }
 
 /**
@@ -34,7 +38,7 @@ export function apalancamientoDe(m, i) {
 
 /** El rasgo como lo ve la gente: en veces, no en la escala interna del gen. Con el azar solo, la mitad está en 1. */
 export function describirRasgo(m) {
-  return { clave: RASGO_DEUDA.clave, nombre: 'Apalancamiento que quiere', ayuda: 'Con cuántas veces su dinero quiere invertir (1 = sin pedir prestado; la mitad empieza ahí)', min: 1, max: m.p['banco.apalancamiento'], escala: 'lineal', entero: false };
+  return { clave: RASGO_DEUDA.clave, nombre: 'Apalancamiento que quiere', ayuda: `Con cuántas veces su dinero quiere invertir (1 = sin pedir prestado; ${m.p['banco.parteDeuda'] === 0.5 ? 'la mitad empieza ahí' : `empieza ahí el ${Math.round((1 - m.p['banco.parteDeuda']) * 100)} %`})`, min: 1, max: m.p['banco.apalancamiento'], escala: 'lineal', entero: false };
 }
 
 /**

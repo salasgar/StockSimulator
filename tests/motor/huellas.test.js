@@ -8,11 +8,11 @@ import { crearMundo, avanzarDia, cuadre, huella, defectos, VERSION_MODELO } from
 
 const CONGELADO = {
   version: 5,
-  valores: 'f0451aa3',
+  valores: '316d5401',     // 29-12-2026: banco.parteDeuda, nuevo; con su valor de fábrica la bolsa es la misma bit a bit (las huellas cambian porque guardan los parámetros)
   casos: [
-    { nombre: 'de fábrica, 1000 inversores, 1 año', p: {}, semilla: 1, dias: 252, huella: 'a410f997f2efab8a' },
-    { nombre: 'pequeño, 7 años (con ruinas, nacimientos y crédito)', p: { 'mundo.inversores': 200, 'mundo.casillas': 600 }, semilla: 7, dias: 1764, huella: 'daa1a714aed12466' },
-    { nombre: 'sin nada de fuera sobre la prima ni rachas', p: { 'mundo.inversores': 200, 'mundo.casillas': 600, 'economia.prima': 0, 'economia.rachas': 0 }, semilla: 7, dias: 756, huella: '1d6b4111d3f71a25' },
+    { nombre: 'de fábrica, 1000 inversores, 1 año', p: {}, semilla: 1, dias: 252, huella: 'fd2ff39b37858da1' },
+    { nombre: 'pequeño, 7 años (con ruinas, nacimientos y crédito)', p: { 'mundo.inversores': 200, 'mundo.casillas': 600 }, semilla: 7, dias: 1764, huella: '9a54ea070deb7313' },
+    { nombre: 'sin nada de fuera sobre la prima ni rachas', p: { 'mundo.inversores': 200, 'mundo.casillas': 600, 'economia.prima': 0, 'economia.rachas': 0 }, semilla: 7, dias: 756, huella: '7b0b5fd7c6416590' },
   ],
 };
 /** FNV-1a de 32 bits de los valores de fábrica, por orden alfabético. */

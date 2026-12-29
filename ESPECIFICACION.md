@@ -140,7 +140,7 @@ empresas, cobra las comisiones y sufre la morosidad, las quiebras y las ruinas. 
 - **Crédito para comprar** (`banco.margen`). La regla tiene tres posiciones: nadie, **solo la estrategia apalancada (de fábrica)** o todos. Se presta hasta 2 veces el patrimonio (`banco.apalancamiento`, hasta 10), al
   tipo oficial más 2,5 puntos. Si el patrimonio baja del 30 % de la cartera, el banco vende hasta que vuelve al 45 %. En total no presta más del 3 % de la bolsa ni más de una vez su propio capital. Quien acaba debiendo
   más de lo que tiene se arruina, y el agujero lo paga el banco.
-- **Con «todos»**, cada inversor lleva un rasgo heredable que dice con cuántas veces su patrimonio quiere jugar, entre 1 (nada prestado; la mitad empieza ahí) y el máximo del banco. Su estrategia decide como si ese dinero fuera
+- **Con «todos»**, cada inversor lleva un rasgo heredable que dice con cuántas veces su patrimonio quiere jugar, entre 1 (nada prestado; de fábrica, la mitad empieza ahí: `banco.parteDeuda`) y el máximo del banco. Su estrategia decide como si ese dinero fuera
   suyo: primero gasta lo que tiene y luego pide. La estrategia apalancada sigue con su propia regla. Con un máximo mayor de 2, las dos garantías se rebajan en proporción (con 5, 12 % y 18 %). Empieza a contar al
   acabar el rodaje. Todo lo medido en este documento es con la posición de fábrica.
 - **Descubierto:** quien se queda en números rojos paga el tipo oficial más 20 puntos. A las 63 sesiones, embargo: el banco vende hasta cubrir 1,1 veces la deuda, con un 3 % de costas.
@@ -637,11 +637,12 @@ Generado a partir del código. «De fábrica» es el valor congelado en esta ver
 | `banco.interesDescubierto` | 0,2 | Interés del descubierto. Lo que se suma al tipo oficial cuando un inversor está en números rojos |
 | `banco.interesMargen` | 0,025 | Interés del crédito para comprar. Lo que se suma al tipo oficial |
 | `banco.mantenimiento` | 0,3 | Garantía mínima. Si el patrimonio baja de esta parte de la cartera, el banco vende (llamada de margen). 0 = nunca. Vale para un máximo de 2 veces; con uno mayor se rebaja en proporción (con 10, a la quinta parte) |
-| `banco.margen` | solo la estrategia Apalancado | Quién puede endeudarse para invertir. Con «Todos», cada uno sigue su estrategia y además lleva un rasgo que dice cuánto quiere endeudarse. La mitad empieza sin querer nada; se hereda con pequeños cambios |
+| `banco.margen` | solo la estrategia Apalancado | Quién puede endeudarse para invertir. Con «Todos», cada uno sigue su estrategia y además lleva un rasgo que dice cuánto quiere endeudarse. Una parte empieza sin querer nada (de fábrica, la mitad); se hereda con pequeños cambios |
 | `banco.margenPrestamo` | 0,018 | Margen de los préstamos. Lo que cobra a la economía real sobre el tipo oficial |
 | `banco.mora` | 0,004 | Morosidad normal. Parte de los préstamos que se pierde al año en tiempos normales |
 | `banco.moraCiclo` | 0,6 | Morosidad en recesión. Lo que se añade por cada punto que la economía está por debajo de su nivel normal |
 | `banco.palanca` | 8 | Préstamos del banco. Préstamos en veces su capital al empezar; después crecen con el PIB |
+| `banco.parteDeuda` | 0,5 | Parte que quiere endeudarse. Con «Todos»: parte de los inversores que empieza queriendo deuda. Los demás empiezan sin querer nada, y el rasgo se hereda con pequeños cambios |
 | `banco.plazoEmbargo` | 63 | Plazo del embargo. Sesiones seguidas en descubierto que aguanta el banco antes de embargar |
 | `banco.restitucion` | 0,45 | Garantía tras la llamada. El banco vende hasta que el patrimonio vuelve a ser esta parte de la cartera. Se rebaja igual que la garantía mínima |
 | `banco.sueldo` | 0,05 | Sueldo. Ingreso anual de cada inversor, en partes del nivel de vida L |
