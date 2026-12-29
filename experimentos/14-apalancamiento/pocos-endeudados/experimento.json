@@ -1,0 +1,91 @@
+{
+ "id": "14-apalancamiento-pocos-endeudados",
+ "titulo": "E14, si solo unos pocos se endeudan: ¿a qué coste del préstamo deja de compensar?",
+ "pregunta": "AÑADIDO DESPUÉS, a petición del autor (29-12-2026). En las demás tandas la mitad de los inversores quiere deuda, así que con el poco crédito de fábrica el banco raciona: el tope del 3 % de la bolsa se agota y los que quieren deuda solo la tienen el 17 % del tiempo. Aquí solo la quiere el 5 % (banco.parteDeuda, parámetro nuevo; con 0,5 la bolsa es la misma que antes, bit a bit), así que cada uno debería conseguir la que pide, como una persona en una bolsa de verdad. Se prueba con el préstamo al tipo oficial más 0; 2,5 (de fábrica); 5; 7,5; 10 y 15 puntos. Y un control con el tope del banco subido al 50 %, para ver si aun así hay racionamiento. 200 años medidos, a petición del autor. Para llegar se arregló antes el motor: hacia los 177 años, una empresa que salía a bolsa a 10-30 € la acción necesitaba más acciones de las que caben en 32 bits; ahora sale más cara, y una que pase de 1000 millones de acciones junta 10 en 1.",
+ "hipotesis": "Escrita antes de lanzar, sin haber probado estas semillas ni el parámetro nuevo en una bolsa entera. Que los que quieren deuda la tengan mucho más tiempo que el 17 % de antes (más del 40 %), y que el control sin tope salga igual (sin racionamiento). Que con el préstamo de fábrica compense más que con la mitad queriendo deuda (allí, +0,3 a +0,45): entre +0,5 y +1,5 puntos al año. Que cada punto que sube el préstamo quite bastante más que allí, entre 0,2 y 0,4 puntos de ventaja, porque se debe más. Y que deje de compensar con el préstamo entre el 5 y el 9 %.",
+ "control": "Se compara dentro de cada bolsa a gente igual con deuda y sin ella, como en la ficha del experimento. Las mismas 16 semillas en todos los brazos, nuevas. La economía y el banco central son los de fábrica: solo cambia lo que cuesta el préstamo. El coste de cada brazo es el medido: el tipo oficial medio de los 200 años más el diferencial.",
+ "criterio": [
+  "VENTAJA en cada brazo: ventajaDeuda, la misma medida que la ficha, sobre los 200 años. Compensa si el intervalo del 95 % está entero por encima de 0; no compensa si está entero por debajo; si no, no se sabe.",
+  "DÓNDE DEJA DE COMPENSAR: con los seis brazos p.m0 a p.m150 ordenados por el coste medido, el coste al que la ventaja media cruza el 0 por primera vez, en línea recta entre los dos vecinos, con su intervalo del 95 % remuestreando semillas (4000 veces); si en una muestra no cruza dentro de la escalera, se dice en qué parte de las muestras pasa. Además, el último brazo que compensa y el primero que no.",
+  "LA PENDIENTE: cuánto cambia la ventaja por cada punto que sube el coste (recta por mínimos cuadrados con las medias de los brazos), con su intervalo remuestreando semillas.",
+  "RACIONAMIENTO: tiempo con deuda y veces que llevan los que la quieren, y crédito medio de la bolsa frente al tope del 3 %. La ventaja de p.m25.sintope menos p.m25: si el intervalo contiene el 0, no se nota el tope.",
+  "SECUNDARIAS, sin veredicto: arruinados con deuda y sin ella, qué parte quiere deuda al final (la selección puede subirla o bajarla desde el 5 %).",
+  "Una bolsa que el motor no pueda acabar (desbordamiento) no se cuenta y se dice. No se añaden semillas ni brazos después de mirar."
+ ],
+ "version": 1,
+ "brazos": [
+  {
+   "id": "p.m0",
+   "nombre": "El 5 % quiere deuda (hasta 2 veces), poco crédito; el préstamo cuesta el tipo oficial, sin nada más",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.parteDeuda": 0.05,
+    "banco.interesMargen": 0
+   }
+  },
+  {
+   "id": "p.m25",
+   "nombre": "El 5 % quiere deuda (hasta 2 veces), poco crédito; el préstamo cuesta el tipo oficial, más 2,5 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.parteDeuda": 0.05,
+    "banco.interesMargen": 0.025
+   }
+  },
+  {
+   "id": "p.m50",
+   "nombre": "El 5 % quiere deuda (hasta 2 veces), poco crédito; el préstamo cuesta el tipo oficial, más 5 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.parteDeuda": 0.05,
+    "banco.interesMargen": 0.05
+   }
+  },
+  {
+   "id": "p.m75",
+   "nombre": "El 5 % quiere deuda (hasta 2 veces), poco crédito; el préstamo cuesta el tipo oficial, más 7,5 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.parteDeuda": 0.05,
+    "banco.interesMargen": 0.075
+   }
+  },
+  {
+   "id": "p.m100",
+   "nombre": "El 5 % quiere deuda (hasta 2 veces), poco crédito; el préstamo cuesta el tipo oficial, más 10 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.parteDeuda": 0.05,
+    "banco.interesMargen": 0.1
+   }
+  },
+  {
+   "id": "p.m150",
+   "nombre": "El 5 % quiere deuda (hasta 2 veces), poco crédito; el préstamo cuesta el tipo oficial, más 15 puntos",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.parteDeuda": 0.05,
+    "banco.interesMargen": 0.15
+   }
+  },
+  {
+   "id": "p.m25.sintope",
+   "nombre": "Lo mismo con el préstamo de fábrica (2,5 puntos), y el banco puede prestar hasta el 50 % de la bolsa",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.parteDeuda": 0.05,
+    "banco.interesMargen": 0.025,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10
+   }
+  }
+ ],
+ "semillas": "1501-1516",
+ "anios": 200,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}
