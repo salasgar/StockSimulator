@@ -13,15 +13,15 @@ const esc_ = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /** Un punto: coste en %, ventaja y su intervalo en puntos al año. */
 const punto = (coste, v, extra = {}) => ({ x: coste * 100, y: v[0] * 100, lo: v[1] * 100, hi: v[2] * 100, ...extra });
 const PANELES = [
-  { nombre: 'Poco crédito, todos pueden endeudarse', color: '#257de0', ids: ['m.FT.barato', 'm.FT.caro'], dep: 'FT' },
-  { nombre: 'Mucho crédito, hasta 2 veces lo que se tiene', color: '#f47230', ids: ['m.T2r.barato', 'm.T2r.caro'], dep: 'T2r' },
-  { nombre: 'Mucho crédito, hasta 5 veces (hay burbujas)', color: '#00b894', ids: ['m.T5.barato', 'm.T5.caro'], dep: 'T5' },
+  { nombre: 'Poco crédito, todos pueden endeudarse', tope: 'El banco presta, como mucho, el 3 % de la bolsa', color: '#257de0', ids: ['m.FT.barato', 'm.FT.caro'], dep: 'FT' },
+  { nombre: 'Mucho crédito, hasta 2 veces lo que se tiene', tope: 'El banco presta, como mucho, el 50 % de la bolsa', color: '#f47230', ids: ['m.T2r.barato', 'm.T2r.caro'], dep: 'T2r' },
+  { nombre: 'Mucho crédito, hasta 5 veces (hay burbujas)', tope: 'El banco presta, como mucho, el 50 % de la bolsa', color: '#00b894', ids: ['m.T5.barato', 'm.T5.caro'], dep: 'T5' },
 ].map((p) => ({ ...p, puntos: p.ids.map((id) => punto(mas.coste[id], mas.compensa[id].ventaja, { serie: 'repeticion' })) }));
 if (esc) {      // la escalera, si ya está: el préstamo con la economía igual (d.*) y todos los tipos (t.*), en el panel de poco crédito; r.* en el de mucho crédito
   for (const id of Object.keys(esc.brazos)) { const b = esc.brazos[id], p = punto(b.coste, b.ventaja, { serie: id[0] }); (id.startsWith('r.') ? PANELES[1] : PANELES[0]).puntos.push(p); }
 }
 
-const W = 1080, H = 470, M = { top: 140, left: 58, right: 18, bottom: 96 }, GAP = 46, pw = (W - M.left - M.right - 2 * GAP) / 3, ph = H - M.top - M.bottom;
+const W = 1120, H = 488, M = { top: 158, left: 58, right: 18, bottom: 96 }, GAP = 64, pw = (W - M.left - M.right - 2 * GAP) / 3, ph = H - M.top - M.bottom;
 const INK = '#191919', INK2 = '#666666', GRID = '#e7e7e7', BASE = '#a0a0a0', FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 const xs = PANELES.flatMap((p) => p.puntos.map((q) => q.x)), x0 = Math.floor(Math.min(...xs) - 0.4), x1 = Math.ceil(Math.max(...xs, 7) + 0.3);
 const ticks = (a, b) => { const r = b - a, paso = [0.1, 0.2, 0.25, 0.5, 1, 2, 5].find((s) => r / s <= 6), l = []; for (let t = Math.ceil(a / paso) * paso; t <= b + 1e-9; t += paso) l.push(Number(t.toFixed(3))); return l; };
@@ -36,7 +36,8 @@ PANELES.forEach((p, k) => {
   const ox = M.left + k * (pw + GAP), oy = M.top, ys = p.puntos.flatMap((q) => [q.lo, q.hi]).concat(0), ya = Math.min(...ys), yb = Math.max(...ys), pad = (yb - ya) * 0.12, y0 = ya - pad, y1 = yb + pad;
   const X = (v) => ox + (v - x0) / (x1 - x0) * pw, Y = (v) => oy + ph - (v - y0) / (y1 - y0) * ph;
   const d = mas.depende[p.dep], dif = d.baratoMenosCaro.map((v) => v * 100);
-  svg += t(ox, oy - 30, p.nombre, { size: 15, fill: INK, weight: 600 });
+  svg += t(ox, oy - 48, p.nombre, { size: 15, fill: INK, weight: 600 });
+  svg += t(ox, oy - 30, p.tope, { size: 12.5, fill: INK });
   const dd = Math.abs(dif[2] - dif[1]) > 2 ? 1 : 2;
   svg += t(ox, oy - 12, `Del préstamo caro al barato: ${conSigno(dif[0], dd)} puntos (${coma(dif[1], dd)} a ${coma(dif[2], dd)})`, { size: 12.5 });
   const ty = ticks(y0, y1), dy = ty.some((v) => !Number.isInteger(v)) ? 1 : 0;
