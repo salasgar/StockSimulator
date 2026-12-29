@@ -191,6 +191,7 @@ La selección natural dice lo mismo: castiga la deuda con 2 veces, la favorece c
 
 - *De dónde sale:* [experimento 14](14-apalancamiento/), modelo 5, 12 o 16 bolsas de 25 años.
 - *Límites:* **las burbujas de 5 y de 10 veces son un fallo del modelo.** Si la bolsa sube, los que deben valen más, el banco les deja más y compran más, y aquí nada lo para: el índice llega a multiplicarse por cientos. Los 0,3 puntos de fábrica son poco más de lo que da la suerte (repartiendo a la gente al azar salen 0,1; 0,0 a 0,3). Y en las tres filas de mucho crédito, el crédito estaba abierto también en los años de preparación; al repetirlo sin eso, con 2 y con 10 veces sale parecido, y con 5 no compensa (−3,0; −4,7 a −0,6).
+- *Los tipos (añadido después, 24 bolsas):* con el dinero barato compensa algo más, y no cambia ninguna respuesta. Con el préstamo al 4,4 % en vez de al 6,3 %, la ventaja sube 0,34 puntos (0,25 a 0,44) con el poco crédito de fábrica (de +0,10 a +0,45) y 0,42 (0,19 a 0,63) con mucho crédito y hasta 2 veces (de −2,1 a −1,7: no compensa con ninguno). Con 5 veces sigue sin saberse (+1,0; −2,1 a 4,0). Pesa más que la bolsa rinda más con el dinero barato que el interés que se ahorra.
 
 **16. Mucho crédito para todos trae más crashes y más hondos.**
 
@@ -201,7 +202,7 @@ La selección natural dice lo mismo: castiga la deuda con 2 veces, la favorece c
 | **Mucho crédito para todos** (media de 2, 5 y 10 veces) | **+13,0** (7,3 a 20,1) | de −57 a −81 % |
 
 - *De dónde sale:* [experimento 14](14-apalancamiento/), 12 bolsas.
-- *Límites:* **las dos últimas filas son de una tanda añadida después de ver resultados.** En la prevista salía +7,2 (2,4 a 11,1) frente a que nadie se endeude, pero +6,3 salían ya sin abrir el crédito a todos: venían del fallo de montaje. Hasta el poco crédito de fábrica trae alguno más que no tener ninguno (+4,7; 1,7 a 8,0). «Mucho crédito» es mucho: entre el 6 y el 20 % de lo que vale la bolsa, cuando en Estados Unidos ronda el 2 %. No se sabe cuántos se deben a las ventas que obliga el banco, ni si dependen de los tipos de interés.
+- *Límites:* **las dos últimas filas son de una tanda añadida después de ver resultados.** En la prevista salía +7,2 (2,4 a 11,1) frente a que nadie se endeude, pero +6,3 salían ya sin abrir el crédito a todos: venían del fallo de montaje. Hasta el poco crédito de fábrica trae alguno más que no tener ninguno (+4,7; 1,7 a 8,0). «Mucho crédito» es mucho: entre el 6 y el 20 % de lo que vale la bolsa, cuando en Estados Unidos ronda el 2 %. No se sabe cuántos se deben a las ventas que obliga el banco. Con el dinero más barato no se ve que haya más ni menos (−3,8 por siglo; −14 a 7; 24 bolsas, con hasta 5 veces).
 - **El banco no quiebra por esto** (0 de 36 bolsas), pero aquí se da de baja a quien debe más de lo que tiene ese mismo día. Uno de verdad podría no aguantar.
 
 ## Más preguntas

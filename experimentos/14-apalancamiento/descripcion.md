@@ -13,6 +13,8 @@
 
 **¿Y el banco?** No quiebra por esto, si el crédito se abre al acabar los años de preparación. En la primera tanda sí quebraba, pero era culpa de cómo se montó el experimento.
 
+**¿Y si el dinero está más barato?** Compensa algo más, de 0,3 a 0,4 puntos al año, pero no cambia nada de lo de arriba (repetido con 24 bolsas, ver abajo).
+
 **¿Era lo que se esperaba?** Que con 5 y 10 veces hubiera más ruina y no compensara, sí se esperaba, y con 10 ha salido lo contrario. La burbuja no se había previsto.
 
 # Qué se ha hecho
@@ -110,7 +112,28 @@ Aquí «solo Apalancado» ya no añade nada claro, y «todos» sí: de uno a otr
 
 ## ¿Depende de lo barato que esté el dinero?
 
-**Con 8 bolsas no se puede saber.** Con los tipos 2 puntos más bajos, endeudarse sale 3,2 puntos mejor que con 2 más altos, pero podría ir de −0,2 a 8,0. En los crashes, el margen es de más de 20 por siglo hacia cada lado. Tampoco se sabe si los derivados cambian algo (8 bolsas): con ellos, abrir el crédito a todos también hace más honda la peor caída (de −55 a −78 %).
+*(Repetido con 24 bolsas nuevas después de ver los resultados, a petición del autor. La ficha y el análisis se escribieron antes de lanzar: [tipos-mas-bolsas/](tipos-mas-bolsas/).)*
+
+**Sí, pero poco, y no cambia ninguna respuesta.** Donde no hay burbuja, con el dinero barato endeudarse sale entre 0,3 y 0,4 puntos al año mejor que con el caro. Con hasta 5 veces, sigue sin saberse.
+
+Mover la regla del banco central 2 puntos hacia cada lado no separa los tipos 4 puntos, porque la regla responde a la inflación, que el propio cambio mueve. El tipo oficial medio queda en el 1,9 % y el 3,8 %, y el préstamo para comprar acciones, que cuesta 2,5 puntos más, en el **4,4 % y el 6,3 %**. La inflación pasa del 2,3 al 1,6 %.
+
+| Ventaja de endeudarse, en puntos al año | Préstamo al 4,4 % | Préstamo al 6,3 % | Diferencia |
+|---|---|---|---|
+| Poco crédito de fábrica, abierto a todos | **+0,45** (0,34 a 0,55) | +0,10 (−0,01 a 0,22) | **+0,34** (0,25 a 0,44) |
+| Mucho crédito hasta 2 veces, abierto al acabar la preparación | **−1,7** (−2,1 a −1,4) | **−2,1** (−2,3 a −1,9) | **+0,42** (0,19 a 0,63) |
+| Mucho crédito hasta 5 veces, desde el primer día (lo que se repetía) | +0,4 (−1,9 a 2,9) | −0,6 (−2,8 a 1,8) | +1,0 (−2,1 a 4,0) |
+
+- **Con el poco crédito de fábrica, compensa con el dinero barato; con el caro, no se sabe.** Es poco porque se debe poco: los que quieren deuda la tienen el 17 % del tiempo.
+- **Con mucho crédito y hasta 2 veces, no compensa con ninguno de los dos.** Con el préstamo al 4,4 % se arruina el 68 % de los que quieren deuda y el 40 % de los que no. Alargando la recta, solo dejaría de perder con un préstamo por debajo de cero: no es cuestión del tipo.
+- **No es solo el interés que se ahorran.** Con el poco crédito de fábrica, pagan en intereses 0,08 puntos menos al año de lo que tienen, y ganan 0,34 más. La bolsa misma rinde más con el dinero barato (un 4,0 % al año, descontada la inflación, frente a un 3,5 %), y quien tiene más en bolsa lo aprovecha más.
+- **¿A qué coste deja de compensar?** Según la ficha, solo se calcula si la ventaja cambia de signo entre los dos, y en ningún caso cambia con los dos extremos distinguibles de 0. Con hasta 5 veces la recta da el 5,1 %, pero ni la ventaja de un extremo ni la del otro se distinguen de 0: no vale. Alargando la recta del poco crédito de fábrica, que no estaba previsto, la ventaja llegaría a 0 alrededor del 6,8 %. Con dos puntos no se sabe si la relación es recta.
+- **Con hasta 5 veces no se repite lo de las 8 primeras bolsas:** la diferencia baja de 3,2 a 1,0 puntos, y su intervalo sigue conteniendo el 0. La burbuja aparece en 15 bolsas de 24 con el dinero barato y en 10 con el caro, y lo dispersa todo.
+- **En los crashes tampoco se ve que dependa:** lo que el crédito para todos añade cambia en −3,8 por siglo (−14 a 7) del dinero caro al barato.
+- **La selección natural** favorece un poco más la deuda con el dinero barato, con el poco crédito de fábrica: +0,015 contando el dinero (0,012 a 0,019).
+- **Lo que se esperaba:** con hasta 5 veces, que dependiera claramente, y no. En los otros dos casos, alrededor de 1 punto, y ha salido menos de la mitad.
+
+Tampoco se sabe si los derivados cambian algo (8 bolsas): con ellos, abrir el crédito a todos también hace más honda la peor caída (de −55 a −78 %).
 
 ## El banco
 
@@ -137,3 +160,4 @@ Quiebra igual con «todos» que con «solo Apalancado», en las mismas bolsas: e
 - `node experimentos/14-apalancamiento/sin-ventas.mjs`: las 24 en que el banco no obliga a vender, en una copia del modelo.
 - Añadidas después: `lote.mjs --experimento` con `largo/experimento.json` (24, a 40 años) y con `tras-el-rodaje/experimento.json` (60, con el crédito abierto al acabar la preparación).
 - `node experimentos/14-apalancamiento/analizar.mjs --ver`: escribe `resultados.json`.
+- Los tipos con más bolsas (añadido después): `lote.mjs --experimento experimentos/14-apalancamiento/tipos-mas-bolsas/experimento.json`, 192 simulaciones (una hora con 4 procesos), y `node experimentos/14-apalancamiento/tipos-mas-bolsas/analizar.mjs`, que escribe su `resultados.json`.
