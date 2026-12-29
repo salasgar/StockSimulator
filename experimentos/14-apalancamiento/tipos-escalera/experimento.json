@@ -6,7 +6,7 @@
  "control": "Se compara dentro de cada bolsa a gente igual con deuda y sin ella, como en la ficha del experimento. Las mismas 24 semillas en todos los brazos, nuevas (no usadas en el experimento 14). El coste del préstamo de cada brazo es el que se mide, no el que se pone: el tipo oficial medio de los 25 años (resumen.contexto.tipo) más el diferencial del brazo.",
  "criterio": [
   "VENTAJA en cada brazo: ventajaDeuda, la misma medida que la ficha. Compensa si el intervalo del 95 % está entero por encima de 0, no compensa si está entero por debajo; si no, no se sabe.",
-  "DÓNDE DEJA DE COMPENSAR, en cada escalera por separado (la del préstamo: d.m0 a d.m150; la de los tipos: t.s-4, t.s-2, d.m25, t.s+2, t.s+4), ordenada por el coste medido: el coste al que la ventaja media cruza el 0 por primera vez, interpolando en línea recta entre los dos brazos vecinos. Su intervalo del 95 %, remuestreando semillas (4000 veces, las mismas semillas en todos los brazos); si en una muestra no cruza dentro de la escalera, cuenta como «por encima del último» o «por debajo del primero», y se dice en qué parte de las muestras pasa.",
+  "DÓNDE DEJA DE COMPENSAR, en cada escalera por separado (la del préstamo: d.m0 a d.m150; la de los tipos: t.s-4, t.s-2, d.m25, t.s2, t.s4), ordenada por el coste medido: el coste al que la ventaja media cruza el 0 por primera vez, interpolando en línea recta entre los dos brazos vecinos. Su intervalo del 95 %, remuestreando semillas (4000 veces, las mismas semillas en todos los brazos); si en una muestra no cruza dentro de la escalera, cuenta como «por encima del último» o «por debajo del primero», y se dice en qué parte de las muestras pasa.",
   "Además, el último brazo que compensa y el primero que no compensa según el criterio de arriba: el corte firme está entre los dos.",
   "LA PENDIENTE: cuánto cambia la ventaja por cada punto que sube el coste, en cada escalera (recta por mínimos cuadrados con las medias de los brazos; intervalo remuestreando semillas). Si la de los tipos es más empinada que la del préstamo, con intervalo de la diferencia sin el 0, se confirma que el tipo pesa sobre todo por lo que rinde la bolsa.",
   "MUCHO CRÉDITO: r.m0 y r.s-4m0, con el mismo criterio de compensa o no; y su diferencia con r.m25.",
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "t.s+2",
+   "id": "t.s2",
    "nombre": "Poco crédito de fábrica, todos; el banco central, 2 puntos por encima de su regla",
    "cambios": {
     "banco.margen": "todos",
@@ -87,7 +87,7 @@
    }
   },
   {
-   "id": "t.s+4",
+   "id": "t.s4",
    "nombre": "Poco crédito de fábrica, todos; el banco central, 4 puntos por encima de su regla",
    "cambios": {
     "banco.margen": "todos",

@@ -46,7 +46,7 @@ function pendiente(ids, S) {
   let a = 0, b = 0; for (let i = 0; i < x.length; i++) { a += (x[i] - mx) * (y[i] - my); b += (x[i] - mx) ** 2; }
   return a / b;
 }
-const ESCALERAS = { prestamo: ['d.m0', 'd.m25', 'd.m50', 'd.m75', 'd.m100', 'd.m150'], tipos: ['t.s-4', 't.s-2', 'd.m25', 't.s+2', 't.s+4'] };
+const ESCALERAS = { prestamo: ['d.m0', 'd.m25', 'd.m50', 'd.m75', 'd.m100', 'd.m150'], tipos: ['t.s-4', 't.s-2', 'd.m25', 't.s2', 't.s4'] };
 const analisis = { brazos: {}, escaleras: {}, muchoCredito: {}, pendientes: {} };
 for (const b of def.brazos) {
   const id = b.id, v = dato(id, 'ventajaDeuda');
