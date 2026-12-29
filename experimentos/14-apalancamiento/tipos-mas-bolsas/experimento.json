@@ -1,0 +1,120 @@
+{
+ "id": "14-apalancamiento-tipos-mas-bolsas",
+ "titulo": "E14, ¿depende de los tipos?, con más bolsas",
+ "pregunta": "AÑADIDO DESPUÉS de ver los resultados, a petición del autor (29-12-2026). Con 8 bolsas no se pudo saber si endeudarse compensa más con el dinero barato: con todos hasta 5 veces y mucho crédito, salió 3,2 puntos al año mejor con los tipos 2 puntos por debajo que 2 por encima, de −0,2 a 8,0. Aquí se repite lo mismo con 24 bolsas nuevas (semillas que no se habían usado), y se añade la comparación en dos sitios donde no hay burbuja sin freno: el poco crédito de fábrica abierto a todos (FT) y mucho crédito hasta 2 veces abierto al acabar el rodaje (T2.r). Además, a qué coste del préstamo dejaría de compensar.",
+ "hipotesis": "Escrita antes de lanzar y sin haber probado estas semillas. Pagar 4 puntos menos de interés por lo que se debe tiene que notarse a favor de endeudarse, pero los tipos también mueven la economía y los depósitos, para todos. Se espera: con hasta 5 veces, otra vez mejor con el dinero barato, y ahora con un intervalo que no contenga el 0, aunque las bolsas que caen en la burbuja lo hacen muy disperso. En FT y en T2.r, una diferencia pequeña a favor del dinero barato, de alrededor de 1 punto, porque allí se debe poco y poco tiempo (la mitad del tiempo, y en FT el banco no presta más del 3 % de la bolsa). Que en FT compense con el dinero barato y no con el caro, no se sabe.",
+ "control": "Lo mismo que en la ficha del experimento: se compara dentro de cada bolsa a gente igual con deuda y sin ella, y el tipo se cambia con el sesgo del banco central (central.sesgo, ±0,02, siempre), igual que en N.barato, T5.barato, N.caro y T5.caro. Esos cuatro brazos se repiten tal cual. El préstamo cuesta el tipo oficial más 2,5 puntos (banco.interesMargen), así que el sesgo mueve también lo que cuesta. Las semillas son las mismas en los ocho brazos.",
+ "criterio": [
+  "PRINCIPAL, la repetición: ventaja de endeudarse (ventajaDeuda, la misma medida que la ficha: lo que gana al año el grupo que quiere deuda menos el que no, ya pagados intereses y comisiones y contando a los arruinados) en m.T5.barato menos m.T5.caro, semilla a semilla. Depende de los tipos si el intervalo del 95 % no contiene el 0; si lo contiene, no se sabe.",
+  "AÑADIDOS: lo mismo con m.FT.barato − m.FT.caro y con m.T2r.barato − m.T2r.caro. Como con la principal son tres comparaciones, para decir que dependen se pide además que la p de signos, corregida por Holm entre las tres, sea menor que 0,05.",
+  "COMPENSA O NO, en cada uno de los seis brazos con deuda: el mismo criterio de la ficha (intervalo entero por encima de 0, entero por debajo, o no se sabe).",
+  "COSTE DEL PRÉSTAMO: en cada brazo, el tipo oficial medio de los 25 años medidos (resumen.contexto.tipo) más 2,5 puntos. Si la ventaja media cambia de signo entre el barato y el caro, se interpola en línea recta el coste al que valdría 0. Es solo descriptivo: con dos puntos no se puede saber si la relación es recta.",
+  "SECUNDARIAS, sin veredicto aparte: arruinados de más con deuda, cambio del rasgo frente a los testigos y, para crashes y peor caída, la diferencia de diferencias (m.T5.barato − m.N.barato) − (m.T5.caro − m.N.caro), como en la ficha. Cuántas bolsas caen en la burbuja (uno de cada diez días, PER por encima de 100) en cada brazo.",
+  "No se añaden semillas después de mirar. La unidad es la bolsa entera."
+ ],
+ "version": 1,
+ "brazos": [
+  {
+   "id": "m.N.barato",
+   "nombre": "Dinero barato (2 puntos menos): nadie",
+   "cambios": {
+    "banco.margen": false,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "central.sesgo": -0.02
+   }
+  },
+  {
+   "id": "m.N.caro",
+   "nombre": "Dinero caro (2 puntos más): nadie",
+   "cambios": {
+    "banco.margen": false,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "central.sesgo": 0.02
+   }
+  },
+  {
+   "id": "m.T5.barato",
+   "nombre": "Dinero barato (2 puntos menos): todos, hasta 5 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "central.sesgo": -0.02
+   }
+  },
+  {
+   "id": "m.T5.caro",
+   "nombre": "Dinero caro (2 puntos más): todos, hasta 5 veces",
+   "cambios": {
+    "banco.margen": "todos",
+    "banco.apalancamiento": 5,
+    "banco.topeCreditoBolsa": 0.5,
+    "banco.topeCreditoCapital": 10,
+    "central.sesgo": 0.02
+   }
+  },
+  {
+   "id": "m.FT.barato",
+   "nombre": "Dinero barato (2 puntos menos): todos, hasta 2 veces, con el poco crédito de fábrica",
+   "cambios": {
+    "banco.margen": "todos",
+    "central.sesgo": -0.02
+   }
+  },
+  {
+   "id": "m.FT.caro",
+   "nombre": "Dinero caro (2 puntos más): todos, hasta 2 veces, con el poco crédito de fábrica",
+   "cambios": {
+    "banco.margen": "todos",
+    "central.sesgo": 0.02
+   }
+  },
+  {
+   "id": "m.T2r.barato",
+   "nombre": "Dinero barato (2 puntos menos): mucho crédito desde el final del rodaje, todos, hasta 2 veces",
+   "cambios": {
+    "central.sesgo": -0.02
+   },
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  },
+  {
+   "id": "m.T2r.caro",
+   "nombre": "Dinero caro (2 puntos más): mucho crédito desde el final del rodaje, todos, hasta 2 veces",
+   "cambios": {
+    "central.sesgo": 0.02
+   },
+   "intervenciones": [
+    {
+     "anio": 5,
+     "cambios": {
+      "banco.topeCreditoBolsa": 0.5,
+      "banco.topeCreditoCapital": 10,
+      "banco.apalancamiento": 2,
+      "banco.margen": "todos"
+     }
+    }
+   ]
+  }
+ ],
+ "semillas": "1421-1444",
+ "anios": 25,
+ "calentamiento": 5,
+ "medidas": [
+  "crashesDecada",
+  "volIndice"
+ ],
+ "principal": "crashesDecada"
+}
