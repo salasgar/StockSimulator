@@ -119,7 +119,7 @@ contraria y calidad eligen en parte sobre ese pasado.
 
 **Quiebra** la empresa que debe más de lo que tiene o que lleva 4 trimestres sin poder pagar los intereses: el accionista lo pierde todo y los acreedores, el 55 %. **Salen a bolsa**
 empresas nuevas, alrededor de un 1,2 % al año, más cuanto más cara está la bolsa. **Amplían capital** las que deben demasiado y las que cotizan muy por encima de lo habitual (Baker y
-Wurgler, 2002). Hay *splits* por encima de 500 € y contrasplits por debajo de 2 €.
+Wurgler, 2002). Hay *splits* por encima de 500 € y contrasplits por debajo de 2 €, o si una empresa pasa de 1000 millones de acciones; una que sale a bolsa lo hace más cara si a 10-30 € no le cabrían (en bolsas de más de 170 años, cuando la economía ha crecido tanto que una empresa nueva necesitaría miles de millones de acciones, que no caben en las posiciones).
 
 **El valor de referencia, solo para medir.** Para hablar de burbujas hace falta comparar el precio con algo. El programa calcula dos valores de cada empresa, con los dividendos y recompras que se esperan según las propias reglas del modelo:
 uno descontado con los tipos de hoy y otro con el tipo neutral, los dos con una prima fija de 3,75 puntos. Ningún inversor los ve. Como la prima es fija, **un cambio en la prima exigida también aparece en esta medida**, y no es una burbuja.

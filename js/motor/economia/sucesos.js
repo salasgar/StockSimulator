@@ -16,6 +16,9 @@ export const PARAMETROS = [
 ];
 const PERDIDA_BANCO = 0.55;                          // parte de la deuda que no se recupera en una quiebra
 const SPLIT = 50000, CONTRASPLIT = 200, VECES = 10;  // céntimos: a partir de 500 € y por debajo de 2 €
+/** Más acciones de una empresa no caben bien en las posiciones (enteros de 32 bits, hasta 2 147 483 647): sale a bolsa más cara o junta 10 en 1. Pasa
+ *  en bolsas muy largas, cuando la economía ha crecido tanto que una empresa nueva vale miles de millones de veces lo que cuesta una acción a 10-30 €. */
+const TOPE_ACCIONES = 1e9;
 const DESCUENTO = 0.9, SUELO = 0.7;                  // precio al que se vende la salida a bolsa, en partes del anunciado: al empezar y como poco
 const ESPERA = 504;                                  // sesiones entre dos ampliaciones
 
@@ -34,7 +37,7 @@ export function pasoSucesos(m) {
       if (p['empresas.opv']) colocar(m, j);
     }
     if (!p['empresas.splits']) continue;
-    if (m.precio[j] > SPLIT) partir(m, j, true); else if (m.precio[j] < CONTRASPLIT) partir(m, j, false);
+    if (m.emitidas[j] > TOPE_ACCIONES || m.precio[j] < CONTRASPLIT) partir(m, j, false); else if (m.precio[j] > SPLIT) partir(m, j, true);
   }
   salidas(m);
   pasoValor(m);
@@ -117,7 +120,9 @@ function salir(m, { per, medio, z, donde, suelto, fase }) {
   dotarEmpresa(m, j, Math.round(0.5 * medio * exp(0.6 * z)));
   ponerEsperado(m, j);
   m.precio[j] = Math.round(100 * exp(ln(10) + suelto * ln(3)));
-  m.emitidas[j] = Math.max(1000, Math.round(acotar(per, 6, 40) * fund[f + FUND.EN] / m.precio[j]));
+  const valor = acotar(per, 6, 40) * fund[f + FUND.EN];
+  if (valor / m.precio[j] > TOPE_ACCIONES) m.precio[j] = Math.ceil(valor / TOPE_ACCIONES);
+  m.emitidas[j] = Math.max(1000, Math.round(valor / m.precio[j]));
   m.pos[CTA.REAL * m.A + j] = m.emitidas[j];
   m.mercado.previo[j] = m.precio[j];
   e.qMedio[j] = m.precio[j] * m.emitidas[j] / fund[f + FUND.K];
