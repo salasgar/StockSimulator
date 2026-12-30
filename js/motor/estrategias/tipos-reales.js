@@ -25,7 +25,7 @@ export default {
   explicar(ctx, yo, a) {
     const rr = ctx.macro.iL - ctx.macro.pi;
     if (a === ctx.ORO) return `El tipo real es ${porCien(rr)} y a ella le parece bajo por debajo de ${porCien(yo.g[1])}; por eso tiene un ${porCien(oroDe(ctx, yo), 0)} en oro (como mucho, ${porCien(yo.g[0], 0)}).`;
-    if (a === ctx.FONDO_INDICE) return `Lo que no tiene en oro lo tiene en el fondo de todo el mercado. Tipo real hoy: ${porCien(rr)}.`;
+    if (a === ctx.FONDO_INDICE) return `Lo que no tiene en oro lo tiene en el fondo de todo el mercado${ctx.ORO < 0 ? ' (aquí no hay oro: esa parte queda en efectivo)' : ''}. Tipo real hoy: ${porCien(rr)}.`;
     return 'Solo usa el fondo y el oro.';
   },
 };

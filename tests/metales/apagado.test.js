@@ -33,6 +33,15 @@ test('con un solo metal, el suyo va detrás de los fondos', () => {
   assert.equal(m.precio[m.M + F], Math.round(150000 / 63));
 });
 
+test('las noticias de un metal no dependen de si el otro está encendido', () => {
+  const dos = crearMundo({ ...P, 'metales.activo': true }, 5), plata = crearMundo({ ...P, 'metales.activo': true, 'metales.oro': false }, 5);
+  const oro = crearMundo({ ...P, 'metales.activo': true, 'metales.plata': false }, 5);
+  for (let k = 0; k < 40; k++) {
+    avanzarDia(dos); avanzarDia(plata); avanzarDia(oro);
+    assert.equal(plata.metal.z[0], dos.metal.z[1], `plata, día ${k}`); assert.equal(oro.metal.z[0], dos.metal.z[0], `oro, día ${k}`);
+  }
+});
+
 test('con el interruptor encendido y los dos metales apagados no hay metales, y la bolsa es la misma', () => {
   const m = crearMundo(P, 3), n = crearMundo({ ...P, 'metales.activo': true, 'metales.oro': false, 'metales.plata': false }, 3);
   assert.equal('metal' in n, false); assert.equal(n.A, m.A); assert.deepEqual(n.p['mundo.composicion'], m.p['mundo.composicion']);

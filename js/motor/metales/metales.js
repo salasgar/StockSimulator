@@ -2,7 +2,7 @@
 // Diseño: reparto/diseno/5-oro-plata.md (y lo que cambió, reparto/diseno/decisiones/38-oro-plata.md). Solo existe si m.metal existe: apagado, ni un campo.
 // Son activos como los demás, detrás de los dos fondos (a = M + F + g): la cartera, el patrimonio, el crédito, el embargo, la ruina y la bipartición los
 // recogen solos. Aquí está lo que es solo suyo: el estado, lo de cada mañana (noticias de fuera, minas y custodia) y lo que una estrategia puede ver.
-import { CTA, K, F, CONCEPTO, DIAS_MES, FLUJO_N, METALES } from '../contratos.js';
+import { CTA, K, F, CONCEPTO, DIAS_MES, FLUJO_N, METALES, HIST_DIAS } from '../contratos.js';
 import { Azar } from '../azar.js';
 import { ln } from '../mates.js';
 import { mover } from '../libro.js';
@@ -36,8 +36,10 @@ export function crearMetales(m) {
     hoy: { fuera: f64(), minado: f64(), consumido: f64(), custodia: f64(), Hantes: f64() },
   };
   const r = new Azar(mt.azar).sembrar(m.semilla, m.sorteo, FLUJO_N, 0x0b01);
-  for (let g = 0; g < G; g++) {
-    const c = mt.cual[g], a = mt.a[g], P0 = c === 0 ? PRECIO_ORO : Math.round(PRECIO_ORO / RELACION), H0 = Math.max(1, Math.round(p[PROFUNDIDAD[c]] * cap / P0));
+  for (let c = 0; c < METALES.length; c++) {        // la historia de un metal apagado gasta los mismos sorteos: así uno no depende de si el otro está
+    const g = mt.cual.indexOf(c);
+    if (g < 0) { for (let k = 0; k < HIST_DIAS; k++) r.normal(); continue; }
+    const a = mt.a[g], P0 = c === 0 ? PRECIO_ORO : Math.round(PRECIO_ORO / RELACION), H0 = Math.max(1, Math.round(p[PROFUNDIDAD[c]] * cap / P0));
     m.precio[a] = P0; m.emitidas[a] = H0; m.pos[CTA.REAL * A + a] = H0;
     mt.P0[g] = P0; mt.H[g] = H0; mt.inicial[g] = H0; mt.base[g] = ln(P0); mt.ref[g] = mt.base[g];
     inventarCierresMetal(m, a, r, p[RUIDO[c]] / Math.sqrt(DIAS_ANIO));

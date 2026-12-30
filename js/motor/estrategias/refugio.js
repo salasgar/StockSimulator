@@ -26,6 +26,6 @@ export default {
     const f = ctx.FONDO_INDICE, caida = ctx.dato(f, IND.CAIDA252), vol = ctx.dato(f, IND.VOL21) / ctx.dato(f, IND.VOL252);
     const estado = `El fondo está un ${porCien(caida, 0)} por debajo de su máximo del año y su volatilidad es ${numero(vol)} veces la del año.`;
     if (a === ctx.ORO) return yo.mem[0] === 1 ? `${estado} Tiene miedo (se asusta con más de ${porCien(yo.g[0], 0)} o ${numero(yo.g[1])} veces) y ha pasado un ${porCien(yo.g[2], 0)} del fondo al oro.` : `${estado} No tiene miedo, así que no tiene oro.`;
-    return `${estado} ${yo.mem[0] === 1 ? 'Está refugiado en oro; vuelve al fondo cuando la caída baje de ' + porCien(yo.g[0] / 2, 0) + ' y se calme.' : 'Está en el fondo.'}`;
+    return `${estado} ${yo.mem[0] === 1 ? (ctx.ORO < 0 ? 'Ha pasado parte a efectivo (aquí no hay oro)' : 'Está refugiado en oro') + '; vuelve al fondo cuando la caída baje de ' + porCien(yo.g[0] / 2, 0) + ' y se calme.' : 'Está en el fondo.'}`;
   },
 };

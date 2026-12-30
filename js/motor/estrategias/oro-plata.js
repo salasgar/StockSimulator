@@ -30,7 +30,7 @@ export default {
   genes: [
     { clave: 'parte', nombre: 'Parte en metales', ayuda: 'Parte del dinero que tiene en oro y plata', min: 0.1, max: 0.5, escala: 'lineal', entero: false },
     { clave: 'h', nombre: 'Memoria', ayuda: 'Sesiones con las que compara la relación de hoy', min: 252, max: 1260, escala: 'log', entero: true },
-    { clave: 'umbral', nombre: 'Desviación que decide', ayuda: 'Desviaciones típicas de la relación a partir de las cuales pone todo en un solo metal', min: 0.5, max: 2, escala: 'lineal', entero: false },
+    { clave: 'umbral', nombre: 'Desviación que decide', ayuda: 'Desviaciones típicas de la relación a partir de las cuales se inclina por un metal: con el doble, todo en un solo metal', min: 0.5, max: 2, escala: 'lineal', entero: false },
   ],
   periodo: [5, 21], matizable: false, fijaExposicion: true, apalanca: false, porDefecto: false, metales: true,
   tolerancia: () => TOLERANCIA_FIJA,
