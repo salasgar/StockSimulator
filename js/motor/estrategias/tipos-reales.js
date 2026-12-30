@@ -17,8 +17,8 @@ export default {
 
   decidir(ctx, yo, salida) {
     vaciar(ctx, salida);
-    const oro = ctx.ORO >= 0 ? oroDe(ctx, yo) : 0;
-    salida.peso[ctx.FONDO_INDICE] = 1 - (ctx.ORO >= 0 ? oro : 0);
+    const oro = oroDe(ctx, yo);        // con el oro apagado, esa parte queda en efectivo (el control del experimento 15)
+    salida.peso[ctx.FONDO_INDICE] = 1 - oro;
     if (ctx.ORO >= 0) salida.peso[ctx.ORO] = oro;
   },
 

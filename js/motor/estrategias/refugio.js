@@ -17,7 +17,7 @@ export default {
     if (yo.mem[0] === 0) { if (caida > yo.g[0] || vol > yo.g[1]) yo.mem[0] = 1; }
     else if (caida < yo.g[0] / 2 && vol < 1) yo.mem[0] = 0;
     vaciar(ctx, salida);
-    const oro = yo.mem[0] === 1 && ctx.ORO >= 0 ? yo.g[2] : 0;
+    const oro = yo.mem[0] === 1 ? yo.g[2] : 0;        // con el oro apagado, esa parte queda en efectivo (el control del experimento 15)
     salida.peso[f] = 1 - oro;
     if (ctx.ORO >= 0) salida.peso[ctx.ORO] = oro;
   },

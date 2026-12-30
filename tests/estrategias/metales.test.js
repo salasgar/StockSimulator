@@ -97,6 +97,23 @@ test('oro/plata con un solo metal: todo en él', () => {
   cerca(s.peso[ctx.PLATA], 0.3); cerca(s.peso[ctx.FONDO_INDICE], 0.7);
 });
 
+test('con el oro apagado, la parte de oro queda en efectivo: el fondo no cambia (refugio y tipos reales)', () => {
+  const m = crearMundo({ ...MUNDO, 'metales.oro': false }, 3);
+  while (m.dia < 40) avanzarDia(m);
+  const ctx = prepararEstrategias(m), s = crearSalida(m.A);
+  assert.equal(ctx.ORO, -1);
+  const yoDe = (id) => { let i = 0; while (!(m.vivo[i] && m.plantel[m.estr[i]] === id)) i++; return cargarYo(m, i); };
+  const refugio = ESTRATEGIAS.find((x) => x.id === 'refugio'), r = yoDe('refugio');
+  r.g[0] = 0.1; r.g[1] = 2; r.g[2] = 0.6; r.mem[0] = 1;
+  m.ind[ctx.FONDO_INDICE * IND_N + IND.CAIDA252] = 0.08;
+  refugio.decidir(ctx, r, limpiarSalida(s));
+  cerca(s.peso[ctx.FONDO_INDICE], 0.4); assert.equal(r.mem[0], 1);
+  const tipos = ESTRATEGIAS.find((x) => x.id === 'tipos-reales'), t = yoDe('tipos-reales');
+  t.g[0] = 0.4; t.g[1] = 1; t.g[2] = 0.01;        // umbral muy alto: quiere todo su oro
+  tipos.decidir(ctx, t, limpiarSalida(s));
+  cerca(s.peso[ctx.FONDO_INDICE], 0.6);
+});
+
 test('persigue a los metales: reparte entre los que suben; el fondo, fijo', () => {
   const c = caso('metales-tendencia', [63, 0.5]);
   const { m, ORO, PLATA, F } = c, H = 1300, mover = (a, factor) => { const k = a * 2 * H + m.hist.k; for (const b of [0, H]) { m.hist.cierre[k + b] = m.hist.cierre[k + b - 63] * factor; } };
