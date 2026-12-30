@@ -19,7 +19,7 @@ for (const b of def.brazos) celda.set(b.id, trabajos({ ...def, semillas: semilla
 }).filter(Boolean));
 const esAjuste = !celda.has('B');
 if (faltan.length) { console.error(`faltan ${faltan.length} simulaciones: ${faltan.slice(0, 5).join(', ')}…`); if (!esAjuste) process.exit(1); }
-const [inf] = await Promise.all(['analisis/inferencia.js'].map((f) => importarDe(motor.dir, f)));
+const [inf, hec] = await Promise.all(['analisis/inferencia.js', 'analisis/hechos.js'].map((f) => importarDe(motor.dir, f)));
 const iv = (v) => { const i = inf.intervalo(v); return [R(i.valor), R(i.bajo), R(i.alto), i.n]; };
 
 // ---------------------------------------------------------------- los hechos de los metales (también para el ajuste)
@@ -144,7 +144,9 @@ for (const id of ['D', 'D0', 'E4', 'E5', 'E6a', 'E6b', 'E7']) {
 for (const id of ['D', 'D0', 'E1', 'E2', 'E3', 'E4', 'E5', 'E6a', 'E6b', 'E7']) analisis.metales[id] = hechosDe(celda.get(id));
 for (const id of ['A', 'B', 'D', 'B0', 'D0']) {
   const l = celda.get(id), ids = Object.keys(l[0].resumen.cumple);
-  analisis.hechosBolsa[id] = suma(ids.map((k) => [k, R(l.filter((x) => x.resumen.cumple[k]).length / l.filter((x) => x.resumen.cumple[k] !== null).length, 3)]));
+  const j = hec.juntarSemillas(l.map((x) => x.resumen.medidas));      // como en la calibración: el criterio, sobre la mediana de las semillas (en los recuentos, la media)
+  analisis.hechosBolsa[id] = { enLaMediana: suma(j.hechos.map((h) => [h.id, [R(h.valor), h.cumple]])), cumplenEnMediana: j.hechos.filter((h) => h.cumple).length,
+    parteDeSemillas: suma(ids.map((k) => [k, R(l.filter((x) => x.resumen.cumple[k]).length / l.filter((x) => x.resumen.cumple[k] !== null).length, 3)])) };
 }
 for (const id of ['D', 'D0', 'E1', 'E2', 'E3', 'E4', 'E5', 'E6a', 'E6b', 'E7']) {
   const l = celda.get(id), t = analisis.cuanto[id] = {};

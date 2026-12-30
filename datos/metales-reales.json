@@ -1,0 +1,39 @@
+{
+ "titulo": "El oro y la plata reales: las cifras contra las que se ajustan y se comprueban los metales de la bolsa simulada",
+ "fecha": "2026-12-30",
+ "como": "Cifras leídas en las fuentes (páginas abiertas el 29-12-2026 por la sesión que diseñó los metales); ninguna está calculada aquí. `aceptable` es el criterio del diseño, fijado antes de medir. `calibra`: true = se ajustan contra ella ruido, correlación y memoria de las noticias de fuera; false = solo se comprueba. Las funciones que miden lo mismo en la simulación están en js/motor/analisis/metales.js (hechosMetales).",
+ "aviso": "Casi todo es en dólares y de Estados Unidos o del mercado de Londres. Las series del oro libre empiezan en 1971-1975: medio siglo, con un solo episodio como el de 1980. Lo que rinde el oro a la larga entra en el modelo como dato (metales.tendenciaOro), no sale de él.",
+ "fuentes": {
+  "a": { "nombre": "UBS Global Investment Returns Yearbook 2026, resumen público, p. 9 (Dimson, Marsh y Staunton)", "enlace": "https://www.ubs.com (giry2026-summary-public.pdf)" },
+  "b": { "nombre": "Erb y Harvey, «The Golden Dilemma», Financial Analysts Journal, 2013", "enlace": "https://people.duke.edu/~charvey/ (P113)" },
+  "c": { "nombre": "Baur y Lucey, 2010, «Is Gold a Hedge or a Safe Haven?», IIIS Discussion Paper 198", "enlace": "https://www.tcd.ie/triss/ (iiisdp198)" },
+  "d": { "nombre": "Silver Institute, «Is the Gold:Silver Ratio Relevant Today» (2026); LBMA, The Alchemist 99", "enlace": "https://www.silverinstitute.org · https://www.lbma.org.uk/alchemist" },
+  "e": { "nombre": "Tully y Lucey, IIIS Discussion Paper 55; BullionVault (volatilidades de seis décadas); State Street y World Gold Council («silver wildcard»)", "enlace": "https://www.tcd.ie/triss/ (iiisdp55) · https://www.bullionvault.com · https://www.ssga.com" },
+  "f": { "nombre": "Chicago Fed Letter 464 (2021): el oro y los tipos de interés reales", "enlace": "https://www.chicagofed.org (cfl 464)" },
+  "g": { "nombre": "World Gold Council: oro sobre tierra y oferta y demanda (Goldhub)", "enlace": "https://www.gold.org/goldhub" },
+  "h": { "nombre": "Silver Institute, World Silver Survey 2024", "enlace": "https://www.silverinstitute.org" },
+  "i": { "nombre": "Murenbeeld, LBMA, The Alchemist 22: elasticidad precio de la joyería de oro", "enlace": "https://www.lbma.org.uk/alchemist" },
+  "j": { "nombre": "BullionVault, tarifas de custodia", "enlace": "https://www.bullionvault.com" },
+  "l": { "nombre": "Wikipedia, «Silver Thursday»; Silver Institute; World Gold Council (mercados bajistas del oro)", "enlace": "https://en.wikipedia.org/wiki/Silver_Thursday · https://www.gold.org" },
+  "m": { "nombre": "World Gold Council, «Relevance of gold as a strategic asset 2025»; The Motley Fool (correlación anual oro-bolsa 1972-2024)", "enlace": "https://www.gold.org · https://www.fool.com" }
+ },
+ "hechos": [
+  { "id": "M1", "nombre": "Volatilidad anual del oro", "medida": "desviación típica anual, con rendimientos mensuales", "real": [0.162, 0.198], "aceptable": [0.14, 0.22], "calibra": true, "periodo": "seis décadas (16,2 %); 1975-2012 con datos mensuales (19,8 %)", "fuentes": ["b", "e"] },
+  { "id": "M2", "nombre": "La plata se mueve más que el oro", "medida": "cociente de volatilidades plata/oro", "real": [1.78, 2], "aceptable": [1.5, 2.5], "calibra": true, "periodo": "28,8 % frente a 16,2 %, seis décadas; «unas dos veces»", "fuentes": ["e", "h"] },
+  { "id": "M3", "nombre": "Correlación oro-plata", "medida": "correlación de rendimientos semanales", "real": [0.58, 0.67], "aceptable": [0.5, 0.8], "calibra": true, "periodo": "1978-2002 (0,64) y otros tramos", "fuentes": ["e"] },
+  { "id": "M4", "nombre": "Relación oro/plata", "medida": "mediana mensual; mínimo y máximo", "real": { "mediana": 62.9, "minimo": 16.7, "maximo": 125.7 }, "aceptable": { "mediana": [40, 90], "percentiles5y95dentroDe": [16, 126] }, "calibra": true, "periodo": "desde 1971; mínimo el 18-1-1980, máximo el 18-3-2020", "fuentes": ["d"] },
+  { "id": "M5", "nombre": "Peor caída real del oro", "medida": "peor caída del precio descontada la inflación, desde un máximo anterior", "real": 0.83, "aceptable": [0.30, 0.85], "calibra": true, "periodo": "1980-2001; mercados bajistas nominales del 42 al 52 % (2011-2015: −42 %); vuelve a la media en unos 10 años", "fuentes": ["b", "l"], "nota": "En la simulación, la mediana de la peor caída real en 25 años" },
+  { "id": "M6", "nombre": "Correlación oro-bolsa", "medida": "correlación de rendimientos anuales", "real": -0.22, "aceptable": [-0.4, 0.2], "calibra": false, "periodo": "1972-2024; más negativa cuanto más cae la bolsa (WGC)", "fuentes": ["c", "m"] },
+  { "id": "M7", "nombre": "El oro como refugio en las caídas extremas de la bolsa", "medida": "rendimiento del oro no negativo en los días de caída extrema de la bolsa, durante unas 15 sesiones", "real": "se cumple en EE. UU., Reino Unido y Alemania, 1995-2005", "aceptable": "es la pregunta 1 del experimento 15: no se ajusta", "calibra": false, "fuentes": ["c"] },
+  { "id": "M8", "nombre": "El oro y el tipo de interés real", "medida": "cambio del oro real por cada punto más de tipo real largo", "real": -0.131, "aceptable": "solo se describe: en el modelo entran las sorpresas, no el nivel", "calibra": false, "periodo": "anual, desde 2001 (−3,4 % trimestral); correlación −0,82 con el tipo real del TIPS en 1997-2012 (Erb y Harvey)", "fuentes": ["f", "b"] },
+  { "id": "M9", "nombre": "Lo que rinde el oro a la larga", "medida": "rentabilidad real anual", "real": 0.013, "aceptable": "es una entrada (metales.tendenciaOro)", "calibra": false, "periodo": "1900-2025 (×5,2 real); 4,7 % al año en EE. UU. desde Bretton Woods", "fuentes": ["a"] },
+  { "id": "M10", "nombre": "Burbujas de metal", "medida": "episodios", "real": "la plata, ×5 en 5 meses en 1979-80 (de 11 a 49,45 $) y la mitad en un día (27-3-1980); el oro, −42 % de 2011 a 2015", "aceptable": "se cuentan (pregunta 4 del experimento 15)", "calibra": false, "fuentes": ["l"] }
+ ],
+ "otros": {
+  "custodia": { "oro": 0.0012, "plata": 0.0048, "fuentes": ["j"] },
+  "elasticidadJoyeria": { "valor": -0.87, "fuentes": ["i"] },
+  "oroSobreTierra": { "toneladas": 224200, "mina2024": 3661, "reparto": "joyería 44 %, bancos centrales 18 %, lingotes, monedas y fondos 23 % (3.er trimestre de 2026)", "fuentes": ["g"] },
+  "plata2024": { "mina": "819,7 Moz", "reciclaje": "193,9 Moz", "industria": "680,5 Moz de 1 160 (≈ 59 %)", "fuentes": ["h"] }
+ },
+ "sinContrastar": "Rentabilidad real de la plata a largo plazo; plata que existe sobre tierra; elasticidad de la demanda industrial de plata al ciclo; horquilla del mercado mayorista; lo que hizo el oro en 1973-74 y 2000-02. No se citan como hechos."
+}
