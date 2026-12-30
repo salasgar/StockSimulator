@@ -1,0 +1,80 @@
+{
+ "id": "15-oro-y-plata-ajuste",
+ "titulo": "E15, ajuste de los metales (sin nadie de aquí en metal)",
+ "pregunta": "Qué ruido, correlación y memoria de las noticias de fuera dan un oro y una plata como los reales (hechos M1-M5), con el precio que pone solo el resto del mundo. Se eligió p2 (memoria de 5 años, que pasa a ser la de fábrica); los demás mandos, los del diseño.",
+ "version": 1,
+ "poblacion": {
+  "apalancado": 2,
+  "aportacion": 2,
+  "aprendiz": 2,
+  "baja-volatilidad": 2,
+  "banco-central": 2,
+  "calidad": 2,
+  "comprar-mantener": 2,
+  "contraria": 2,
+  "dividendos": 2,
+  "equiponderada": 2,
+  "esperar-caida": 2,
+  "fomo": 2,
+  "growth": 2,
+  "imitador": 2,
+  "indexado": 2,
+  "medias-moviles": 2,
+  "momentum": 2,
+  "mono": 2,
+  "multifactor": 2,
+  "per": 2,
+  "permabear": 2,
+  "rotacion-sectorial": 2,
+  "sesenta-cuarenta": 2,
+  "stop-loss": 2,
+  "valor-intrinseco": 2
+ },
+ "brazos": [
+  {
+   "id": "p0",
+   "nombre": "Valores de partida del diseño",
+   "cambios": {
+    "metales.activo": true,
+    "metales.memoria": 10
+   }
+  },
+  {
+   "id": "p1",
+   "nombre": "Plata más movida (0,36)",
+   "cambios": {
+    "metales.activo": true,
+    "metales.ruidoPlata": 0.36,
+    "metales.memoria": 10
+   }
+  },
+  {
+   "id": "p2",
+   "nombre": "Memoria de 5 años",
+   "cambios": {
+    "metales.activo": true,
+    "metales.memoria": 5
+   }
+  },
+  {
+   "id": "p3",
+   "nombre": "Noticias menos juntas (0,55)",
+   "cambios": {
+    "metales.activo": true,
+    "metales.correlacion": 0.55,
+    "metales.memoria": 10
+   }
+  },
+  {
+   "id": "p4",
+   "nombre": "Memoria de 7 años",
+   "cambios": {
+    "metales.activo": true,
+    "metales.memoria": 7
+   }
+  }
+ ],
+ "semillas": "3751-3758",
+ "anios": 25,
+ "calentamiento": 5
+}
