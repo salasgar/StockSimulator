@@ -660,10 +660,10 @@ Tienen de media el 1,9 % de su dinero en oro y el 0,5 % en plata. Ningún precio
 
 ### 18.4 ¿Protege el oro en los crashes?
 
-**No cae con la bolsa, pero no la compensa.** En los 273 crashes de las 40 bolsas, la bolsa cae una mediana del 28 % y el oro gana un 1,1 % (de 0,1 a 2,3), que según el criterio escrito antes es «protege». De eso, 0,8 puntos (0,5 a 1,0) los ponen los inversores de aquí y 0,2, el resto del mundo.
-Las sorpresas de tipos y del ciclo no cambian nada medible, y las ventas forzosas no llegaron a vender metal en ningún caso. En los peores días de la bolsa la pendiente del oro es negativa, como en Baur y Lucey (2010), pero diminuta.
+**No cae con la bolsa, pero no la compensa.** En los 273 crashes de las 40 bolsas, la bolsa cae una mediana del 28 % y el oro gana un 1,1 % (de 0,1 a 2,3), que según el criterio escrito antes es «protege». Los inversores de aquí apartan el precio del de fuera 0,8 puntos (0,5 a 1,0); lo que pone el resto del mundo, +0,2, no se distingue de cero (de −0,6 a 1,7).
+Sin las sorpresas de tipos y del ciclo no se ve diferencia (con 12 bolsas, margen ancho), y si las ventas que obliga el banco venden metal no se pudo medir: quien tiene metal solo tiene además el fondo, y el fondo se vende antes en las dos variantes. En los peores días de la bolsa la pendiente del oro es negativa, como en Baur y Lucey (2010), pero diminuta.
 
-Lo demás, con su intervalo, en `experimentos/15-oro-y-plata/`: un 10 % de oro sube el Sharpe de una cartera de 0,285 a 0,297, y si el oro no rindiera nada a la larga ya no se puede decir que mejore; tener metal en vez de efectivo trae 2,1 crashes más por siglo (de 0,3 a 4,0) sobre 25; las burbujas de plata (unas 5 por siglo) vienen de fuera y los de aquí las frenan; y qué estrategia es mejor no cambia.
+Lo demás, con su intervalo, en `experimentos/15-oro-y-plata/`: un 10 % de oro sube el Sharpe de una cartera de 0,285 a 0,297, sobre todo por la tendencia supuesta (sin ella ya no se puede decir que mejore); tener metal en vez de efectivo trae 2,1 crashes más por siglo (de 0,3 a 4,0) sobre 25, por poco; las burbujas de plata (unas 5 por siglo) vienen de fuera y los de aquí las frenan; y qué estrategia es mejor no cambia.
 
 
 ### 18.5 Los parámetros
@@ -681,8 +681,8 @@ Lo demás, con su intervalo, en `experimentos/15-oro-y-plata/`: un 10 % de oro s
 | `metales.ruidoPlata` | 0,3 | Noticias de la plata. Lo mismo con la plata |
 | `metales.correlacion` | 0,65 | Noticias juntas. Cuánto van juntas las noticias del oro y de la plata (1 = son las mismas) |
 | `metales.memoria` | 5 | Memoria de las noticias. Años en que se deshace la mitad de una noticia de fuera del metal (con 5, en diez años queda una cuarta parte) |
-| `metales.tipoReal` | 13 | Efecto de los tipos reales. Cuánto baja el metal que quiere fuera cuando sube por sorpresa el tipo de interés real: con 13, un punto más, un 13 % menos |
-| `metales.ciclo` | 0,6 | La plata y la economía. Cuánto sube la plata que quiere fuera por cada punto que la economía va mejor de lo esperado (la industria gasta el 59 % de la plata) |
+| `metales.tipoReal` | 13 | Efecto de los tipos reales. Cuánto baja el precio de fuera del metal cuando sube por sorpresa el tipo de interés real: con 13, un punto más, un 13 % menos |
+| `metales.ciclo` | 0,6 | La plata y la economía. Cuánto sube el precio de fuera de la plata por cada punto que la economía va mejor de lo esperado (la industria gasta el 59 % de la plata) |
 | `metales.tendenciaOro` | 0,013 | Lo que rinde el oro a la larga. Lo que sube al año el precio de fuera, descontada la inflación: lo que hizo el oro de 1900 a hoy. Es un dato de entrada, no un resultado |
 | `metales.tendenciaPlata` | 0,013 | Lo que rinde la plata a la larga. Lo mismo con la plata. Sin dato propio, el del oro: así la relación entre los dos no tiene tendencia |
 | `metales.minasOro` | 0,016 | Oro de las minas. Oro que sale de las minas al año, en partes del que hay. Lo que no se queda el resto del mundo se lo llevan la joyería y la industria |

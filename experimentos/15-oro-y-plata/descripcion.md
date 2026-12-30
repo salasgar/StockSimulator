@@ -2,13 +2,13 @@
 
 **El oro no cae con la bolsa en los crashes, pero tampoco la compensa: sube un poco.** Mientras la bolsa pierde (mediana) un 28 %, el oro gana un 1,1 % (de 0,1 a 2,3). Según el criterio escrito antes, eso es «protege»; en la práctica, es no perder.
 
-- **Lo poco que sube lo ponen los inversores de aquí** (+0,8 %; de 0,5 a 1,0), no el resto del mundo (+0,2 %). Las sorpresas de tipos y del ciclo no cambian nada que se pueda medir, y el orden de las ventas forzosas no llegó a importar nunca.
-- **Un 10 % de oro mejora la cartera, pero poco y porque se ha supuesto que el oro rinde algo**: el Sharpe pasa de 0,285 a 0,297, y la peor caída, del 50 al 46 %. Si el oro no rindiera nada a la larga, ya no se puede decir que mejore.
-- **Tener metal en vez de efectivo cambia muy poco la bolsa**: 2,1 crashes más por siglo (de 0,3 a 4,0) sobre 25, que según el criterio es «más», y la bolsa algo más cara y movida, en cantidades de décimas.
-- **Hay burbujas de plata (unas 5 por siglo) y vienen de fuera**: sin noticias de fuera no hay ninguna, y los inversores de aquí las frenan. De oro, casi ninguna.
+- **Lo que se ve con claridad lo ponen los inversores de aquí**: apartan el precio del oro del que pondría el resto del mundo +0,8 % (de 0,5 a 1,0). Lo del resto del mundo, +0,2 %, no se distingue de cero (de −0,6 a 1,7). Sin sorpresas de tipos ni del ciclo no se ve diferencia (con 12 bolsas, margen ancho), y lo de las ventas forzosas no se pudo medir.
+- **Un 10 % de oro mejora algo la cartera, sobre todo porque se ha supuesto que el oro rinde algo**: el Sharpe pasa de 0,285 a 0,297; si el oro no rindiera nada a la larga, la mejora se queda en un tercio y ya no se puede decir que mejore. La peor caída baja del 50 al 46 %, pero lo mismo haría un 10 % en el depósito.
+- **Tener metal en vez de efectivo cambia muy poco la bolsa**: 2,1 crashes más por siglo (de 0,3 a 4,0) sobre 25, que según el criterio es «más» (por poco: sin las noticias de fuera de la bolsa no se puede responder), y la bolsa algo más cara y movida, en cantidades de décimas.
+- **Hay burbujas de plata (unas 5 por siglo) y vienen de fuera**: sin las noticias del resto del mundo sobre el metal no hay ninguna, y los inversores de aquí las frenan. De oro, casi ninguna.
 - **Qué estrategia es mejor no cambia.**
 
-**¿Era lo que se esperaba?** En lo del oro y la cartera, sí. Que la bolsa notara el metal, no; y lo que se vio por el camino (abajo, «Un fallo en el control») tampoco: que unas pocas estrategias que huyen de la bolsa cuando cae, al efectivo o al oro, traen más crashes.
+**¿Era lo que se esperaba?** En parte. Se esperaba un oro plano o algo al alza en los crashes y una mejora pequeña de la cartera que dependiera de la tendencia, y así ha sido; pero se esperaba que lo moviera sobre todo lo de fuera, y lo que se ve con claridad es lo de los de aquí. Tampoco se esperaba que la bolsa notara el metal, ni que todas las burbujas de plata vinieran de fuera. Y por el camino salió una pista, buscada después de mirar (abajo, «Un fallo en el control»): que dos estrategias que pasan parte de su dinero al efectivo traen más crashes.
 
 Lo de abajo, hasta «Lo que ha salido», se escribió y se comiteó antes de lanzar.
 
@@ -81,17 +81,17 @@ los brazos con metal salieron idénticos, bit a bit, en las dos tandas.
 |---|---|---|
 | **Todo** | **+1,1 % (0,1 a 2,3): protege** | +2,2 % (0,1 a 4,7): protege |
 | La parte de dentro (lo que se aparta el precio del de fuera) | **+0,8 % (0,5 a 1,0)** | +1,6 % (1,2 a 1,9) |
-| La parte de fuera | +0,2 % | +0,2 % |
+| La parte de fuera | +0,2 % (−0,6 a 1,7) | +0,2 % (−1,2 a 2,8) |
 | La plata, todo | −0,9 % (−3,8 a 1,8) | −1,9 % (−4,1 a 2,2) |
 
-- **La parte de fuera no es la que protege.** Sin sorpresas de tipos ni del ciclo (E1), el oro hace lo mismo en los crashes: +0,4 puntos (−1,2 a 2,0) respecto a D en las mismas 12 bolsas.
-- **Las ventas forzosas no cuentan**: con el metal vendido lo último (E7), las 12 bolsas salen idénticas a D, bit a bit. Ninguna llamada de margen ni ningún embargo tuvo que elegir entre metal y acciones.
-- **La parte de dentro depende de cuánto metal haya fuera**, que no tiene dato: con el triple, el oro hace 1,5 puntos menos en los crashes (de −2,5 a −0,6); con un tercio, la parte de dentro sube 1,7 puntos (0,8 a 3,0).
+- **Sin sorpresas de tipos ni del ciclo (E1) no se ve diferencia**: +0,4 puntos (−1,2 a 2,0) respecto a D en las mismas 12 bolsas. Con 12 bolsas el margen es más ancho que todo el efecto, así que tampoco se puede decir que no cuenten.
+- **Las ventas forzosas no se han podido medir.** Con el metal vendido lo último (E7), las 12 bolsas salen idénticas a D, bit a bit, pero no podía ser de otra forma: quien tiene metal solo tiene además el fondo, y el banco vende el fondo antes que el metal en los dos casos. Lo probable, sin comprobar, es que casi no haya ventas forzosas de metal, porque las seis estrategias de metal no piden prestado. *Visto al revisar.*
+- **La parte de dentro depende de cuánto metal haya fuera**, que no tiene dato: con el triple baja 0,8 puntos (de −1,1 a −0,5) y con un tercio sube 1,7 (de 0,8 a 3,0), en las mismas 12 bolsas. En todo lo que hace el oro, con el triple, 1,5 puntos menos (de −2,5 a −0,6).
 - De quién es la parte de dentro no se ha aislado. Lo más probable, sin comprobar: «Al oro cuando hay miedo», la única que compra oro cuando cae la bolsa. No es «Persigue a los metales»: sin que compre (E4), la parte de dentro no baja.
-- Sin noticias del oro (E5), +1,5 % (0,8 a 2,0). Con la tendencia a 0 (E2), −0,5 % (−2,4 a 1,4); con la de 1971 (E3), +2,0 % (0,2 a 4,3): la tendencia se nota en cualquier tramo, también en un crash.
+- En esas 12 bolsas, D da +0,5 % (no +1,1). Frente a ese D, por parejas, ningún cambio se distingue: sin noticias del oro (E5), +0,6 puntos (−1,5 a 2,9); con la tendencia a 0 (E2), 0,0 (−1,2 a 1,3); con la de 1971 (E3), +1,0 (−0,2 a 2,3). Del pico al suelo pasan 55 sesiones de mediana: la tendencia de fábrica solo puede poner unos 0,3 puntos. *Corregido al revisar: antes se comparaban con el D de las 40 bolsas.*
 
 **Tercera lectura, la de Baur y Lucey.** Pendiente del rendimiento diario del oro frente al de la bolsa: −0,008 un día cualquiera (−0,012 a −0,004); en el 5 % de peores días de la bolsa, −0,015 (−0,027 a −0,003); en el 2,5 %, −0,019 (−0,033 a −0,005); en el 1 %, −0,002 (−0,013 a 0,008).
-Negativa, que es lo que en su artículo se llama refugio, pero diminuta: un día que la bolsa cae un 5 %, el oro sube un 0,1 %. Sin noticias de fuera de la bolsa (D0) solo queda la de un día cualquiera (−0,014; −0,020 a −0,008).
+Negativa, que es lo que en su artículo se llama refugio, pero diminuta: un día que la bolsa cae un 2 % (de los 5 peores de cada 100), el oro sube un 0,03 %; en el 1 % de los peores días (caídas de más del 3 %, más o menos) la pendiente no se distingue de cero. Sin noticias de fuera de la bolsa (D0) solo queda la de un día cualquiera (−0,014; −0,020 a −0,008).
 
 ## 2. ¿Mejora el oro una cartera?
 
@@ -106,7 +106,7 @@ Fondo índice con algo de oro o de plata, reequilibrado cada mes, pagando la cus
 - **Con un 10 % de oro, el Sharpe sube 0,012 (0,009 a 0,014): mejora.** Con plata, 0,016 (0,011 a 0,020). Se dijo antes que sería casi mecánico: el oro rinde lo que se le ha dado (1,3 % real) y casi no va con la bolsa (correlación anual 0,01).
 - **Depende de ese dato de entrada.** Con la tendencia a 0 (E2): +0,004 (−0,001 a 0,010), *no se puede decir que mejore*. Con la de 1971, un 4,7 % (E3): +0,031 (0,027 a 0,037). No cambia de signo, pero sin tendencia el efecto se queda en nada.
   Sin sorpresas de tipos ni del ciclo (E1): +0,011 (0,005 a 0,016), lo mismo.
-- Lo que gana sobre todo es la peor caída: del 50 al 46 % con un 10 % de oro. La rentabilidad casi no cambia.
+- La peor caída baja del 50 al 46 % con un 10 % de oro, pero no es cosa del oro: con un 10 % en el depósito baja lo mismo (al 45 %), y sin tendencia (E2) también. *Comprobado al revisar, después de ver los resultados.* Sin tendencia, la mejora del Sharpe baja 0,007 (de 0,007 a 0,008) frente a D en las mismas 12 bolsas: unos dos tercios. La rentabilidad casi no cambia.
 
 ## 3. ¿Quita dinero a la bolsa, y cambia los crashes o las burbujas?
 
@@ -122,8 +122,8 @@ La misma gente, con metal (D) o con esa parte en efectivo (B).
 | Rentabilidad real | 3,98 % | 0,00 (−0,08 a 0,09) | no se nota |
 
 Sin noticias de fuera de la bolsa (D0 − B0): crashes +1,1 (−1,0 a 3,2) sobre 9,5, *no se puede responder*; la burbuja media, el PER y la volatilidad, «más», en las mismas décimas.
-**Todo va en el sentido de más bolsa, no de menos**, pero en cantidades muy pequeñas: el PER, un 1 % más; la volatilidad, una décima. Una explicación posible, sin comprobar: el oro cotiza por encima de lo que valdría sin los de aquí, y sus dueños tienen algo más de dinero que con efectivo.
-D − A no se presenta: mezcla la gente nueva con el metal.
+**Todo apunta al mismo lado: algo más de crashes y una bolsa algo más cara y más movida**, pero en cantidades muy pequeñas: el PER, un 1 % más; la volatilidad, una décima. Una explicación posible, sin comprobar: el oro cotiza por encima de lo que valdría sin los de aquí, y sus dueños tienen algo más de dinero que con efectivo.
+D − A no se presenta: mezcla la gente nueva con el metal. Si el metal quita dinero a la bolsa no se mide aquí: con la misma gente, lo que no va al metal va al efectivo, no a la bolsa. Contando con que se miraron seis medidas de la bolsa, la de los crashes es frágil: solo la del PER aguanta la corrección por comparaciones múltiples (Holm; *visto al revisar*).
 
 ## 4. ¿Hay burbujas de metal, y de dónde salen?
 
@@ -138,7 +138,7 @@ Una burbuja: el precio real se multiplica al menos por 2 en dos años o menos y 
 | Con el triple (E6b) | 0 | 6,3 (4,0 a 8,7) | −4 % |
 
 **Vienen de fuera.** La parte de dentro es negativa: en el máximo, la plata está menos subida de lo que la habría puesto el resto del mundo solo; los de aquí venden cuando sube y la frenan. Sin noticias de fuera no hay ninguna. Por eso hay menos cuanto menos metal hay fuera: los de aquí pesan más y frenan más.
-La plata de 1980, que nació de dos compradores, aquí no tiene con qué nacer: nadie de aquí compra tanto (el tope de cada uno es el 5 % del metal, y entre todos nunca tuvieron más del 2 % de su dinero en plata).
+La plata de 1980, que nació de dos compradores, aquí no tiene con qué nacer: nadie de aquí compra tanto (el tope de cada uno es el 5 % del metal, y entre todos tuvieron como mucho un 2,1 % de su dinero en plata).
 
 ## 5. ¿Cambia qué estrategia es mejor?
 
@@ -149,7 +149,7 @@ No se ha visto. La correlación del orden de las 25 de siempre entre B y D (0,99
 *Añadido después de ver los resultados.* En la primera tanda, D − B daba **+7,5 crashes por siglo (de 5,4 a 9,6)**, y todas las variantes con metal daban lo mismo, también sin noticias del metal o con el triple de metal fuera. No era el metal. Era que, en B, dos de las seis estrategias nuevas
 («Al oro cuando hay miedo» y «Oro según los tipos reales») no pasaban su parte a efectivo, como decía el diseño, sino que la dejaban en el fondo: en B nunca salían de la bolsa. Se arregló en el motor (con el metal encendido no cambia nada), se repitió el lote entero y los brazos con metal salieron idénticos. La primera tanda está en `resultados-control-con-fallo.json`.
 
-**Lo que enseñó, sin estar previsto:** que esas dos estrategias salgan de la bolsa cuando cae, al efectivo, trae **5,4 crashes más por siglo (de 3,5 a 7,3)** sobre 20, en las mismas 40 bolsas; sin noticias de fuera de la bolsa, 5,5 (de 3,4 a 7,7) sobre 4. Son unas 4 de cada 100 personas. **Lo que provoca crashes es huir, sea al efectivo o al oro**, no el oro.
+**Lo que enseñó, sin estar previsto:** que esas dos estrategias pasen parte de su dinero al efectivo («Al oro cuando hay miedo», cuando la bolsa cae o se agita; «Oro según los tipos reales», cuando el tipo de interés real está bajo, caiga o no la bolsa) trae **5,4 crashes más por siglo (de 3,5 a 7,3)** sobre 20, en las mismas 40 bolsas; sin noticias de fuera de la bolsa, 5,5 (de 3,4 a 7,7) sobre 4. Son unas 4 de cada 100 personas al empezar. Puede que lo que trae crashes sea salir de la bolsa cuando cae, pero esta comparación no lo separa de moverse por los tipos. Y no dice que el oro no cuente: con la misma gente, irse al oro en vez de al efectivo trae 2,1 crashes más (apartado 3).
 Es una comparación hecha después de mirar, con un control que no se diseñó para esto: es una pista para un experimento, no un resultado.
 
 ## Lo que hay que saber antes de creerse nada
@@ -159,15 +159,15 @@ Es una comparación hecha después de mirar, con un control que no se diseñó p
 - **Cuánto metal hay fuera no tiene dato**, y cambia cuánto mueven el precio los de aquí: en los crashes, la parte de dentro va del 0,3 % con el triple al 1,6 % con un tercio.
 - **La correlación anual del oro con la bolsa sale en 0,01**, y la real es −0,22: aquí el oro va menos al revés de la bolsa que en la realidad.
 - **El metal de fuera pesa cada vez más frente a la bolsa**: 1,45 veces más a los 25 años, porque crece con la economía y la bolsa sin dividendos crece menos.
-- Los brazos E son de 12 bolsas y, en los crashes, compararlos con D por parejas ayuda poco: cualquier cambio da otra historia. En esas 12, D salió alto por azar (31,7 crashes por siglo), y todos los E salen algo por debajo.
+- Los brazos E son de 12 bolsas y, en los crashes, compararlos con D por parejas ayuda poco: cualquier cambio da otra historia. En esas 12, D salió alto por azar (31,7 crashes por siglo), todos los demás E salen algo por debajo, y el oro en los crashes sale más bajo que en las 40 (+0,5 %).
 
 ## Coste
 
-Con los metales, la simulación tarda un 4,4 % más que con la misma gente sin ellos (0,9 s más sobre 19,7; primera tanda). En la segunda, el Mac entró en reposo varias veces y los tiempos no valen.
+Con los metales, la simulación tarda un 4,4 % más que sin ellos, con el control de la primera tanda (0,9 s más sobre 19,7). En la segunda, el ordenador entró en reposo varias veces y los tiempos no valen.
 
 ## Hechos de los metales
 
-Contra los que se ajusta (M1-M5) y los que solo se comprueban (M6-M9). Fuentes en el diseño, apartado 10.
+Contra los que se ajusta (M1-M5) y los que solo se comprueban (M6-M9). Fuentes en `datos/metales-reales.json`.
 
 | # | En la realidad | Creíble aquí |
 |---|---|---|

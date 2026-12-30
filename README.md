@@ -8,7 +8,7 @@ su estrategia. **Ningún precio está escrito de antemano:** salen de lo que uno
 ![Pantalla del mercado: el índice de una bolsa simulada durante 30 años, con varios crashes marcados en rojo](docs/mercado.jpg)
 
 Sirve para hacerse preguntas y probarlas: ¿es mejor comprar lo barato, lo que sube o todo el índice? ¿Por qué hay crashes? ¿Qué
-hincha más una burbuja, la moda o el banco central? ¿Compensa invertir con dinero prestado? Lo que se ha visto hasta ahora, con sus límites, está en
+hincha más una burbuja, la moda o el banco central? ¿Compensa invertir con dinero prestado? ¿Protege el oro cuando la bolsa cae? Lo que se ha visto hasta ahora, con sus límites, está en
 **[HALLAZGOS](experimentos/HALLAZGOS.md)**.
 
 > **Es un juguete para aprender, no un consejo de inversión.** Las empresas, los inversores y los bancos son inventados. Lo que gana
@@ -28,6 +28,8 @@ hincha más una burbuja, la moda o el banco central? ¿Compensa invertir con din
   más. La pantalla **Derivados** los explica con ejemplos en euros.
 - **Se puede invertir con dinero prestado.** De fábrica solo lo hace una estrategia, hasta 2 veces lo que tiene. En «Reglas» se puede dejar a todos y subir hasta 10 veces. Con mucho
   crédito, el modelo hace burbujas que no son creíbles, y la propia pantalla lo avisa.
+- **Hay oro y plata, si se encienden.** Vienen apagados. Son lingotes que se guardan pagando la custodia, con un precio que sale de lo que compran los inversores
+  de aquí y el resto del mundo, y con ellos entran seis estrategias más. La pantalla **Oro y plata** enseña qué hizo cada metal en los crashes.
 
 En la pantalla **Crashes** se ve de dónde salió cada caída, y con «¿Y si…?» se vuelve atrás y se repite el futuro sin ese
 mecanismo.
@@ -59,6 +61,7 @@ cumple 16 de los 17.** Falla el de las caídas de más del 20 %: hay 34,3 por si
 | Caídas de más del 20 %, por siglo | 34,3 | 17 a 38 |
 
 Con los derivados encendidos se parece algo menos: deja de cumplirse que se negocie más cuando el precio se mueve.
+Con el oro y la plata encendidos se parece lo mismo que sin ellos (en bolsas de 25 años), y los metales cumplen los cinco rasgos de los reales con los que se ajustaron.
 
 ### Qué viene puesto desde fuera
 
@@ -67,6 +70,7 @@ Hay cosas que **no nacen de los inversores**, porque el programa las inventa al 
 - las noticias de cada empresa, de su sector y de la economía;
 - las que cambian lo que se le pide a la bolsa a cambio del riesgo. Junto con las rachas, traen **la mayoría de las caídas de más del 50 %**;
 - que las noticias lleguen a rachas. Por eso los días movidos vienen juntos: **el simulador lo enseña, pero no lo explica**.
+- con el oro y la plata encendidos, lo que rinden a la larga (un 1,3 % al año sobre la inflación) y las noticias que mueven lo que quiere el resto del mundo.
 
 De los inversores nace lo demás: cuánto se negocia, que una acción esté cara o barata durante años y qué estrategias crecen o
 desaparecen. Los crashes necesitan las dos cosas: con las mismas noticias, pero con todos comprando al azar, hay muchos menos.
@@ -114,7 +118,7 @@ comprueba y tiene que dar cero.
 | [ESPECIFICACION.md](ESPECIFICACION.md) | Las reglas del modelo, cómo se ajustó, qué cumple y qué no, y las fuentes |
 | [FILOSOFIA.md](FILOSOFIA.md) | Qué se quiere estudiar y con qué método |
 | [experimentos/](experimentos/) | Los experimentos: pregunta, controles y resultados. [HALLAZGOS.md](experimentos/HALLAZGOS.md): lo que se ha visto. [IDEAS.md](experimentos/IDEAS.md): los que faltan |
-| `js/motor/` | El motor: mercado, estrategias, bancos, economía, derivados, selección natural |
+| `js/motor/` | El motor: mercado, estrategias, bancos, economía, derivados, oro y plata, selección natural |
 | `js/ui/` | La interfaz y las gráficas, dibujadas en `canvas` |
 | `laboratorio/` | Programas para lanzar muchas simulaciones y para calibrar |
 | `datos/` | Cifras de bolsas reales, con su fuente, y las medidas del modelo |

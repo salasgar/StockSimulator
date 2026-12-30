@@ -4,7 +4,7 @@ Lo que se ha visto en los experimentos hechos hasta ahora, con su cifra y su lí
 
 Todo lo que sigue pasa **en una bolsa inventada**. No predice la de verdad y no es un consejo de inversión. Entre paréntesis va el intervalo del 95 %: lo que puede variar la cifra por la suerte de las bolsas simuladas.
 
-**Todo lo que sigue está medido con el modelo 5, salvo donde se dice otra cosa.** Los cinco primeros experimentos (1, 2, 3, 7 y 8) se hicieron con el modelo 4 y se han repetido con el 5, que corrige cuatro fallos que ellos mismos señalaron, con bolsas nuevas y los mismos criterios. Los demás (5, 6 y del 9 al 14) se han hecho solo con el 5. Qué ha cambiado está en [la tabla](#del-modelo-4-al-modelo-5). Lo que se decía antes se guarda en [HALLAZGOS-modelo-4](HALLAZGOS-modelo-4.md).
+**Todo lo que sigue está medido con el modelo 5, salvo donde se dice otra cosa.** Los cinco primeros experimentos (1, 2, 3, 7 y 8) se hicieron con el modelo 4 y se han repetido con el 5, que corrige cuatro fallos que ellos mismos señalaron, con bolsas nuevas y los mismos criterios. Los demás (5, 6 y del 9 al 15) se han hecho solo con el 5. Qué ha cambiado está en [la tabla](#del-modelo-4-al-modelo-5). Lo que se decía antes se guarda en [HALLAZGOS-modelo-4](HALLAZGOS-modelo-4.md).
 
 ## Las cuatro preguntas
 
@@ -26,9 +26,9 @@ Todo lo que sigue pasa **en una bolsa inventada**. No predice la de verdad y no 
 
 **Para las burbujas, depende.** Con el 40 % del dinero en FOMO, la moda las hincha, se midan como se midan. Con el 25 %, solo según una de las tres medidas. Con menos, nada. El banco central no llega al mínimo en ninguno de los casos. *(Hallazgos 11 y 13)*
 
-## Otras dos preguntas
+## Otras tres preguntas
 
-Las opciones, los futuros y el dinero prestado para todos vienen apagados. Lo de arriba está medido sin ellos.
+Las opciones, los futuros, el dinero prestado para todos y el oro y la plata vienen apagados. Lo de arriba está medido sin ellos.
 
 ### ¿Las opciones y los futuros dan estabilidad o provocan crashes?
 
@@ -39,6 +39,10 @@ Las opciones, los futuros y el dinero prestado para todos vienen apagados. Lo de
 **Con poco crédito, algo; con mucho, no, salvo dentro de una burbuja que no es creíble.** Con el crédito de fábrica se ganan 0,3 puntos más al año (0,1 a 0,4). Si el banco presta mucho más y deja llegar hasta 2 veces lo que se tiene, se pierden 1,8 (1,3 a 2,2), y se arruina el 66 % de los que quieren deuda frente al 39 % de los que no. Con 5 veces no se sabe. Con 10 se ganan 6,6, pero porque los precios se disparan y nada los frena: es un fallo del modelo. *(Hallazgo 15)*
 
 **Trae más crashes, y más hondos, cuando se juntan dos cosas:** que cualquiera pueda endeudarse y que el banco preste mucho. De 27 por siglo se pasa a 40 (+13; 7 a 20). Frente a las reglas de fábrica, cada cosa por separado no se nota. **Esa tanda se añadió después de ver los primeros resultados,** porque la prevista tenía un fallo de montaje: es un indicio fuerte, no una prueba hecha como estaba escrito. *(Hallazgo 16)*
+
+### ¿Protege el oro cuando la bolsa cae?
+
+**No cae con ella, pero tampoco la compensa.** Mientras la bolsa pierde un 28 %, el oro gana un 1,1 % (0,1 a 2,3), y lo que se ve con claridad lo ponen los inversores de aquí, no el resto del mundo. Un 10 % de oro mejora algo una cartera, sobre todo porque se ha supuesto que el oro rinde algo a la larga. Y poder comprar metal en vez de guardar efectivo apenas cambia la bolsa. **Pero aquí nadie de fuera huye al oro cuando cae esta bolsa**, y en la realidad parece que sí. *(Hallazgos 23 a 25)*
 
 ## Del modelo 4 al modelo 5
 
@@ -240,6 +244,25 @@ Experimentos hechos solo con el modelo 5, después de juntar los derivados. Las 
 
 - *De dónde sale:* [experimento 12](12-hacia-donde-van-los-genes/), seis bolsas de 150 años por comisión.
 - *Límites:* que un gen suba no dice por qué: tener más empresas puede ser solo una forma de no arruinarse. El colchón de efectivo baja en las cuatro variantes, pero no se distingue de la deriva con seis bolsas. Con la comisión del 0 % la atención a las noticias no llega a pasar el listón. Y el listón no es el que decía la ficha al pie de la letra, sino uno más bajo, elegido antes de tener resultados: con el de la ficha solo pasaría el apalancamiento. Lo del periodo se ha comprobado con otro control, añadido al revisar, y tampoco sube.
+
+## Oro y plata
+
+Con el modelo 5 y los metales encendidos: los inversores de aquí pueden comprar lingotes de oro y de plata, que se guardan pagando la custodia y no dan nada. Su precio sale cada día de lo que compran ellos y el resto del mundo, que tiene casi todo el metal y cambia de opinión por noticias propias. **Lo que rinde el oro a la larga (un 1,3 % al año sobre la inflación) es un dato de entrada, no un resultado.**
+
+**23. El oro no cae con la bolsa en los crashes, pero tampoco la compensa: sube un poco, y lo que se ve con claridad lo ponen los inversores de aquí.** Mientras la bolsa pierde una mediana del 28 %, el oro gana un 1,1 % (de 0,1 a 2,3); en 57 de cada 100 crashes sube y en 43 baja. Los inversores de esta bolsa lo apartan del precio que pondría el resto del mundo en +0,8 puntos (0,5 a 1,0); lo del resto del mundo, +0,2, no se distingue de cero (de −0,6 a 1,7). Sin las sorpresas de tipos de interés y del ciclo no se ve diferencia, aunque con 12 bolsas el margen es ancho.
+
+- *De dónde sale:* [experimento 15](15-oro-y-plata/), modelo 5, 40 bolsas de 25 años con oro y plata, 273 crashes.
+- *Límites:* nadie de fuera huye al oro cuando cae esta bolsa (se dejó fuera a propósito: habría puesto la respuesta a mano), y en la realidad parece que sí pasa. La parte de los de aquí depende de cuánto metal hay fuera, que no tiene dato: va del 0,3 % con el triple al 1,6 % con un tercio (12 bolsas). Se cumple el criterio de «protege», pero es no perder, no ganar: en los peores días la pendiente del oro frente a la bolsa es negativa y diminuta (un día que la bolsa cae un 2 %, el oro sube un 0,03 %; en el 1 % de los peores días no se distingue de cero). Lo de las ventas que obliga el banco no se pudo medir: el brazo pensado para eso no podía dar distinto. De qué estrategia sale la parte de dentro no se ha aislado.
+
+**24. Un poco de oro mejora algo una cartera, sobre todo porque se ha supuesto que el oro rinde algo.** Con un 10 % de oro, el índice de Sharpe del fondo índice (lo que rinde por cada unidad de riesgo) sube de 0,285 a 0,297 (+0,012; de 0,009 a 0,014); la rentabilidad casi no cambia. Si el oro no rindiera nada a la larga, la mejora se queda en +0,004 (−0,001 a 0,010) y ya no se puede decir que mejore; con lo que rindió desde 1971 (4,7 % real), +0,031. La peor caída baja del 50 al 46 %, pero eso no es cosa del oro: con un 10 % en el depósito baja lo mismo.
+
+- *De dónde sale:* [experimento 15](15-oro-y-plata/), modelo 5, carteras de papel con los precios de 40 bolsas (12 en las variantes), reequilibradas cada mes y pagando la custodia.
+- *Límites:* se dijo antes de mirar que sería casi mecánico: lo que rinde el oro (1,3 % real) es un dato de entrada y su correlación anual con la bolsa sale en 0,01, menos negativa que la real (−0,22). Son carteras que no mueven el precio. Lo del depósito se comprobó al revisar, después de ver los resultados.
+
+**25. Tener metal en vez de efectivo apenas cambia la bolsa.** Con la misma gente, poder comprar metal en vez de guardar efectivo da 2,1 crashes más por siglo (de 0,3 a 4,0) sobre 25, y la bolsa algo más cara y movida, en décimas (el PER, +0,13 sobre 14; la volatilidad, +0,1 puntos). Las burbujas de metal salen casi solo en la plata (4,7 por siglo; 4,0 a 5,5), vienen de las noticias del resto del mundo sobre el metal (sin ellas no hay ninguna) y los inversores de aquí las frenan. Qué estrategia es mejor no cambia. Por el camino salió una pista, que no es un resultado: cuando dos estrategias de metal pasaban parte de su dinero al efectivo en vez de quedarse en la bolsa, hubo más crashes.
+
+- *De dónde sale:* [experimento 15](15-oro-y-plata/), modelo 5, 40 bolsas por brazo.
+- *Límites:* los 2,1 crashes de más van por poco: sin las noticias de fuera de la bolsa no se puede responder (+1,1; de −1,0 a 3,2), y contando con que se miraron seis medidas de la bolsa, solo aguanta la del PER. Si el metal quita dinero a la bolsa no se mide: con la misma gente, lo que no va al metal va al efectivo. La pista salió por un fallo: en la primera tanda, dos estrategias de metal no salían nunca de la bolsa en el control. Arreglarlas (una pasa al efectivo cuando la bolsa cae o se agita; la otra, cuando el tipo de interés real está bajo; entre las dos, unas 4 de cada 100 personas al empezar) trajo 5,4 crashes más por siglo (de 3,5 a 7,3), sobre 20, en las mismas bolsas. Es una comparación hecha después de mirar, con un control que no se diseñó para eso, y no separa huir de la bolsa cuando cae de moverse por los tipos: una pista para un experimento, no un resultado.
 
 ## Lo que une a todos
 

@@ -22,12 +22,13 @@ Las hipótesis se escriben aquí solo cuando ayudan a entender la pregunta. **Na
 | [E12](12-hacia-donde-van-los-genes/) | ¿Hacia dónde evolucionan los genes? | 6 |
 | [E13](13-derivados/) | ¿Las opciones y los futuros dan estabilidad o provocan crashes? | 3 |
 | [E14](14-apalancamiento/) | ¿Compensa endeudarse para invertir, y provoca crashes? | 6 y 9 |
+| [E15](15-oro-y-plata/) | ¿Protege el oro en los crashes? ¿Es creíble un mercado de oro y plata? | 3 y 4 |
 
 ## Reglas comunes
 
 - Las variantes se comparan **por parejas con la misma semilla**, con 5 años de rodaje que no cuentan.
 - Pregunta, control, medida principal e hipótesis se escriben en `experimento.json` **antes** de lanzar.
-- Semillas que no se hayan usado para calibrar (la del modelo 4 usó de la 11 a la 18 y de la 101 a la 108; la del modelo 5, de la 31 a la 36 y de la 401 a la 408; la de los derivados, de la 1201 a la 1206).
+- Semillas que no se hayan usado para calibrar (la del modelo 4 usó de la 11 a la 18 y de la 101 a la 108; la del modelo 5, de la 31 a la 36 y de la 401 a la 408; la de los derivados, de la 1201 a la 1206; la del oro y la plata, de la 3751 a la 3758).
 - Si la conclusión habla de crashes o de burbujas, se repite con las noticias de fuera apagadas (`economia.prima` y
   `economia.rachas` a cero). Si solo sale con ellas, se dice.
 - Si compara estrategias, se repite con la misma exposición para todas (`exposicion.base` a 1 y `exposicion.v` a 0) y sin diferencias de opinión ni memoria
@@ -88,6 +89,20 @@ Con las mismas noticias y todos comprando al azar hay cinco veces menos crashes.
 - **Control:** la bolsa de monos con las mismas noticias, a la que se va añadiendo una cosa cada vez: que miren las noticias, que ajusten cuánta bolsa tienen, que sigan tendencias, que comparen precios.
 - **Se mide:** crashes por siglo y la inercia del índice, por si son lo mismo.
 
+### E15 bis. ¿Trae crashes huir de la bolsa cuando cae?
+
+En el [experimento 15](15-oro-y-plata/) salió por un fallo, sin buscarlo: que unas 4 de cada 100 personas salgan de la bolsa cuando cae, al efectivo o al oro, trajo unos 5 crashes más por siglo. Es una comparación hecha después de mirar, con un control que no se diseñó para eso.
+
+- **Variantes:** una estrategia que pasa a efectivo una parte de lo suyo cuando la bolsa cae, con el 2, 4 y 8 % de la gente; y la misma con salida al oro.
+- **Control:** la misma gente con esa estrategia quieta (la parte fija en el fondo), en las mismas bolsas. Y todo, también sin las noticias de fuera.
+- **Se mide:** crashes por siglo y su profundidad, y si la huida llega antes o después de que empiece la caída.
+
+### Lo que han dejado los metales
+
+- **La relación entre el oro y la plata tiende a subir** desde 63 en casi todas las bolsas del ajuste: la plata se abarata frente al oro. No se ha buscado por qué; una posibilidad es que las sorpresas del ciclo no tengan media cero.
+- **El metal de fuera pesa cada vez más frente a la bolsa** (1,45 veces más a los 25 años), porque crece con la economía y la bolsa crece menos. En bolsas largas, lo que puedan mover los de aquí irá a menos.
+- **El oro casi no va con la bolsa** (correlación anual de 0,01; en la realidad, −0,22). Si se quiere estudiar la huida al oro, el modelo no la trae: habría que ponerla (ver la tabla de ampliaciones).
+
 ### E13 bis. Los derivados, con los futuros a su precio y sin red
 
 Los futuros salen demasiado baratos, y la mesa que vende los contratos no opera en los hundimientos.
@@ -121,6 +136,14 @@ ajustó sin ella.
 | **Estrategias que nacen de reglas al azar** | ¿Encuentra la selección estrategias que nadie ha escrito? ¿Llega siempre a las mismas? | Un genoma de reglas (qué mirar, cómo combinarlo, cuándo operar) en vez de 25 estrategias fijas. |
 | **Una economía que responde a la bolsa** | ¿Puede un crash traer una recesión, y esta otro crash? | Que la riqueza cambie el consumo, y que el banco dañado preste menos a las empresas. |
 | **Días movidos que nacen dentro** | ¿Por qué vienen juntos los días movidos? Hoy está puesto en las noticias. | Un mecanismo de los inversores: por ejemplo, que un susto haga mirar la cartera más a menudo durante semanas. Se probaría con las rachas de noticias apagadas. |
+| **Huida al oro de fuera** | ¿Protege el oro porque en los crashes todo el mundo lo quiere? | Que el resto del mundo quiera más oro cuando cae esta bolsa. Se dejó fuera a propósito: pondría a mano la respuesta a si el oro protege. Sería un brazo con un mando nuevo |
+| **Fondos de oro y de plata** | Lo mismo que los lingotes, con otra forma de comprarlos | Dos fondos más con su precio, y vigilar que no den arbitrajes frente al metal |
+| **Futuros y opciones sobre metales** | ¿Cambian las burbujas de la plata si se puede apostar a la baja? | Que la mesa que vende los contratos se cubra en un mercado que no es la bolsa |
+| **Minas que cotizan** | ¿Amplifican las minas lo que hace el oro? | Empresas cuyo beneficio dependa del precio del metal: otro modelo de empresa |
+| **Cobre, petróleo y demás materias primas** | ¿Qué pasa con algo que se gasta en vez de guardarse? | Un precio que dependa de las existencias, que aquí no importan |
+| **Un banco central que compra oro** | Ninguna clara: los bancos centrales del mundo ya están en lo de fuera | Un mando más; solo si aparece una pregunta |
+| **Rachas propias de los metales** | ¿Vienen juntos los días movidos del oro sin atarlos a los de la bolsa? | Otro proceso de noticias para los metales, con su ajuste |
+| **Ponerse corto en metal y prestarlo** | Como los cortos en acciones | Prestar el metal, cobrar por ello y cerrar posiciones a la fuerza |
 | **Otro patrón que no sea EE. UU.** | ¿Dependen las conclusiones de haber ajustado con esa bolsa? | Series largas de otros países y una calibración aparte. |
 
 ## Lo que se sabe flojo en el modelo
