@@ -7,7 +7,7 @@ modelo (`VERSION_MODELO` en `js/motor/contratos.js`). Si el texto y el código n
 
 Índice: 1. La idea · 2. Qué viene de fuera y qué nace de los inversores · 3. Un día de bolsa · 4. El dinero · 5. Empresas y economía · 6. Bancos · 7. Inversores ·
 8. De la decisión al precio · 9. La moda · 10. La selección natural · 11. Cómo se ha ajustado · 12. ¿Se parece a una bolsa? · 13. Qué debe cada hecho a cada regla ·
-14. Lo que no se cumple y otras limitaciones · 15. Cómo repetirlo · 16. Fuentes · 17. Opciones y futuros · Apéndice: todos los parámetros
+14. Lo que no se cumple y otras limitaciones · 15. Cómo repetirlo · 16. Fuentes · 17. Opciones y futuros · 18. Oro y plata · Apéndice: todos los parámetros
 
 ## 1. La idea
 
@@ -614,6 +614,84 @@ precio límite impide que se repita un 1987. Está todo en `experimentos/13-deri
 | `derivados.garantiaIndice` | 0,12 | Garantía (índice). La cámara bloquea a cada uno el dinero que perdería si el índice se moviera esto |
 | `derivados.garantiaEmpresa` | 0,25 | Garantía (empresas). Lo mismo, si se moviera esto la acción de la empresa |
 | `derivados.maxVeces` | 5 | Apalancamiento con contratos. Tope de lo que mueven todos los contratos de un inversor, en veces su patrimonio |
+
+## 18. Oro y plata (apagados de fábrica)
+
+Se encienden con `metales.activo`, al empezar una simulación, y cada metal con su interruptor. Apagados no existe nada de esto y los números de los apartados anteriores son los que valen. Encendidos, se pueden comprar desde el primer día; los cinco años de rodaje, como siempre, no se miden.
+
+### 18.1 Las reglas
+
+- **Qué se compra:** lingotes de oro y de plata, en onzas enteras, guardados en una cámara. No dan nada y guardarlos cuesta (un 0,12 % al año el oro y un 0,48 % la plata). Una onza de oro empieza a 1 500 € y la plata, 63 veces más barata. Nadie puede ponerse corto ni tener más del 5 % del metal que hay.
+- **El precio sale de una subasta diaria por metal** entre los inversores de esta bolsa y **el resto del mundo** (joyería, industria, bancos centrales, inversores de fuera), que tiene casi todo el metal y quiere menos cuanto más caro está. Ninguna regla escribe el precio: si los de aquí compran, sube hasta que fuera les vende lo que piden. El metal cotiza todos los días, aunque aquí no lo toque nadie.
+- **Lo que quiere tener fuera** se mueve con la inflación, con una tendencia real fija (un 1,3 % al año: lo del oro de 1900 a hoy; **lo que rinde el metal a la larga es un dato de entrada, no un resultado**) y con noticias propias, de colas anchas, que se deshacen con una vida media de 5 años. En esas noticias entran también **las sorpresas** del tipo de interés real (un punto más de lo esperado, un 13 % menos de metal) y, en la plata, las del ciclo de la economía. Solo las sorpresas: lo que sigue la regla del banco central ya se sabía.
+  Ninguna noticia del metal va con las de la bolsa salvo por esas sorpresas, y **nadie de fuera huye al oro cuando cae esta bolsa**: si el oro protege en los crashes, tiene que salir de las estrategias o de los tipos.
+- **No se va a cero ni al infinito:** fuera compra sin límite cuando está barato, y lo que hay es finito cuando está caro. El metal de fuera crece con la economía, de modo que pese siempre lo mismo frente a ella; las minas sacan un 1,6 % al año y lo que sobra se lo llevan joyería e industria.
+- **Dinero y riesgos:** el metal cuenta en el patrimonio y como garantía, como cualquier activo. En una llamada de margen o un embargo se vende lo primero (con `metales.ventaForzosa`, lo último), y quien se arruina se lo deja a fuera al precio del día. Quien hereda metal con una estrategia que no lo usa, lo vende.
+- **Seis estrategias nuevas**, unas 11 de cada 100 personas: siempre algo de oro, cartera permanente (25 % bolsa, 25 % oro, 50 % efectivo, porque aquí no hay bonos), al oro cuando hay miedo, relación oro/plata, persigue a los metales y oro según los tipos reales. Ninguna de las de siempre cambia.
+
+### 18.2 El ajuste
+
+Los números salieron del diseño y solo se ha cambiado uno, antes del experimento, con otras ocho semillas (3751-3758) y **sin nadie de aquí en metal**, para que el ajuste no se comiera lo que hacen los inversores, que es lo que se quiere medir: `metales.memoria`, la vida media de las noticias de fuera, **de 10 a 5 años**.
+Con 10, la relación oro/plata se abría demasiado (su percentil 95, en la mediana de las 8 bolsas, quedaba en 138, y lo real es 126 como mucho); con 7, en 123; con 5, en 110. Más ruido en la plata la abría más y menos correlación no la cerraba. Con 5 años, en diez queda una cuarta parte de una noticia: encaja con «vuelve a la media en unos 10 años» (Erb y Harvey) tan bien como 10 o mejor.
+Las cifras reales, con su fuente, están en `datos/metales-reales.json`; el ajuste, en `experimentos/15-oro-y-plata/ajuste-metales/`.
+
+### 18.3 Lo que se cumple y lo que no
+
+Medido en el experimento 15 con 40 bolsas nuevas (semillas 3701 a 3740) de 25 años, contados desde el año 6, con la gente de fábrica: unas 11 de cada 100 personas usan metales. Mediana de las 40 y, entre paréntesis, la más baja y la más alta.
+
+| Lo que se ve en los metales de verdad | Se daba por bueno | Aquí | ¿Se cumple? |
+|---|---|---|---|
+| M1. El oro se mueve un 16-20 % al año | 14-22 % | 16,1 % (14,6 a 18,9) | sí, en las 40 |
+| M2. La plata, unas dos veces más | 1,5-2,5 veces | 1,73 (1,49 a 1,94) | sí, en 39 de 40 |
+| M3. Correlación semanal oro-plata, 0,58-0,67 | 0,5-0,8 | 0,63 (0,57 a 0,72) | sí, en las 40 |
+| M4. Relación oro/plata: mediana 63, entre 17 y 126 | mediana 40-90; percentiles 5-95 dentro de 16-126 | mediana 56 (26 a 115); percentiles 36 y 82 | sí, en 33 y 38 de 40 |
+| M5. Peor caída real del oro, 83 % (1980-2001) | 30-85 % en 25 años | 51 % (35 a 68) | sí, en las 40 |
+| M6. Correlación anual oro-bolsa, −0,22 | −0,4 a +0,2 | 0,01 (−0,35 a 0,55) | sí en la mediana, en 33 de 40; **menos negativa que la real** |
+| M8. Un punto más de tipo real, un 13 % menos de oro | solo se describe | −12 % por punto de cambio del tipo real que se espera | es casi una entrada |
+| M9. El oro rinde un 1,3 % real al año | es una entrada | 1,3 % (−1,6 a 3,5) | — |
+
+**Lo que ponen los inversores de aquí**, comparando el precio con el de fuera en las mismas bolsas: el oro cotiza de media un 4 % por encima de lo que valdría sin ellos (como mucho, un 25 %), y la plata, un 17 % (como mucho, el doble). Hacen la plata algo menos movida (del 30 al 28 % al año) y la relación oro/plata algo más baja (de 63 a 56).
+Tienen de media el 1,9 % de su dinero en oro y el 0,5 % en plata. Ningún precio se acercó a los topes del diseño (de 1/50 a 50 veces el de fuera).
+
+**El metal de fuera pesa cada vez más frente a la bolsa**: 1,45 veces más al cabo de los 25 años (mediana). Está hecho para que pese lo mismo frente a la economía, y la bolsa sin dividendos crece menos que ella. Con los años, lo que compran los de aquí mueve algo menos el precio.
+
+**Los hechos del apartado 12, con los metales encendidos.** En la mediana de las 40 bolsas se cumplen 16 de los 17, los mismos que con la misma gente sin metales: falla el **12** (caídas de más del 20 %: 43 por siglo, y se piden 33 como mucho; sin metales, 42), que con
+25 años medidos desde el año 6 tampoco se cumple con la gente de siempre (38). Los metales no rompen ninguno.
+
+### 18.4 ¿Protege el oro en los crashes?
+
+**No cae con la bolsa, pero no la compensa.** En los 273 crashes de las 40 bolsas, la bolsa cae una mediana del 28 % y el oro gana un 1,1 % (de 0,1 a 2,3), que según el criterio escrito antes es «protege». De eso, 0,8 puntos (0,5 a 1,0) los ponen los inversores de aquí y 0,2, el resto del mundo.
+Las sorpresas de tipos y del ciclo no cambian nada medible, y las ventas forzosas no llegaron a vender metal en ningún caso. En los peores días de la bolsa la pendiente del oro es negativa, como en Baur y Lucey (2010), pero diminuta.
+
+Lo demás, con su intervalo, en `experimentos/15-oro-y-plata/`: un 10 % de oro sube el Sharpe de una cartera de 0,285 a 0,297, y si el oro no rindiera nada a la larga ya no se puede decir que mejore; tener metal en vez de efectivo trae 2,1 crashes más por siglo (de 0,3 a 4,0) sobre 25; las burbujas de plata (unas 5 por siglo) vienen de fuera y los de aquí las frenan; y qué estrategia es mejor no cambia.
+
+
+### 18.5 Los parámetros
+
+| Parámetro | De fábrica | Qué es |
+|---|---|---|
+| `metales.activo` | no | Oro y plata. Lingotes de oro y de plata que se compran, se guardan pagando la custodia y se venden. Su precio sale cada día de lo que compran y venden los inversores de esta bolsa y el resto del mundo, que tiene casi todo el metal. Con ellos entran las estrategias que los usan |
+| `metales.oro` | sí | Oro. Se puede comprar oro |
+| `metales.plata` | sí | Plata. Se puede comprar plata |
+| `metales.peso` | 1 | Gente que usa metales. Peso de cada estrategia de metales al empezar, frente a 2 de cada una de las demás (0 = no hay ninguna, pero se puede comprar) |
+| `metales.profundidadOro` | 0,5 | Oro del resto del mundo. Lo que vale el oro de fuera al empezar, en partes de lo que vale la bolsa. Con más, lo que compren los de aquí mueve menos el precio. No hay ningún dato que lo fije |
+| `metales.profundidadPlata` | 0,04 | Plata del resto del mundo. Lo mismo con la plata: unas doce veces menos que el oro, como el dinero que mueve cada una en un año |
+| `metales.elasticidad` | 0,9 | Cuánto responde el resto del mundo al precio. Cuánto menos metal quiere tener fuera cuando sube el precio: con 0,9, un 10 % más caro, un 9 % menos (la joyería de oro, −0,87) |
+| `metales.ruidoOro` | 0,15 | Noticias del oro. Tamaño de las noticias de fuera que cambian el oro que quiere tener el resto del mundo, al año |
+| `metales.ruidoPlata` | 0,3 | Noticias de la plata. Lo mismo con la plata |
+| `metales.correlacion` | 0,65 | Noticias juntas. Cuánto van juntas las noticias del oro y de la plata (1 = son las mismas) |
+| `metales.memoria` | 5 | Memoria de las noticias. Años en que se deshace la mitad de una noticia de fuera del metal (con 5, en diez años queda una cuarta parte) |
+| `metales.tipoReal` | 13 | Efecto de los tipos reales. Cuánto baja el metal que quiere fuera cuando sube por sorpresa el tipo de interés real: con 13, un punto más, un 13 % menos |
+| `metales.ciclo` | 0,6 | La plata y la economía. Cuánto sube la plata que quiere fuera por cada punto que la economía va mejor de lo esperado (la industria gasta el 59 % de la plata) |
+| `metales.tendenciaOro` | 0,013 | Lo que rinde el oro a la larga. Lo que sube al año el precio de fuera, descontada la inflación: lo que hizo el oro de 1900 a hoy. Es un dato de entrada, no un resultado |
+| `metales.tendenciaPlata` | 0,013 | Lo que rinde la plata a la larga. Lo mismo con la plata. Sin dato propio, el del oro: así la relación entre los dos no tiene tendencia |
+| `metales.minasOro` | 0,016 | Oro de las minas. Oro que sale de las minas al año, en partes del que hay. Lo que no se queda el resto del mundo se lo llevan la joyería y la industria |
+| `metales.minasPlata` | 0,016 | Plata de las minas. Lo mismo con la plata (sin dato de la plata que hay) |
+| `metales.custodiaOro` | 0,0012 | Custodia del oro. Lo que cuesta al año guardar el oro en una cámara, en partes de lo que vale |
+| `metales.custodiaPlata` | 0,0048 | Custodia de la plata. Lo mismo con la plata, que abulta mucho más por euro |
+| `metales.horquilla` | 0,0005 | Media horquilla del metal. Lo que se paga de más al comprar y se cobra de menos al vender metal, en partes del importe |
+| `metales.ventaForzosa` | `primero` | El metal en las ventas forzosas. Cuando el banco vende por una llamada de margen o un embargo, si vende el metal antes o después que las acciones |
+| `metales.sinTendencia` | no | ¿Y si nadie persiguiera al metal? La estrategia que compra el metal que sube deja de comprarlo y guarda esa parte en efectivo |
 
 ## Apéndice: todos los parámetros
 
