@@ -13,7 +13,9 @@
 
 **¿Y el banco?** No quiebra por esto, si el crédito se abre al acabar los años de preparación. En la primera tanda sí quebraba, pero era culpa de cómo se montó el experimento.
 
-**¿Y si el dinero está más barato?** Compensa algo más, de 0,3 a 0,4 puntos al año, pero no cambia nada de lo de arriba (repetido con 24 bolsas, ver abajo).
+**¿Y si el dinero está más barato?** Compensa algo más, de 0,3 a 0,4 puntos al año, pero no cambia nada de lo de arriba (repetido con 24 bolsas, ver abajo). Con el poco crédito de fábrica, deja de compensar con el préstamo alrededor del 6,8 % si lo encarecen los tipos del banco central, porque entonces la bolsa rinde menos, y alrededor del 11 % si lo encarece solo el banco que presta. Con mucho crédito y hasta 2 veces, no compensa ni con el préstamo al 1,3 %.
+
+**¿Y si solo se endeudan unos pocos?** Con el 5 % y bolsas de 200 años, deja de compensar con el préstamo alrededor del 8,2 % (del 7,1 al 10,2 %). Se gana o se pierde poco, porque deben poco, y el tope del banco ya no es lo que lo frena (ver abajo).
 
 **¿Era lo que se esperaba?** Que con 5 y 10 veces hubiera más ruina y no compensara, sí se esperaba, y con 10 ha salido lo contrario. La burbuja no se había previsto.
 
@@ -133,7 +135,50 @@ Mover la regla del banco central 2 puntos hacia cada lado no separa los tipos 4 
 - **La selección natural** favorece un poco más la deuda con el dinero barato, con el poco crédito de fábrica: +0,015 contando el dinero (0,012 a 0,019).
 - **Lo que se esperaba:** con hasta 5 veces, que dependiera claramente, y no. En los otros dos casos, alrededor de 1 punto, y ha salido menos de la mitad.
 
+### ¿Dónde deja de compensar?
+
+*(Añadido después: 13 brazos más con 24 bolsas nuevas de 25 años. La ficha y el análisis se escribieron antes de lanzar: [tipos-escalera/](tipos-escalera/).)*
+
+Con la mitad queriendo deuda y el poco crédito de fábrica, se subió el precio del préstamo de dos maneras. Una, cobrando más encima del tipo oficial, de 0 a 15 puntos. Otra, moviendo la regla del banco central hasta 4 puntos hacia cada lado.
+
+| Subiendo lo que el banco cobra encima | Ventaja | | Subiendo los tipos del banco central | Ventaja |
+|---|---|---|---|---|
+| 3,0 % | **+0,32** (0,22 a 0,43) | | 3,8 % | **+0,47** (0,35 a 0,59) |
+| 5,5 % (de fábrica) | **+0,18** (0,06 a 0,30) | | 4,6 % | **+0,34** (0,24 a 0,44) |
+| 8,0 % | **+0,13** (0,00 a 0,24) | | 5,5 % (de fábrica) | **+0,18** (0,06 a 0,30) |
+| 10,5 % | +0,02 (−0,09 a 0,12) | | 6,4 % | +0,06 (−0,06 a 0,16) |
+| 13,0 % | −0,06 (−0,17 a 0,05) | | 7,4 % | −0,10 (−0,20 a 0,02) |
+| 18,0 % | **−0,24** (−0,36 a −0,13) | | | |
+
+- **Si lo que sube es lo que cobra el banco, deja de compensar con el préstamo alrededor del 11 %** (del 8,5 al 14,2 %). Cada punto quita solo 0,037 puntos de ventaja (0,031 a 0,042), porque se debe poco y poco tiempo: el 16 % del tiempo.
+- **Si lo que sube son los tipos del banco central, deja de compensar mucho antes, alrededor del 6,8 %** (del 6,0 % a más allá del último peldaño, el 7,4 %; en el 3 % de los remuestreos no cruza dentro de la escalera). Cada punto quita 0,16 (0,14 a 0,18), cuatro veces más: la diferencia es 0,12 (0,10 a 0,14). Es porque con los tipos altos la bolsa rinde menos (del 4,2 al 3,1 % al año, descontada la inflación), y el que tiene más en bolsa lo nota más.
+- **Con mucho crédito y hasta 2 veces, no compensa nunca**, ni con el préstamo al 1,3 % (el banco central 4 puntos por debajo y sin nada encima): −1,6 puntos (−1,8 a −1,3). Frente al préstamo de fábrica, el más barato gana 0,34 puntos (0,05 a 0,59); sin nada encima, 0,18 (−0,03 a 0,40). Se arruina el 72 % de los que quieren deuda, y el 41 % de los que no.
+- **Era lo que se esperaba:** la escalera de los tipos, entre el 6,5 y el 7,5 %; la del préstamo, alrededor del 10 % o más, con unos 0,04 puntos por punto; y que con mucho crédito no compensara nunca. Ninguna bolsa tuvo burbuja.
+
 Tampoco se sabe si los derivados cambian algo (8 bolsas): con ellos, abrir el crédito a todos también hace más honda la peor caída (de −55 a −78 %).
+
+## Si solo unos pocos se endeudan
+
+*(Añadido después, a petición del autor, con 16 bolsas nuevas de 200 años. La ficha y el análisis se escribieron antes de lanzar: [pocos-endeudados/](pocos-endeudados/).)*
+
+En las demás tandas la mitad de los inversores quiere deuda. Aquí empieza queriéndola solo el 5 % (parámetro nuevo, `banco.parteDeuda`), con hasta 2 veces lo que tienen y el poco crédito de fábrica. Se cambia lo que cuesta el préstamo: el tipo oficial (un 2,7 % de media en los 200 años) más entre 0 y 15 puntos. Las 112 bolsas acabaron, sin desbordamientos ni burbujas.
+
+| El préstamo cuesta | Ventaja de endeudarse, en puntos al año | Quieren deuda al final |
+|---|---|---|
+| 2,7 % (el tipo oficial, sin más) | **+0,34** (0,20 a 0,47) | 17 % |
+| 5,2 % (de fábrica) | **+0,20** (0,10 a 0,31) | 11 % |
+| 7,7 % | +0,03 (−0,05 a 0,12): no se sabe | 8,6 % |
+| 10,2 % | −0,10 (−0,21 a 0,01): no se sabe | 6,6 % |
+| 12,7 % | **−0,27** (−0,38 a −0,13) | 5,7 % |
+| 17,7 % | **−0,47** (−0,60 a −0,33) | 4,5 % |
+
+- **Deja de compensar con el préstamo alrededor del 8,2 %** (del 7,1 al 10,2 %). Compensa hasta el 5,2 % y deja de compensar desde el 12,7 %; entre medias no se distingue de 0.
+- **Pero se gana o se pierde muy poco**, porque se debe muy poco. Los que quieren deuda la tienen la mitad del tiempo (no el 17 % de antes), pero de media llevan en bolsa 1,03 veces lo que tienen (0,87 cuando la quiere la mitad). Cada punto que sube el préstamo quita 0,055 puntos de ventaja (de 0,043 a 0,066).
+- **El tope del banco ya no es lo que frena.** Con el banco pudiendo prestar hasta el 50 % de la bolsa, la ventaja es la misma (−0,08 puntos; −0,29 a 0,10). Tienen deuda algo más de tiempo (11 puntos más; 7 a 15), pero deben lo mismo (1,03 veces). El crédito de toda la bolsa se queda en el 1 o 1,5 %, lejos del 3 %. Que con el tope subido sea algo menor (0,5 puntos menos; 0,3 a 0,7) no está explicado.
+- **La selección natural mueve el 5 %.** Con el préstamo barato, los que quieren deuda pasan a ser el 17 % y su parte del dinero crece. Con el préstamo al 17,7 % bajan al 4,5 %.
+- **Arruinarse:** en 200 años casi todos los que empezaron acaban sin dinero, sobre todo por los gastos. Con deuda acaban así entre 4 y 11 puntos más que sin ella, y más cuanto más caro es el préstamo (del 95 al 99 %, frente al 89-91 %).
+- **Lo que se esperaba:** que tuvieran deuda más del 40 % del tiempo, y la tienen la mitad. Que dejara de compensar entre el 5 y el 9 %, y sale el 8,2 %, aunque el intervalo llega al 10,2 %. **Lo demás no se cumple.** Con el préstamo de fábrica se esperaba entre +0,5 y +1,5 puntos, y sale +0,2, menos que con la mitad queriendo deuda. Se esperaba que cada punto de préstamo quitara entre 0,2 y 0,4, y quita 0,055. Y con el tope subido se esperaba lo mismo, y tienen deuda algo más de tiempo. El fallo de fondo es haber supuesto que, con poca gente pidiendo, cada uno debería tanto como quisiera; se queda en mucho menos.
+- *Límite:* son 200 años con el modelo arreglado para que quepan (una empresa que sale a bolsa lo hace más cara si no le cabrían las acciones, y una que pasa de 1000 millones junta 10 en 1). Con las otras tandas, de 25 años, no se compara bien.
 
 ## El banco
 
@@ -161,3 +206,5 @@ Quiebra igual con «todos» que con «solo Apalancado», en las mismas bolsas: e
 - Añadidas después: `lote.mjs --experimento` con `largo/experimento.json` (24, a 40 años) y con `tras-el-rodaje/experimento.json` (60, con el crédito abierto al acabar la preparación).
 - `node experimentos/14-apalancamiento/analizar.mjs --ver`: escribe `resultados.json`.
 - Los tipos con más bolsas (añadido después): `lote.mjs --experimento experimentos/14-apalancamiento/tipos-mas-bolsas/experimento.json`, 192 simulaciones (una hora con 4 procesos), y `node experimentos/14-apalancamiento/tipos-mas-bolsas/analizar.mjs`, que escribe su `resultados.json`.
+- Dónde deja de compensar (añadido después): `lote.mjs --experimento experimentos/14-apalancamiento/tipos-escalera/experimento.json`, 312 simulaciones (unas 2 horas con 4 procesos), y `LAB_MOTOR=laboratorio/salidas/.motor/f8a9a96b6befaf54 node experimentos/14-apalancamiento/tipos-escalera/analizar.mjs`: se lanzó con el motor de antes de `banco.parteDeuda` y del arreglo de las salidas a bolsa.
+- Si solo unos pocos se endeudan (añadido después): `lote.mjs --experimento experimentos/14-apalancamiento/pocos-endeudados/experimento.json`, 112 simulaciones de 205 años (unas 3 horas con 5 procesos), y `node experimentos/14-apalancamiento/pocos-endeudados/analizar.mjs`.
