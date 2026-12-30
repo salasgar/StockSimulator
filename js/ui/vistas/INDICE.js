@@ -8,6 +8,7 @@ import _evolucion from './evolucion.js';
 import _experimentos from './experimentos.js';
 import _inversor from './inversor.js';
 import _mercado from './mercado.js';
+import _metales from './metales.js';
 import _realismo from './realismo.js';
 
-export const VISTAS = [_banca, _crashes, _derivados, _empresa, _estrategias, _evolucion, _experimentos, _inversor, _mercado, _realismo];
+export const VISTAS = [_banca, _crashes, _derivados, _empresa, _estrategias, _evolucion, _experimentos, _inversor, _mercado, _metales, _realismo];

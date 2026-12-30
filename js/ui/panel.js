@@ -14,7 +14,7 @@ export const GRUPOS = {
   contrafactual: '¿Y si…?',
 };
 /** Lo que se cuenta al abrir un grupo, antes y después de sus reglas. */
-const PRESENTACION = { derivados: 'Las opciones y los futuros son tratos sobre lo que hará la bolsa. Ejemplo: el fondo vale 100 €; pagando 2 € compras el derecho a venderlo a 95 € dentro de un mes, y si cae a 80 € cobras 15 €. La explicación completa está en la pestaña «Derivados».', apalancamiento: 'Invertir con dinero prestado multiplica lo que ganas y lo que pierdes: con 100 € tuyos y 100 € prestados, una caída del 30 % te quita el 60 %.' };
+const PRESENTACION = { derivados: 'Las opciones y los futuros son tratos sobre lo que hará la bolsa. Ejemplo: el fondo vale 100 €; pagando 2 € compras el derecho a venderlo a 95 € dentro de un mes, y si cae a 80 € cobras 15 €. La explicación completa está en la pestaña «Derivados».', metales: 'Una onza de oro (31,1 gramos) cuesta 1 500 €; no da dividendos ni intereses y guardarla cuesta 1,80 € al año. Se compra por si sube cuando la bolsa baja: a veces pasa y a veces no. Lo que rinde a la larga aquí es un dato de entrada (un 1,3 % real al año), no un resultado. La explicación completa está en la pestaña «Oro y plata».', apalancamiento: 'Invertir con dinero prestado multiplica lo que ganas y lo que pierdes: con 100 € tuyos y 100 € prestados, una caída del 30 % te quita el 60 %.' };
 const DESPUES = { apalancamiento: 'Con esos 200 €, una caída del 50 % se lleva todo lo tuyo y, si la bolsa cae más, debes dinero. Si lo tuyo baja demasiado frente a lo que tienes comprado, el banco vende por ti (llamada de margen). Si ni así llega, el agujero lo paga el banco. Los inversores no empiezan a endeudarse por su cuenta hasta que acaban los años de rodaje.' };
 /** Lo que hay que saber antes de abrir mucho el crédito. Lo de las burbujas se midió en el experimento 14; con los topes de fábrica no pasa. */
 const FABRICA = Object.fromEntries(PARAMETROS.map((q) => [q.clave, q.defecto])), TOPES = ['banco.topeCreditoBolsa', 'banco.topeCreditoCapital'];
@@ -27,8 +27,8 @@ export function avisosDeCredito(v) {
   return avisos;
 }
 /** Lo que se busca más: sale arriba del todo, sin abrir ningún grupo (y no se repite en el suyo). */
-const DESTACADAS = ['derivados.activo', 'banco.margen'];
-const NOTA_DESTACADAS = 'Encender las opciones y futuros (apostar o asegurarse: pagas 2 € y, si la bolsa cae mucho, cobras 15 €) y elegir quién puede invertir con dinero prestado (con 100 € tuyos y 100 € del banco, una caída del 30 % te quita 60 €).';
+const DESTACADAS = ['derivados.activo', 'metales.activo', 'banco.margen'];
+const NOTA_DESTACADAS = 'Encender las opciones y futuros (apostar o asegurarse: pagas 2 € y, si la bolsa cae mucho, cobras 15 €), el oro y la plata (lingotes que se guardan pagando custodia: una onza de oro a 1 500 € cuesta 1,80 € al año guardarla) y elegir quién puede invertir con dinero prestado (con 100 € tuyos y 100 € del banco, una caída del 30 % te quita 60 €).';
 export const grupoDe = (q) => q.grupo || q.clave.split('.')[0];
 const editable = (q) => q.unidad !== 'trayectoria' && (q.tipo !== 'composicion');
 const factor = (q) => (q.unidad === 'puntos' ? 100 : 1);
@@ -144,7 +144,7 @@ export function abrirPanel({ valores, composicion, defectos = {}, verRodaje = fa
       && (busca ? sinTildes(`${q.nombre} ${q.ayuda} ${q.clave} ${GRUPOS[grupoDe(q)]}`).includes(busca) : avanzados || !q.avanzado || (ahora[q.clave] !== (defectos[q.clave] ?? q.defecto))));
     const claves = Object.keys(GRUPOS).concat(sirven.map(grupoDe)).filter((g, i, a) => a.indexOf(g) === i);
     const arriba = busca ? [] : DESTACADAS.map((k) => sirven.find((q) => q.clave === k)).filter(Boolean);
-    const destacadas = arriba.length ? h('section', { class: 'panel-grupo panel-destacadas', id: 'panel-destacadas' }, h('h3', {}, 'Derivados y dinero prestado'), h('p', { class: 'panel-ayuda' }, NOTA_DESTACADAS), arriba.map(campo)) : null;
+    const destacadas = arriba.length ? h('section', { class: 'panel-grupo panel-destacadas', id: 'panel-destacadas' }, h('h3', {}, 'Derivados, oro y dinero prestado'), h('p', { class: 'panel-ayuda' }, NOTA_DESTACADAS), arriba.map(campo)) : null;
     const grupos = claves.map((g) => {
       const suyos = sirven.filter((q) => grupoDe(q) === g && !arriba.includes(q));
       return suyos.length ? h('details', { class: 'panel-grupo', id: 'grupo-' + g, open: !!busca || abiertos.has('grupo-' + g) }, h('summary', {}, GRUPOS[g] || g), PRESENTACION[g] ? h('p', { class: 'panel-ayuda' }, PRESENTACION[g]) : null, suyos.map(campo), g === 'apalancamiento' ? avisoCredito : null, DESPUES[g] ? h('p', { class: 'panel-ayuda' }, DESPUES[g]) : null) : null;

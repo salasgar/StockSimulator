@@ -5,6 +5,7 @@ import { crearGrafica } from '../graficas/graficas.js';
 import { estrategiasDe, explica, seccion, cifra, punto, valorGen } from './inversores/comun.js';
 import { MOTIVO_TEXTO, CAUSA_TEXTO } from './inversores/textos.js';
 import { eur, fraseContrato, unidadesDe } from './derivados/textos.js';
+import { fraseMetal } from './metales/textos.js';
 
 let limpiar = [];
 
@@ -107,7 +108,7 @@ export default {
 
     let firma = '';
     function pintarDetalle(donde, f) {
-      const nueva = JSON.stringify([f.id, f.vive, f.cartera, f.contratos, f.garantia, f.debeCamara, f.operaciones.length, f.operaciones[0]?.dia, f.hijas, f.hermanas, f.genes]);
+      const nueva = JSON.stringify([f.id, f.vive, f.cartera, f.contratos, f.metales, f.garantia, f.debeCamara, f.operaciones.length, f.operaciones[0]?.dia, f.hijas, f.hermanas, f.genes]);
       if (nueva === firma && donde.childElementCount) return;
       firma = nueva;
       const tablaDe = (cabeceras, filas, clase = '') => h('div', { class: 'desplazable vi-alta' }, h('table', { class: `tabla ${clase}` },
@@ -120,7 +121,7 @@ export default {
         f.vive ? seccion('Qué tiene comprado',
           f.cartera.length ? h('ul', { class: 'vi-cartera' }, f.cartera.map((c) => h('li', {},
             h('div', { class: 'vi-linea' }, h('strong', {}, c.nombre), h('span', {}, `${porcentaje(c.peso)} de su patrimonio`)),
-            h('div', { class: 'vi-linea explica' }, h('span', {}, `${numero(c.acciones, 0)} acciones · ${euros(c.valor)}`),
+            h('div', { class: 'vi-linea explica' }, h('span', {}, `${numero(c.acciones, 0)} ${c.id === 'oro' || c.id === 'plata' ? (c.acciones === 1 ? 'onza' : 'onzas') : 'acciones'} · ${euros(c.valor)}`),
               Number.isFinite(c.ganancia) ? h('span', { class: claseCambio(c.ganancia) }, `${porcentaje(c.ganancia, { signo: true })} sobre lo que pagó (${euros(c.coste)} por acción)`) : null),
             c.porque ? h('p', { class: 'explica' }, c.porque) : null))) : explica('Ahora no tiene ninguna acción: todo está en dinero.')) : null,
         f.vive && f.contratos ? seccion('Sus opciones y futuros',
@@ -130,6 +131,9 @@ export default {
             h('div', { class: 'vi-linea explica' }, h('span', {}, unidadesDe(c)), h('span', {}, c.tipo === 'futuro' ? 'Se liquida cada noche' : c.valor >= 0 ? `Hoy valen ${eur(c.valor)}` : `Recomprarlas le costaría ${eur(-c.valor)}`))))) : explica('Ahora no tiene ningún contrato.'),
           f.garantia > 0 ? explica(`La cámara le tiene bloqueados ${eur(f.garantia)} de su dinero como garantía de que podrá pagar. No lo puede gastar mientras tanto.`) : null,
           f.debeCamara > 0 ? h('p', { class: 'vi-aviso' }, `Debe ${eur(f.debeCamara)} a la cámara: perdió más de lo que tenía en la cuenta.`) : null) : null,
+        f.vive && f.metales ? seccion('Su oro y su plata',
+          explica('Lingotes guardados en una cámara. No dan dividendos ni intereses y guardarlos cuesta un poco cada mes (en la pestaña «Oro y plata» se explican con ejemplos).'),
+          f.metales.length ? h('ul', { class: 'vi-cartera' }, f.metales.map((x) => h('li', {}, h('p', {}, fraseMetal(x))))) : explica('Ahora no tiene ni oro ni plata.')) : null,
         !f.genes ? null : seccion('Sus genes frente a los de su estrategia',
           explica('Los números de su regla, comparados con la media de los inversores vivos que siguen la misma.'),
           tablaDe(['Gen', 'El suyo', 'Media'], f.genes.filter((g) => !g.clave.startsWith('testigo')).map((g) => [h('span', { class: 'vi-ajusta' }, h('strong', {}, g.nombre), h('small', { class: 'vi-gen-ayuda' }, g.ayuda)), valorGen(g.clave, g.valor), Number.isFinite(g.media) ? valorGen(g.clave, g.media) : '—']))),
